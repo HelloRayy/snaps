@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Eye, FileUp, Info, Loader2, Lock, LockOpen, RefreshCw, Search, Shield, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Eye, FileUp, Info, Loader2, Lock, LockOpen, MoreHorizontal, RefreshCw, Search, Shield, Trash2, UserCheck, UserPlus, UserX, X } from 'lucide-react';
 import { supabase } from '../../services/api/supabase';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { UserDetailModal } from '../components/UserDetailModal';
 import { UserAvatar } from '../components/UserAvatar';
 import { AdminModalPortal } from '../components/AdminModalPortal';
-import { AdminTooltip } from '../components/AdminTooltip';
 import { AppVersionBadge } from '../components/AppVersionBadge';
+import { Badge, Button, Checkbox, Popover } from '../components/uistacks';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
 
 // Daftar pilihan standar SMKN 8 Semarang
@@ -30,6 +30,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBulkVerifying, setIsBulkVerifying] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
 
@@ -369,7 +371,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
             onClick={() => {
               setNewStudentNis('');
               setNewStudentName('');
@@ -590,8 +592,17 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
           <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
             <thead>
               <tr>
+                <th style={{ width: '40px' }}>
+                  <Checkbox
+                    aria-label="Pilih semua siswa di halaman ini"
+                    checked={users.length > 0 && selectedIds.length === users.length}
+                    onCheckedChange={(checked) => {
+                      setSelectedIds(checked ? users.map((u) => u.id) : []);
+                    }}
+                  />
+                </th>
                 <th>Siswa</th>
-                <th>NIS & Jurusan</th>
+                <th>Jurusan / Kelas</th>
                 <th>
                   <span>Versi App</span>
                   {effectiveLatestVersion && (
@@ -613,7 +624,6 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     </span>
                   )}
                 </th>
-                <th>Role</th>
                 <th>Status Verifikasi</th>
                 <th>Status Akun</th>
                 <th className="num">Aksi</th>
@@ -634,8 +644,19 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               ) : (
                 users.map((u) => (
                   <tr key={u.id}>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        aria-label={`Pilih ${u.real_name || u.full_name || 'siswa'}`}
+                        checked={selectedIds.includes(u.id)}
+                        onCheckedChange={(checked) => {
+                          setSelectedIds((prev) =>
+                            checked ? [...prev, u.id] : prev.filter((id) => id !== u.id)
+                          );
+                        }}
+                      />
+                    </td>
                     <td>
-                      <div className="row-product" style={{ cursor: 'pointer' }} onClick={() => handleRowClick(u)}>
+                      <div className="flex items-center cursor-pointer" onClick={() => handleRowClick(u)}>
                         <UserAvatar
                           avatarUrl={u.avatar_url}
                           name={u.real_name || u.full_name}
@@ -656,6 +677,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                                 />
                               </span>
                             )}
+                            {u.role === 'admin' && (
+                              <Badge tone="accent" variant="soft" size="sm">
+                                admin
+                              </Badge>
+                            )}
                           </div>
                           <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                             @{u.username || 'user'}
@@ -665,30 +691,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     </td>
                     <td style={{ color: 'var(--fg-muted)', fontSize: '13px' }}>
                       <div style={{ fontWeight: 500 }}>{u.class_group || 'Kelas Siswa'}</div>
-                      <div style={{ fontSize: '11.5px', color: 'var(--fg-subtle)' }}>
-                        {u.is_verified ? 'Siswa Terverifikasi' : 'Belum Diverifikasi'}
-                      </div>
                     </td>
                     <td>
                       <AppVersionBadge
                         version={u.last_app_version}
                         latestVersion={effectiveLatestVersion}
                       />
-                    </td>
-                    <td>
-                      <span
-                        className={`role ${u.role === 'admin' ? 'admin' : 'user'}`}
-                        style={{
-                          display: 'inline-block',
-                          padding: '3px 10px',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {u.role === 'admin' ? 'admin' : 'siswa'}
-                      </span>
                     </td>
                     <td>
                       {u.is_verified ? (
@@ -798,107 +806,99 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                       )}
                     </td>
                     <td className="num">
-                      <div className="table-data-feature">
-                        {/* Detail Inspector Button */}
-                        <AdminTooltip content="Lihat detail siswa" placement="top">
-                          <button
-                            type="button"
-                            className="item"
-                            onClick={() => handleRowClick(u)}
-                            style={{ border: 0, cursor: 'pointer' }}
-                          >
-                            <Eye className="w-3.5 h-3.5 inline-block shrink-0" />
-                          </button>
-                        </AdminTooltip>
-
-                        {/* Verify / Unverify Toggle Button with Confirmation Popup */}
-                        <AdminTooltip
-                          content={u.is_verified ? 'Cabut verified' : 'Beri verified'}
-                          placement="top"
-                        >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id}
-                            onClick={() =>
-                              setPendingVerifyTarget({
-                                user: u,
-                                newStatus: !u.is_verified,
-                              })
-                            }
-                            style={{
-                              border: 0,
-                              cursor: 'pointer',
-                              color: u.is_verified ? 'var(--select-text)' : 'var(--fg-subtle)',
-                            }}
-                          >
-                            {u.is_verified ? (
-                              <BadgeCheck size={16} fill="var(--select-text)" color="var(--surface)" />
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          variant={u.is_verified ? 'ghost' : 'secondary'}
+                          size="xs"
+                          disabled={updatingId === u.id}
+                          onClick={() =>
+                            setPendingVerifyTarget({
+                              user: u,
+                              newStatus: !u.is_verified,
+                            })
+                          }
+                          leadingIcon={
+                            u.is_verified ? (
+                              <BadgeCheck className="w-3.5 h-3.5 text-select-text" />
                             ) : (
-                              <UserCheck className="w-3.5 h-3.5 inline-block shrink-0" />
-                            )}
-                          </button>
-                        </AdminTooltip>
-
-                        {/* Suspend / Restore Toggle Button */}
-                        <AdminTooltip
-                          content={
-                            u.role === 'admin'
-                              ? 'Admin tidak dapat disuspend'
-                              : Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date()))
-                              ? 'Pulihkan akun'
-                              : 'Suspend akun'
+                              <UserCheck className="w-3.5 h-3.5" />
+                            )
                           }
-                          placement="top"
-                          variant={Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? 'default' : 'danger'}
                         >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id || u.role === 'admin'}
-                            onClick={() => {
-                              if (Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date()))) {
-                                setPendingUnsuspendTarget(u);
-                              } else {
-                                setPendingSuspendTarget(u);
-                              }
-                            }}
-                            style={{
-                              border: 0,
-                              cursor: u.role === 'admin' ? 'not-allowed' : 'pointer',
-                              color: Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? '#10b981' : 'var(--danger-text)',
-                              opacity: u.role === 'admin' ? 0.35 : 1,
-                            }}
-                          >
-                            <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
-                          </button>
-                        </AdminTooltip>
+                          {u.is_verified ? 'Cabut' : 'Verifikasi'}
+                        </Button>
 
-                        {/* Hapus Akun Permanen Button */}
-                        <AdminTooltip
-                          content={
-                            u.role === 'admin'
-                              ? 'Admin tidak dapat dihapus'
-                              : 'Hapus akun permanen'
+                        <Popover
+                          align="end"
+                          trigger={
+                            <button
+                              type="button"
+                              aria-label="Opsi lainnya"
+                              className="grid h-7 w-7 place-items-center rounded-[8px] text-fg-muted hover:bg-raised hover:text-fg transition-colors cursor-pointer"
+                            >
+                              <MoreHorizontal className="w-4 h-4" />
+                            </button>
                           }
-                          placement="top"
-                          variant="danger"
                         >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id || u.role === 'admin'}
-                            onClick={() => setPendingDeleteTarget(u)}
-                            style={{
-                              border: 0,
-                              cursor: u.role === 'admin' ? 'not-allowed' : 'pointer',
-                              color: 'var(--danger-text)',
-                              opacity: u.role === 'admin' ? 0.35 : 1,
-                            }}
-                          >
-                            <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
-                          </button>
-                        </AdminTooltip>
+                          {({ close }) => (
+                            <div className="w-48 p-1 space-y-0.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  close();
+                                  handleRowClick(u);
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-fg hover:bg-raised transition-colors cursor-pointer text-left"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-fg-muted" />
+                                <span>Lihat Detail Siswa</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingId === u.id || u.role === 'admin'}
+                                onClick={() => {
+                                  close();
+                                  if (
+                                    Boolean(
+                                      u.is_suspended &&
+                                        (!u.suspended_until ||
+                                          new Date(u.suspended_until) > new Date())
+                                    )
+                                  ) {
+                                    setPendingUnsuspendTarget(u);
+                                  } else {
+                                    setPendingSuspendTarget(u);
+                                  }
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-warning-text hover:bg-warning-soft transition-colors cursor-pointer text-left disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                <Ban className="w-3.5 h-3.5" />
+                                <span>
+                                  {Boolean(
+                                    u.is_suspended &&
+                                      (!u.suspended_until ||
+                                        new Date(u.suspended_until) > new Date())
+                                  )
+                                    ? 'Pulihkan Akun'
+                                    : 'Suspend Akun'}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingId === u.id || u.role === 'admin'}
+                                onClick={() => {
+                                  close();
+                                  setPendingDeleteTarget(u);
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-danger-text hover:bg-danger-soft transition-colors cursor-pointer text-left disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus Akun</span>
+                              </button>
+                            </div>
+                          )}
+                        </Popover>
                       </div>
                     </td>
                   </tr>
@@ -907,6 +907,55 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             </tbody>
           </table>
         </div>
+
+        {/* Floating Bulk Action Bar */}
+        {selectedIds.length > 0 && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-full bg-surface px-4 py-2.5 shadow-[var(--shadow-overlay)] border border-border">
+            <span className="text-[13px] font-medium text-fg tabular-nums">
+              {selectedIds.length} siswa dipilih
+            </span>
+            <Button
+              type="button"
+              variant="primary"
+              size="xs"
+              loading={isBulkVerifying}
+              onClick={async () => {
+                setIsBulkVerifying(true);
+                try {
+                  await Promise.all(
+                    selectedIds.map((id) => adminService.toggleVerification(id, true))
+                  );
+                  setFeedbackMsg({
+                    type: 'success',
+                    text: `${selectedIds.length} siswa berhasil diverifikasi.`,
+                  });
+                  setSelectedIds([]);
+                  await fetchUsers();
+                } catch (err) {
+                  console.error('Bulk verify failed:', err);
+                  setFeedbackMsg({
+                    type: 'error',
+                    text: 'Sebagian akun gagal diverifikasi.',
+                  });
+                } finally {
+                  setIsBulkVerifying(false);
+                }
+              }}
+              leadingIcon={<UserCheck className="w-3.5 h-3.5" />}
+            >
+              Verifikasi Semua
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => setSelectedIds([])}
+              leadingIcon={<X className="w-3.5 h-3.5" />}
+            >
+              Batal
+            </Button>
+          </div>
+        )}
 
         {/* Pagination Footer */}
         <div
@@ -1884,7 +1933,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
                 disabled={isSubmittingStudent}
                 style={{ height: '38px', padding: '0 18px', borderRadius: '8px' }}
               >
@@ -1983,7 +2032,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             </button>
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
               disabled={isSubmittingBulk || !bulkText.trim()}
               onClick={async () => {
                 if (!bulkText.trim()) return;

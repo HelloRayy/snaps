@@ -189,7 +189,7 @@ export function LiveConnectionProbes({ onProbeComplete }: LiveConnectionProbesPr
             type="button"
             onClick={runAllProbes}
             disabled={isRunningProbes}
-            className="h-[34px] px-3.5 rounded-[12px] bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="h-[34px] px-3.5 rounded-[12px] bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <span>{isRunningProbes ? 'Memeriksa...' : 'Uji Sekarang'}</span>
           </button>

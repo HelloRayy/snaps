@@ -589,7 +589,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
               </button>
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
                 style={{ background: 'var(--danger-text)', borderColor: 'var(--danger-text)' }}
                 disabled={deletingId != null}
                 onClick={confirmTakedown}

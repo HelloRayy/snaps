@@ -398,7 +398,7 @@ export function RealInfrastructureVitals({
             type="button"
             onClick={runAllVitalsCheck}
             disabled={isLoading}
-            className="h-[34px] px-3.5 rounded-[12px] bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="h-[34px] px-3.5 rounded-[12px] bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Memindai Ulang...' : 'Segarkan Data Real'}</span>

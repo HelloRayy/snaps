@@ -10,7 +10,7 @@ import {
 } from '../services/adminService';
 import { HeaderSearchPopover } from './HeaderSearchPopover';
 import { AdminAccountDropdown } from './AdminAccountDropdown';
-import { Badge, IconButton, Input, Tooltip } from './uistacks';
+import { Badge, IconButton, Input, Kbd, Tooltip } from './uistacks';
 
 interface AdminHeaderProps {
   activeTab: AdminTab;
@@ -49,11 +49,23 @@ export function AdminHeader({
   onNavigateTab,
   onLogout,
 }: AdminHeaderProps) {
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<GlobalSearchResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const q = searchQuery.trim();
@@ -231,23 +243,41 @@ export function AdminHeader({
           {TAB_TITLES[activeTab]}
         </span>
 
-        <div ref={searchContainerRef} className="relative flex-1 max-w-md">
-          <Input
-            type="search"
-            value={searchQuery}
-            onValueChange={setSearchQuery}
-            placeholder="Cari siswa, postingan, titik COD..."
-            size="sm"
-            leadingIcon={<Search className="h-3.5 w-3.5" />}
-            clearable
-            onClear={() => setSearchQuery('')}
-            onFocus={() => {
-              if (searchQuery.trim().length >= 2) setIsPopoverOpen(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setIsPopoverOpen(false);
-            }}
-          />
+        <div ref={searchContainerRef} className="relative">
+          {!isSearchOpen ? (
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="inline-flex items-center gap-2 h-8 px-2.5 rounded-[10px] bg-subtle border border-border-soft text-[12.5px] text-fg-muted hover:bg-raised hover:text-fg transition-colors cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 text-fg-subtle" />
+              <span className="hidden sm:inline">Cari cepat...</span>
+              <Kbd size="sm" className="hidden sm:inline-flex">⌘K</Kbd>
+            </button>
+          ) : (
+            <div className="w-64 sm:w-80">
+              <Input
+                type="search"
+                autoFocus
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder="Cari siswa, postingan, titik COD..."
+                size="sm"
+                leadingIcon={<Search className="h-3.5 w-3.5" />}
+                clearable
+                onClear={() => setSearchQuery('')}
+                onFocus={() => {
+                  if (searchQuery.trim().length >= 2) setIsPopoverOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setIsPopoverOpen(false);
+                    setIsSearchOpen(false);
+                  }
+                }}
+              />
+            </div>
+          )}
 
           <HeaderSearchPopover
             isOpen={isPopoverOpen && searchQuery.trim().length >= 2}
