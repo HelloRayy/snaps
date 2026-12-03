@@ -413,7 +413,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                 const images = Array.isArray(post.images) ? post.images : [];
                 const img = images.length > 0 ? images[0] : null;
                 const extraCount = images.length > 1 ? images.length - 1 : 0;
-                const mainText = (post.title || post.caption || post.description || 'Tanpa teks').trim();
+                const mainText = (post.title || post.caption || post.description || '').trim();
                 const timeLabel = post.created_at
                   ? new Date(post.created_at).toLocaleDateString('id-ID', {
                       day: 'numeric',
@@ -426,28 +426,24 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                     key={post.id}
                     className="break-inside-avoid group rounded-xl bg-surface border border-border-soft overflow-hidden flex flex-col hover:border-border transition-colors"
                   >
-                    <div
-                      onClick={() => handleInspectPost(post)}
-                      className={`bg-raised relative flex items-center justify-center overflow-hidden cursor-pointer ${
-                        img ? 'w-full' : 'h-44'
-                      }`}
-                    >
-                      {img ? (
+                    {img && (
+                      <div
+                        onClick={() => handleInspectPost(post)}
+                        className="w-full bg-raised relative flex items-center justify-center overflow-hidden cursor-pointer"
+                      >
                         <img
                           src={img}
                           alt=""
                           loading="lazy"
                           className="w-full h-auto max-h-[420px] object-cover block group-hover:scale-[1.02] transition-transform duration-200"
                         />
-                      ) : (
-                        <Image className="w-7 h-7 text-fg-subtle/40" />
-                      )}
-                      {extraCount > 0 && (
-                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/75 text-white backdrop-blur-sm tabular-nums">
-                          +{extraCount}
-                        </span>
-                      )}
-                    </div>
+                        {extraCount > 0 && (
+                          <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/75 text-white backdrop-blur-sm tabular-nums">
+                            +{extraCount}
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     <div className="p-3.5 flex-1 flex flex-col gap-2.5">
                       <div className="flex items-center gap-2 min-w-0">
@@ -468,9 +464,11 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                         </div>
                       </div>
 
-                      <div className="text-[13px] text-fg line-clamp-2 flex-1">
-                        {mainText}
-                      </div>
+                      {mainText && (
+                        <div className="text-[13px] text-fg line-clamp-3 flex-1">
+                          {mainText}
+                        </div>
+                      )}
 
                       {post.price != null && post.price > 0 && (
                         <div className="text-[12px] font-semibold text-fg tabular-nums">
