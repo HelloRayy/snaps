@@ -65,37 +65,46 @@ export function HeaderSearchPopover({
                 <span className="tabular-nums">{results.users.length}</span>
               </div>
               <div className="space-y-0.5">
-                {results.users.map((user) => (
-                  <button
-                    key={user.id}
-                    type="button"
-                    onClick={() => onSelectUser(user)}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-left hover:bg-raised transition-colors cursor-pointer"
-                  >
-                    <UserAvatar
-                      avatarUrl={user.avatar_url}
-                      name={user.full_name}
-                      size={30}
-                      role={user.role}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[13px] font-medium text-fg truncate">
-                        {(user as ProfileRow & { official_name?: string }).official_name || user.full_name || 'Tanpa Nama'}
+                {results.users.map((user) => {
+                  const extUser = user as ProfileRow & { official_name?: string };
+                  const rawName = extUser.official_name || user.full_name || 'Tanpa Nama';
+                  const displayTitle = extUser.official_name
+                    ? rawName.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+                    : rawName;
+
+                  return (
+                    <button
+                      key={user.id}
+                      type="button"
+                      onClick={() => onSelectUser(user)}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-left hover:bg-raised transition-colors cursor-pointer"
+                    >
+                      <UserAvatar
+                        avatarUrl={user.avatar_url}
+                        name={displayTitle}
+                        size={36}
+                        role={user.role}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13.5px] font-semibold text-fg truncate">
+                          {displayTitle}
+                        </div>
+                        <div className="text-[11.5px] text-fg-muted truncate">
+                          {extUser.official_name && user.full_name ? `${user.full_name} · ` : ''}
+                          @{user.username || 'user'}
+                          {user.nis ? ` · ${user.nis}` : ''}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-fg-muted truncate">
-                        {(user as ProfileRow & { official_name?: string }).official_name && user.full_name
-                          ? `${user.full_name} · `
-                          : ''}
-                        @{user.username || 'user'}
-                        {user.nis ? ` · NIS ${user.nis}` : ''}
-                        {user.class_group ? ` · ${user.class_group}` : ''}
-                      </div>
-                    </div>
-                    <Badge tone={user.role === 'admin' ? 'danger' : 'neutral'} variant="soft" size="sm">
-                      {user.role || 'user'}
-                    </Badge>
-                  </button>
-                ))}
+                      <Badge
+                        tone={user.role === 'admin' ? 'danger' : 'neutral'}
+                        variant="soft"
+                        size="sm"
+                      >
+                        {user.role === 'admin' ? 'admin' : user.class_group || user.role || 'Siswa'}
+                      </Badge>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
