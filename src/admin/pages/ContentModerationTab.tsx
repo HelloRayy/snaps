@@ -465,7 +465,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                       </div>
 
                       {mainText && (
-                        <div className="text-[13px] text-fg line-clamp-3 flex-1">
+                        <div className="text-[13px] text-fg whitespace-pre-line break-words flex-1">
                           {mainText}
                         </div>
                       )}
