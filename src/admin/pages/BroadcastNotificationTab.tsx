@@ -1,6 +1,7 @@
 import { BatteryFull, Bell, CheckCircle2, ChevronDown, Circle, ExternalLink, Filter, History, Link2, Megaphone, Pin, Play, RefreshCw, Rocket, Send, Smartphone, Trash2, User, Users, Volume2, Wifi } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { adminService, type ProfileRow } from '../services/adminService';
+import { BroadcastPreviewCard } from '../components/BroadcastPreviewCard';
 import { supabase } from '@/services/api/supabase';
 
 interface BroadcastNotificationTabProps {
@@ -252,7 +253,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
       )}
 
       {/* Main Grid: Form Kirim (Left) & Riwayat Log (Right) */}
-      <div className="row">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7">
           <div
             className="au-card shadow-sm mb-4"
@@ -669,164 +670,17 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
         </div>
 
         {/* Right Column: Riwayat & Live Preview Simulation */}
-        <div className="lg:col-span-5">
-          {/* Live Mobile Notification Shade Preview (Samsung OneUI / Android 14) */}
-          <div
-            className="au-card shadow-sm mb-4"
-            style={{
-              borderRadius: '12px',
-              padding: '20px',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h5 className="mb-0" style={{ fontSize: '14.5px', fontWeight: 700, color: 'var(--fg)' }}>
-                <Smartphone className="w-3.5 h-3.5 inline-block shrink-0 mr-2 text-primary" />
-                Pratinjau Nyata di HP Pengguna
-              </h5>
-              <span className="badge bg-light text-secondary border" style={{ fontSize: '10px' }}>
-                Status Bar & Drawer
-              </span>
-            </div>
-
-            {/* Mock Smartphone Frame */}
-            <div
-              style={{
-                borderRadius: '18px',
-                background: 'var(--fg)',
-                padding: '12px 10px 18px 10px',
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.15)',
-              }}
-            >
-              {/* Phone Status Bar Top Indicators */}
-              <div className="flex justify-between items-center px-2 mb-2 text-white" style={{ fontSize: '11px', opacity: 0.85 }}>
-                <span className="fw-semibold">08:45</span>
-                <div className="flex gap-1.5 items-center">
-                  <Bell className="w-3.5 h-3.5 inline-block shrink-0 text-warning" style={{ fontSize: '10px' }} />
-                  <Wifi className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
-                  <BatteryFull className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '11px' }} />
-                </div>
-              </div>
-
-              {/* Samsung OneUI Expandable Notification Card */}
-              <div
-                style={{
-                  background: 'var(--surface)',
-                  borderRadius: '14px',
-                  padding: '14px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
-                }}
-              >
-                {/* Header App Info */}
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <div
-                      style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '6px',
-                        background: 'var(--select-text)',
-                        color: 'var(--surface)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '10px',
-                        fontWeight: 800,
-                      }}
-                    >
-                      S
-                    </div>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--fg)' }}>Snaps</span>
-                    <span style={{ fontSize: '11px', color: 'var(--fg-subtle)' }}>• Baru saja</span>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 inline-block shrink-0 text-muted" style={{ fontSize: '10px' }} />
-                </div>
-
-                {/* Content: Title & Full Expanded Message */}
-                <div style={{ paddingLeft: '2px' }}>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--fg)', lineHeight: 1.35 }} className="mb-1">
-                    {title.trim() || 'Judul Notifikasi Pengumuman'}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      color: 'var(--fg-muted)',
-                      lineHeight: 1.45,
-                      wordBreak: 'break-word',
-                      whiteSpace: 'pre-line',
-                    }}
-                  >
-                    {message.trim() || 'Teks pengumuman broadcast lengkap akan otomatis terbentang (auto-expanded) secara penuh di status bar tanpa terpotong.'}
-                  </div>
-                </div>
-
-                {/* Android / Samsung Quick Action Button Row */}
-                {actionType !== 'none' && (
-                  <div className="mt-3 pt-2.5 border-top flex flex-wrap gap-2">
-                    {actionType === 'external_url' && (
-                      <div
-                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill shadow-xs"
-                        style={{
-                          background: 'var(--raised)',
-                          border: '1px solid var(--border)',
-                          color: 'var(--fg)',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                        }}
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 inline-block shrink-0 text-primary" style={{ fontSize: '10.5px' }} />
-                        <span>
-                          {buttonLabelPreset === 'custom'
-                            ? customButtonLabel.trim() || 'Buka Tautan'
-                            : buttonLabelPreset}
-                        </span>
-                      </div>
-                    )}
-
-                    {actionType === 'update_app' && (
-                      <div
-                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill"
-                        style={{
-                          background: 'var(--select-soft)',
-                          border: '1px solid #c7d2fe',
-                          color: '#3730a3',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                        }}
-                      >
-                        <Rocket className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10.5px' }} />
-                        <span>Perbarui Aplikasi</span>
-                      </div>
-                    )}
-
-                    {actionType === 'post_link' && (
-                      <div
-                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill"
-                        style={{
-                          background: 'var(--raised)',
-                          border: '1px solid var(--border)',
-                          color: 'var(--fg)',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                        }}
-                      >
-                        <Pin className="w-3.5 h-3.5 inline-block shrink-0 text-primary" style={{ fontSize: '10.5px' }} />
-                        <span>Lihat Postingan</span>
-                      </div>
-                    )}
-
-                    <div
-                      className="d-inline-flex items-center px-2 py-1.5 text-muted"
-                      style={{ fontSize: '11px', fontWeight: 500 }}
-                    >
-                      Buka Snaps
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+        <div className="lg:col-span-5 lg:sticky lg:top-6">
+          <BroadcastPreviewCard
+            title={title}
+            message={message}
+            targetType={targetType}
+            targetClass={targetClass}
+            selectedUsername={selectedUser?.username}
+            soundChoice={soundChoice}
+            actionType={actionType}
+            buttonLabel={buttonLabelPreset === 'custom' ? customButtonLabel : buttonLabelPreset}
+          />
 
           {/* Riwayat Broadcast Terakhir */}
           <div
