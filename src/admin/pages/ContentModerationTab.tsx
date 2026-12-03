@@ -428,14 +428,16 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                   >
                     <div
                       onClick={() => handleInspectPost(post)}
-                      className="h-44 bg-raised relative flex items-center justify-center overflow-hidden cursor-pointer"
+                      className={`bg-raised relative flex items-center justify-center overflow-hidden cursor-pointer ${
+                        img ? 'w-full' : 'h-44'
+                      }`}
                     >
                       {img ? (
                         <img
                           src={img}
                           alt=""
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                          className="w-full h-auto max-h-[420px] object-cover block group-hover:scale-[1.02] transition-transform duration-200"
                         />
                       ) : (
                         <Image className="w-7 h-7 text-fg-subtle/40" />
