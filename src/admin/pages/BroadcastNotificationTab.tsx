@@ -270,7 +270,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   <Megaphone className="w-3.5 h-3.5 inline-block shrink-0 mr-2" style={{ color: 'var(--select-text)' }} />
                   Form Broadcast Notifikasi
                 </h4>
-                <p className="text-muted mb-0" style={{ fontSize: '13px' }}>
+                <p className="text-fg-muted mb-0" style={{ fontSize: '13px' }}>
                   Kirim pengumuman atau notifikasi instan langsung ke HP seluruh siswa atau target tertentu.
                 </p>
               </div>
@@ -279,7 +279,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             <form onSubmit={handleSubmit}>
               {/* 1. Target Audiens */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                <label className="block font-semibold text-fg mb-1.5" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Target Penerima Notifikasi
                 </label>
                 <div className="flex gap-2">
@@ -347,11 +347,11 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 {/* Sub-pilihan jika targetType === 'specific_class' */}
                 {targetType === 'specific_class' && (
                   <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: 'var(--border)' }}>
-                    <label className="form-label mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
+                    <label className="block font-medium text-fg-muted mb-1 mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                       Pilih Kelas Target:
                     </label>
                     <select
-                      className="form-select form-select-sm"
+                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
                       value={targetClass}
                       onChange={(e) => setTargetClass(e.target.value)}
                       style={{ borderRadius: '6px', fontSize: '13px' }}
@@ -391,12 +391,12 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 {/* Sub-pilihan jika targetType === 'single_user' */}
                 {targetType === 'single_user' && (
                   <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: 'var(--border)' }}>
-                    <label className="form-label mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
+                    <label className="block font-medium text-fg-muted mb-1 mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                       Cari Username / Nama Siswa:
                     </label>
                     <input
                       type="text"
-                      className="form-control form-control-sm mb-1"
+                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5] mb-1"
                       placeholder="Ketik min 2 huruf..."
                       value={targetUsername}
                       onChange={(e) => {
@@ -406,7 +406,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       style={{ borderRadius: '6px', fontSize: '13px' }}
                     />
                     {isSearchingUser && (
-                      <div className="text-muted small mt-1">Mencari siswa...</div>
+                      <div className="text-fg-muted small mt-1">Mencari siswa...</div>
                     )}
                     {userSuggestions.length > 0 && !selectedUser && (
                       <div
@@ -441,12 +441,12 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
               {/* 2. Judul Notifikasi */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                <label className="block font-semibold text-fg mb-1.5" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Judul Notifikasi <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
-                  className="form-control"
+                  className="w-full bg-raised border border-border-soft rounded-xl px-3.5 py-2.5 text-[13px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
                   placeholder="Contoh: Pemeliharaan Sistem / Promo Kantin Sekolah"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -454,18 +454,18 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   required
                   style={{ borderRadius: '8px', fontSize: '13.5px' }}
                 />
-                <div className="text-end text-muted mt-0.5" style={{ fontSize: '11px' }}>
+                <div className="text-end text-fg-muted mt-0.5" style={{ fontSize: '11px' }}>
                   {title.length}/75 karakter
                 </div>
               </div>
 
               {/* 3. Pesan Notifikasi */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                <label className="block font-semibold text-fg mb-1.5" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Isi Pesan Notifikasi <span className="text-danger">*</span>
                 </label>
                 <textarea
-                  className="form-control"
+                  className="w-full bg-raised border border-border-soft rounded-xl px-3.5 py-2.5 text-[13px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
                   rows={3}
                   placeholder="Tuliskan pengumuman yang ingin disampaikan ke siswa..."
                   value={message}
@@ -474,7 +474,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   required
                   style={{ borderRadius: '8px', fontSize: '13.5px', resize: 'vertical' }}
                 ></textarea>
-                <div className="text-end text-muted mt-0.5" style={{ fontSize: '11px' }}>
+                <div className="text-end text-fg-muted mt-0.5" style={{ fontSize: '11px' }}>
                   {message.length}/280 karakter
                 </div>
               </div>
@@ -485,7 +485,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 style={{ background: 'var(--subtle)', border: '1px dashed var(--border)' }}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <label className="form-label fw-bold mb-0" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                  <label className="block font-semibold text-fg mb-1.5 mb-0" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                     <Volume2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
                     Kustomisasi Nada Suara (Custom Sound)
                   </label>
@@ -498,14 +498,14 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     <Play className="w-3.5 h-3.5 inline-block shrink-0 mr-1" /> Tes Suara
                   </button>
                 </div>
-                <p className="text-muted mb-2" style={{ fontSize: '12px' }}>
+                <p className="text-fg-muted mb-2" style={{ fontSize: '12px' }}>
                   Pilih efek nada audio yang akan berdering di smartphone siswa saat pesan ini diterima.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   <div className="sm:col-span-6">
                     <select
-                      className="form-select form-select-sm"
+                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
                       value={soundChoice}
                       onChange={(e) => setSoundChoice(e.target.value)}
                       style={{ borderRadius: '6px', fontSize: '12.5px' }}
@@ -522,7 +522,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     <div className="sm:col-span-6">
                       <input
                         type="url"
-                        className="form-control form-control-sm"
+                        className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
                         placeholder="https://domain.com/sound.mp3"
                         value={customSoundUrl}
                         onChange={(e) => setCustomSoundUrl(e.target.value)}
@@ -538,18 +538,18 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 className="mb-4 p-3 rounded-3"
                 style={{ background: 'var(--subtle)', border: '1px solid var(--border)' }}
               >
-                <label className="form-label fw-bold mb-1" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                <label className="block font-semibold text-fg mb-1.5 mb-1" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   <Link2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
                   Aksi Tombol / Tautan Lampiran (Opsional)
                 </label>
-                <p className="text-muted mb-2" style={{ fontSize: '12px' }}>
+                <p className="text-fg-muted mb-2" style={{ fontSize: '12px' }}>
                   Sematkan tombol aksi di dalam pop-up modal pengumuman (misal: tombol update app atau buka link web).
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   <div className="sm:col-span-5">
                     <select
-                      className="form-select form-select-sm"
+                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
                       value={actionType}
                       onChange={(e: any) => setActionType(e.target.value)}
                       style={{ borderRadius: '6px', fontSize: '12.5px' }}
@@ -563,12 +563,12 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                   {actionType === 'external_url' && (
                     <div className="col-12 mt-2">
-                      <label className="form-label mb-1 text-muted" style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                      <label className="block font-medium text-fg-muted mb-1 mb-1 text-fg-muted" style={{ fontSize: '11.5px', fontWeight: 600 }}>
                         Alamat URL Tujuan:
                       </label>
                       <input
                         type="url"
-                        className="form-control form-control-sm mb-2"
+                        className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5] mb-2"
                         placeholder="https://forms.gle/... atau https://domain.com/..."
                         value={actionUrl}
                         onChange={(e) => setActionUrl(e.target.value)}
@@ -576,13 +576,13 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                         style={{ borderRadius: '6px', fontSize: '12px' }}
                       />
 
-                      <label className="form-label mb-1 text-muted" style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                      <label className="block font-medium text-fg-muted mb-1 mb-1 text-fg-muted" style={{ fontSize: '11.5px', fontWeight: 600 }}>
                         Teks Tombol Aksi di Notifikasi HP:
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div className="sm:col-span-6">
                           <select
-                            className="form-select form-select-sm"
+                            className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
                             value={buttonLabelPreset}
                             onChange={(e) => setButtonLabelPreset(e.target.value)}
                             style={{ borderRadius: '6px', fontSize: '12px' }}
@@ -599,7 +599,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                           <div className="sm:col-span-6">
                             <input
                               type="text"
-                              className="form-control form-control-sm"
+                              className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
                               placeholder="Ketik teks tombol (maks 20 huruf)"
                               value={customButtonLabel}
                               onChange={(e) => setCustomButtonLabel(e.target.value)}
@@ -617,7 +617,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     <div className="sm:col-span-7">
                       <input
                         type="text"
-                        className="form-control form-control-sm"
+                        className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
                         placeholder="ID Postingan (UUID post misal: 123e4567-...)"
                         value={actionUrl}
                         onChange={(e) => setActionUrl(e.target.value)}
@@ -725,9 +725,9 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             </div>
 
             {isLoadingHistory ? (
-              <div className="text-center py-4 text-muted small">Memuat riwayat...</div>
+              <div className="text-center py-4 text-fg-muted small">Memuat riwayat...</div>
             ) : history.length === 0 ? (
-              <div className="text-center py-4 text-muted small">
+              <div className="text-center py-4 text-fg-muted small">
                 Belum ada riwayat broadcast pengumuman.
               </div>
             ) : (
@@ -778,7 +778,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                           </span>
                         )}
                       </div>
-                      <span className="text-muted" style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>
+                      <span className="text-fg-muted" style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>
                         {new Date(item.created_at).toLocaleDateString('id-ID', {
                           day: 'numeric',
                           month: 'short',
