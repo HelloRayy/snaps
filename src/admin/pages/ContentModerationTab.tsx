@@ -263,74 +263,81 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
               <thead>
                 <tr>
-                  <th>Konten / Judul</th>
-                  <th>Penulis / Seller</th>
-                  <th>Tipe Post</th>
-                  <th>Harga</th>
+                  <th>Konten / Postingan</th>
+                  <th>Penulis</th>
                   <th className="num">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
+                    <td colSpan={3} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                       <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
                       Memuat postingan feed...
                     </td>
                   </tr>
                 ) : posts.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
+                    <td colSpan={3} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                       Tidak ada postingan yang sesuai filter.
                     </td>
                   </tr>
                 ) : (
-                  posts.map((post) => (
-                    <tr key={post.id}>
+                  posts.map((post) => {
+                    const mainText = post.title || post.caption || post.description || 'Tanpa teks';
+                    const subText =
+                      post.title && (post.caption || post.description)
+                        ? post.caption || post.description
+                        : null;
+                    const thumbUrl = post.images && post.images.length > 0 ? post.images[0] : null;
+
+                    return (
+                    <tr key={post.id} className="hover:bg-raised/40 transition-colors">
                       <td>
-                        <div style={{ fontWeight: 600, color: 'var(--fg)' }}>
-                          {post.title || post.caption || post.description || 'Karya Siswa'}
-                        </div>
-                        <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '2px' }}>
-                          {post.caption || post.description ? `${(post.caption || post.description || '').slice(0, 65)}...` : '-'}
-                        </div>
-                      </td>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <UserAvatar
-                            avatarUrl={post.seller?.avatar_url}
-                            name={post.seller?.full_name}
-                            size={32}
-                            role={post.seller?.role}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 600, color: 'var(--fg)' }}>
-                              {post.seller?.full_name || 'Siswa'}
+                        <div className="flex items-start gap-3">
+                          {thumbUrl && (
+                            <img
+                              src={thumbUrl}
+                              alt=""
+                              loading="lazy"
+                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-border-soft bg-raised"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="font-semibold text-fg line-clamp-2">
+                              {mainText}
                             </div>
-                            <div style={{ fontSize: '11px', color: 'var(--fg-subtle)' }}>
-                              @{post.seller?.username || 'user'}
-                            </div>
+                            {subText && (
+                              <div className="text-[12px] text-fg-muted line-clamp-1 mt-0.5">
+                                {subText}
+                              </div>
+                            )}
+                            {post.price != null && post.price > 0 && (
+                              <div className="text-[11.5px] font-medium text-fg-muted mt-0.5 tabular-nums">
+                                {formatPrice(post.price)}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </td>
                       <td>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            fontSize: '11px',
-                            fontWeight: 600,
-                            textTransform: 'uppercase',
-                            background: post.post_type === 'product' ? 'var(--select-soft)' : 'var(--warning-soft)',
-                            color: post.post_type === 'product' ? 'var(--select-text)' : '#f97316',
-                          }}
-                        >
-                          {post.post_type || 'product'}
-                        </span>
-                      </td>
-                      <td style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg)' }}>
-                        {formatPrice(post.price)}
+                        <div className="flex items-center gap-2.5">
+                          <UserAvatar
+                            avatarUrl={post.seller?.avatar_url}
+                            name={post.seller?.real_name || post.seller?.full_name}
+                            size={34}
+                            role={post.seller?.role}
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-fg truncate">
+                              {post.seller?.real_name || post.seller?.full_name || 'Siswa'}
+                            </div>
+                            <div className="text-[11.5px] text-fg-muted truncate">
+                              @{post.seller?.username || 'user'}
+                              {post.seller?.class_group ? ` · ${post.seller.class_group}` : ''}
+                            </div>
+                          </div>
+                        </div>
                       </td>
                       <td className="num">
                         <div className="table-data-feature">
@@ -361,7 +368,8 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
