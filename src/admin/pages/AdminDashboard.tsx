@@ -1,20 +1,73 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { supabase } from '@/services/api/supabase';
 import { adminService, type AdminStats, type ProfileRow } from '../services/adminService';
 import { AdminSidebar, type AdminTab } from '../components/AdminSidebar';
 import { AdminHeader } from '../components/AdminHeader';
-import { OverviewTab } from './OverviewTab';
-import { UsersManagementTab } from './UsersManagementTab';
-import { ContentModerationTab } from './ContentModerationTab';
-import { ContentReportsTab } from './ContentReportsTab';
-import { BroadcastNotificationTab } from './BroadcastNotificationTab';
-import { MeetingPointsTab } from './MeetingPointsTab';
-import { ServerMonitorTab } from './ServerMonitorTab';
-import { DeviceSecurityTab } from './DeviceSecurityTab';
-import { PasswordResetTab } from './PasswordResetTab';
+import { Card, Skeleton } from '../components/uistacks';
 import { useAdminSecurity } from '../hooks/useAdminSecurity';
 import { adminSecurityService, ADMIN_SESSION_STORAGE_KEY } from '../services/adminSecurityService';
 import '../styles/uistacks-tokens.css';
+
+const OverviewTab = lazy(() => import('./OverviewTab').then((m) => ({ default: m.OverviewTab })));
+const UsersManagementTab = lazy(() =>
+  import('./UsersManagementTab').then((m) => ({ default: m.UsersManagementTab }))
+);
+const ContentModerationTab = lazy(() =>
+  import('./ContentModerationTab').then((m) => ({ default: m.ContentModerationTab }))
+);
+const ContentReportsTab = lazy(() =>
+  import('./ContentReportsTab').then((m) => ({ default: m.ContentReportsTab }))
+);
+const BroadcastNotificationTab = lazy(() =>
+  import('./BroadcastNotificationTab').then((m) => ({ default: m.BroadcastNotificationTab }))
+);
+const MeetingPointsTab = lazy(() =>
+  import('./MeetingPointsTab').then((m) => ({ default: m.MeetingPointsTab }))
+);
+const ServerMonitorTab = lazy(() =>
+  import('./ServerMonitorTab').then((m) => ({ default: m.ServerMonitorTab }))
+);
+const DeviceSecurityTab = lazy(() =>
+  import('./DeviceSecurityTab').then((m) => ({ default: m.DeviceSecurityTab }))
+);
+const PasswordResetTab = lazy(() =>
+  import('./PasswordResetTab').then((m) => ({ default: m.PasswordResetTab }))
+);
+
+const VALID_ADMIN_TABS: readonly AdminTab[] = [
+  'overview',
+  'users',
+  'moderation',
+  'reports',
+  'broadcast',
+  'devices',
+  'password-resets',
+  'meeting-points',
+  'server',
+];
+
+function resolveAdminTabFromLocation(): AdminTab {
+  if (typeof window === 'undefined') return 'overview';
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '').toLowerCase();
+  const source = path.startsWith('/admin/') ? path.slice('/admin/'.length) : hash.startsWith('admin/') ? hash.slice('admin/'.length) : '';
+  const candidate = source.split('/')[0] as AdminTab;
+  return VALID_ADMIN_TABS.includes(candidate) ? candidate : 'overview';
+}
+
+function TabLoadingFallback() {
+  return (
+    <div className="space-y-4">
+      <Card padding="md" className="space-y-3">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-4 w-72" />
+      </Card>
+      <Card padding="md" className="space-y-3">
+        <Skeleton className="h-44 w-full" />
+      </Card>
+    </div>
+  );
+}
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -22,7 +75,7 @@ interface AdminDashboardProps {
 }
 
 export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => resolveAdminTabFromLocation());
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -154,14 +207,30 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     idleTimeoutMinutes: 20,
   });
 
+  const navigateTab = useCallback((tab: AdminTab) => {
+    setActiveTab(tab);
+    setIsMobileSidebarOpen(false);
+    if (typeof window !== 'undefined') {
+      const targetUrl = tab === 'overview' ? '/admin' : `/admin/${tab}`;
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState({}, '', targetUrl);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveTab(resolveAdminTabFromLocation());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   return (
     <div className="admin-uistacks dark min-h-screen bg-bg text-fg flex">
       <AdminSidebar
         activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setIsMobileSidebarOpen(false);
-        }}
+        onTabChange={navigateTab}
         onLogout={handleLogout}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -191,56 +260,48 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onNavigateTab={setActiveTab}
+          onNavigateTab={navigateTab}
           onLogout={handleLogout}
         />
 
         <main className="flex-1 px-4 py-6 lg:px-8 lg:py-7 max-w-[1440px] w-full mx-auto">
-          <div className={activeTab === 'overview' ? 'block' : 'hidden'}>
-            <OverviewTab
-              stats={stats}
-              isLoading={isLoadingStats}
-              securityAlertsCount={securityAlertsCount}
-              onNavigateTab={(tab) => setActiveTab(tab)}
-              onRefresh={loadStats}
-              isRefreshing={isRefreshing}
-            />
-          </div>
+          <Suspense fallback={<TabLoadingFallback />}>
+            {activeTab === 'overview' && (
+              <OverviewTab
+                stats={stats}
+                isLoading={isLoadingStats}
+                securityAlertsCount={securityAlertsCount}
+                onNavigateTab={navigateTab}
+                onRefresh={loadStats}
+                isRefreshing={isRefreshing}
+              />
+            )}
 
-          <div className={activeTab === 'users' ? 'block' : 'hidden'}>
-            <UsersManagementTab isActive={activeTab === 'users'} />
-          </div>
+            {activeTab === 'users' && <UsersManagementTab isActive={true} />}
 
-          <div className={activeTab === 'moderation' ? 'block' : 'hidden'}>
-            <ContentModerationTab isActive={activeTab === 'moderation'} />
-          </div>
+            {activeTab === 'moderation' && <ContentModerationTab isActive={true} />}
 
-          <div className={activeTab === 'reports' ? 'block' : 'hidden'}>
-            <ContentReportsTab isActive={activeTab === 'reports'} />
-          </div>
+            {activeTab === 'reports' && <ContentReportsTab isActive={true} />}
 
-          <div className={activeTab === 'broadcast' ? 'block' : 'hidden'}>
-            <BroadcastNotificationTab adminProfile={adminProfile} />
-          </div>
+            {activeTab === 'broadcast' && (
+              <BroadcastNotificationTab adminProfile={adminProfile} />
+            )}
 
-          <div className={activeTab === 'meeting-points' ? 'block' : 'hidden'}>
-            <MeetingPointsTab />
-          </div>
+            {activeTab === 'meeting-points' && <MeetingPointsTab />}
 
-          <div className={activeTab === 'server' ? 'block' : 'hidden'}>
-            <ServerMonitorTab onNavigateTab={(tab) => setActiveTab(tab)} />
-          </div>
+            {activeTab === 'server' && (
+              <ServerMonitorTab onNavigateTab={navigateTab} />
+            )}
 
-          <div className={activeTab === 'devices' ? 'block' : 'hidden'}>
-            <DeviceSecurityTab isActive={activeTab === 'devices'} />
-          </div>
+            {activeTab === 'devices' && <DeviceSecurityTab isActive={true} />}
 
-          <div className={activeTab === 'password-resets' ? 'block' : 'hidden'}>
-            <PasswordResetTab
-              isActive={activeTab === 'password-resets'}
-              onPendingCountChange={setPendingResetCount}
-            />
-          </div>
+            {activeTab === 'password-resets' && (
+              <PasswordResetTab
+                isActive={true}
+                onPendingCountChange={setPendingResetCount}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
     </div>
