@@ -1,4 +1,4 @@
-import { BatteryFull, Bell, CheckCircle2, ChevronDown, Circle, ExternalLink, Filter, History, Link2, Megaphone, Pin, Play, RefreshCw, Rocket, Send, Smartphone, Trash2, User, Users, Volume2, Wifi } from 'lucide-react';
+import { CheckCircle2, Circle, ExternalLink, Filter, History, Link2, Megaphone, Play, RefreshCw, Send, Trash2, User, Users, Volume2 } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { BroadcastPreviewCard } from '../components/BroadcastPreviewCard';
@@ -479,87 +479,62 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 </div>
               </div>
 
-              {/* 4. Custom Sound Notif Selection (Mock / Ready for Real App) */}
-              <div
-                className="mb-4 p-3 rounded-3"
-                style={{ background: 'var(--subtle)', border: '1px dashed var(--border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block font-semibold text-fg mb-1.5 mb-0" style={{ fontSize: '13px', color: 'var(--fg)' }}>
-                    <Volume2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
-                    Kustomisasi Nada Suara (Custom Sound)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleTestSound}
-                    className="btn btn-sm btn-outline-primary"
-                    style={{ borderRadius: '6px', fontSize: '11.5px', padding: '3px 8px' }}
-                  >
-                    <Play className="w-3.5 h-3.5 inline-block shrink-0 mr-1" /> Tes Suara
-                  </button>
-                </div>
-                <p className="text-fg-muted mb-2" style={{ fontSize: '12px' }}>
-                  Pilih efek nada audio yang akan berdering di smartphone siswa saat pesan ini diterima.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div className="sm:col-span-6">
+              {/* 4 & 5. Nada Suara & Aksi Tombol (Compact 2-Column) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-[13px] font-semibold text-fg flex items-center gap-1.5">
+                      <Volume2 className="w-3.5 h-3.5 text-fg-muted" />
+                      Nada Suara
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleTestSound}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-raised text-fg-muted hover:text-fg border border-border-soft transition-colors cursor-pointer"
+                    >
+                      <Play className="w-3 h-3" /> Tes
+                    </button>
+                  </div>
+                  <div className="relative">
                     <select
-                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
+                      className="w-full appearance-none bg-raised border border-border-soft rounded-xl pl-3.5 pr-9 py-2.5 text-[13px] text-fg focus:outline-none focus:border-[#3D38F5] cursor-pointer"
                       value={soundChoice}
                       onChange={(e) => setSoundChoice(e.target.value)}
-                      style={{ borderRadius: '6px', fontSize: '12.5px' }}
                     >
-                      <option value="snaps_update">Snaps Update (Pengumuman & Update Fitur)</option>
-                      <option value="snaps_default">Snaps Pop (Default Bawaan / DM)</option>
-                      <option value="snaps_warning">Snaps Warning (Peringatan & Keamanan)</option>
-                      <option value="snaps_goofy">Snaps Goofy (Event & Seru)</option>
-                      <option value="native">Nada Bawaan Sistem HP (Default OS)</option>
+                      <option value="snaps_update">Snaps Update</option>
+                      <option value="snaps_default">Snaps Pop (Default)</option>
+                      <option value="snaps_warning">Snaps Warning</option>
+                      <option value="snaps_goofy">Snaps Goofy</option>
+                      <option value="native">Nada Bawaan HP</option>
                     </select>
+                    <ChevronDown className="w-4 h-4 text-fg-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
                   </div>
+                </div>
 
-                      {soundChoice === 'custom' && (
-                    <div className="sm:col-span-6">
-                      <input
-                        type="url"
-                        className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg placeholder:text-fg-subtle focus:outline-none focus:border-[#3D38F5]"
-                        placeholder="https://domain.com/sound.mp3"
-                        value={customSoundUrl}
-                        onChange={(e) => setCustomSoundUrl(e.target.value)}
-                        style={{ borderRadius: '6px', fontSize: '12px' }}
-                      />
-                    </div>
-                  )}
+                <div>
+                  <label className="text-[13px] font-semibold text-fg flex items-center gap-1.5 mb-1.5">
+                    <Link2 className="w-3.5 h-3.5 text-fg-muted" />
+                    Aksi Tombol (Opsional)
+                  </label>
+                  <div className="relative">
+                    <select
+                      className="w-full appearance-none bg-raised border border-border-soft rounded-xl pl-3.5 pr-9 py-2.5 text-[13px] text-fg focus:outline-none focus:border-[#3D38F5] cursor-pointer"
+                      value={actionType}
+                      onChange={(e: any) => setActionType(e.target.value)}
+                    >
+                      <option value="none">Tanpa Tombol</option>
+                      <option value="update_app">Pembaruan Aplikasi (In-App)</option>
+                      <option value="external_url">Buka Tautan Web</option>
+                      <option value="post_link">Buka Postingan (UUID)</option>
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-fg-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                  </div>
                 </div>
               </div>
 
-              {/* 5. Action Link / Aksi Tombol (Full Open & Direct Action) */}
-              <div
-                className="mb-4 p-3 rounded-3"
-                style={{ background: 'var(--subtle)', border: '1px solid var(--border)' }}
-              >
-                <label className="block font-semibold text-fg mb-1.5 mb-1" style={{ fontSize: '13px', color: 'var(--fg)' }}>
-                  <Link2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
-                  Aksi Tombol / Tautan Lampiran (Opsional)
-                </label>
-                <p className="text-fg-muted mb-2" style={{ fontSize: '12px' }}>
-                  Sematkan tombol aksi di dalam pop-up modal pengumuman (misal: tombol update app atau buka link web).
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div className="sm:col-span-5">
-                    <select
-                      className="w-full bg-raised border border-border-soft rounded-xl px-3 py-2 text-[12.5px] text-fg focus:outline-none focus:border-[#3D38F5]"
-                      value={actionType}
-                      onChange={(e: any) => setActionType(e.target.value)}
-                      style={{ borderRadius: '6px', fontSize: '12.5px' }}
-                    >
-                      <option value="none">Tanpa Tombol (Hanya Teks Pengumuman)</option>
-                      <option value="update_app">🚀 Tombol Pembaruan Aplikasi (In-App Update)</option>
-                      <option value="external_url">🌐 Buka URL Web / Link Eksternal</option>
-                      <option value="post_link">📌 Buka Postingan Tertentu (UUID)</option>
-                    </select>
-                  </div>
+              {actionType !== 'none' && (
+                <div className="mb-4 p-3.5 rounded-xl bg-raised/50 border border-border-soft">
+                <div className="grid grid-cols-1 gap-3">
 
                   {actionType === 'external_url' && (
                     <div className="col-12 mt-2">
@@ -637,8 +612,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   )}
                 </div>
               </div>
-
-              {/* Submit Button */}
+              )}
               <div className="flex justify-content-end gap-2">
                 <button
                   type="submit"
@@ -697,29 +671,28 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 <History className="w-3.5 h-3.5 inline-block shrink-0 mr-2 text-secondary" />
                 Riwayat Pengiriman Sistem
               </h5>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 {history.length > 0 && (
                   <button
                     type="button"
                     onClick={handleDeleteAllHistory}
                     disabled={isDeletingHistory || isLoadingHistory}
-                    className="btn btn-sm btn-outline-danger"
+                    className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[11.5px] font-medium bg-raised border border-border-soft hover:bg-danger/15 transition-colors cursor-pointer disabled:opacity-50"
+                    style={{ color: 'var(--danger-text)' }}
                     title="Hapus / Bersihkan Seluruh Riwayat"
-                    style={{ fontSize: '11px', borderRadius: '6px', padding: '3px 8px' }}
                   >
-                    <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
-                    {isDeletingHistory ? 'Menghapus...' : 'Hapus Semua'}
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{isDeletingHistory ? 'Menghapus...' : 'Hapus Semua'}</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={fetchHistory}
                   disabled={isLoadingHistory || isDeletingHistory}
-                  className="btn btn-sm btn-light border"
+                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-raised text-fg-muted hover:text-fg border border-border-soft transition-colors cursor-pointer disabled:opacity-50"
                   title="Segarkan Riwayat"
-                  style={{ fontSize: '11px', borderRadius: '6px', padding: '3px 8px' }}
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 inline-block shrink-0 ${isLoadingHistory ? "animate-spin" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
                 </button>
               </div>
             </div>
