@@ -520,6 +520,70 @@ export const adminService = {
   },
 
   /**
+   * Suspend / Ban massal dalam 1 batch query tunggal (fallback ke RPC jika terhalang RLS)
+   */
+  async bulkSuspendUsers(
+    userIds: string[],
+    reason: string,
+    durationHours: number | null
+  ): Promise<void> {
+    if (userIds.length === 0) return;
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
+      throw new Error('Alasan penangguhan akun wajib diisi.');
+    }
+
+    const untilDate =
+      durationHours && durationHours > 0
+        ? new Date(Date.now() + durationHours * 3600 * 1000).toISOString()
+        : null;
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        is_suspended: true,
+        suspended_at: new Date().toISOString(),
+        suspended_until: untilDate,
+        suspend_reason: trimmedReason,
+      })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.suspendUser(id, trimmedReason, durationHours)));
+  },
+
+  /**
+   * Pulihkan (unsuspend / unban) massal dalam 1 batch query tunggal
+   */
+  async bulkUnsuspendUsers(userIds: string[]): Promise<void> {
+    if (userIds.length === 0) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        is_suspended: false,
+        suspended_at: null,
+        suspended_until: null,
+        suspend_reason: null,
+      })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.unsuspendUser(id)));
+  },
+
+  /**
+   * Hapus akun massal melalui RPC admin_delete_user
+   */
+  async bulkDeleteUsers(userIds: string[]): Promise<void> {
+    if (userIds.length === 0) return;
+    await Promise.all(userIds.map((id) => this.deleteUser(id)));
+  },
+
+  /**
    * Toggle izin penggunaan maskot siswa (mascot flair)
    */
   async toggleMascotAccess(userId: string, canUseMascot: boolean): Promise<void> {

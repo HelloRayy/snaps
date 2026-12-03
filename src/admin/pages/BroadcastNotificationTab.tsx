@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, ExternalLink, Filter, History, Link2, Megaphone, Play, RefreshCw, Send, Trash2, User, Users, Volume2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, ExternalLink, Filter, History, Link2, Megaphone, Play, RefreshCw, Send, Trash2, User, Users, Volume2 } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { BroadcastPreviewCard } from '../components/BroadcastPreviewCard';
@@ -23,7 +23,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
   
   // Custom Sound Mock Field
   const [soundChoice, setSoundChoice] = useState<string>('snaps_update');
-  const [customSoundUrl, setCustomSoundUrl] = useState<string>('');
+  const [customSoundUrl] = useState<string>('');
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
 
   // Action Link / Target Action Field
