@@ -55,7 +55,7 @@ export function Drawer({
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/25"
           />
           <motion.aside
             initial={reduced ? { opacity: 0 } : { x: '100%' }}

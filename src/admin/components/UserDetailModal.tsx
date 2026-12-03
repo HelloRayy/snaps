@@ -26,8 +26,8 @@ import {
   Button,
   Card,
   CopyButton,
+  Drawer,
   Input,
-  Modal,
   Tabs,
 } from './uistacks';
 
@@ -125,12 +125,12 @@ export function UserDetailModal({
   };
 
   return (
-    <Modal
+    <Drawer
       open={isOpen}
       onClose={onClose}
-      size="lg"
+      widthClass="max-w-[540px]"
       title="Inspeksi Profil Siswa"
-      description={`Bergabung sejak ${new Date(user.created_at).toLocaleDateString('id-ID', {
+      subtitle={`Bergabung sejak ${new Date(user.created_at).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -513,6 +513,6 @@ export function UserDetailModal({
           </div>
         )}
       </div>
-    </Modal>
+    </Drawer>
   );
 }
