@@ -504,6 +504,22 @@ export const adminService = {
   },
 
   /**
+   * Verifikasi massal dalam 1 batch query tunggal (fallback ke RPC jika terhalang RLS)
+   */
+  async bulkVerifyUsers(userIds: string[], isVerified: boolean): Promise<void> {
+    if (userIds.length === 0) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ is_verified: isVerified })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.toggleVerification(id, isVerified)));
+  },
+
+  /**
    * Toggle izin penggunaan maskot siswa (mascot flair)
    */
   async toggleMascotAccess(userId: string, canUseMascot: boolean): Promise<void> {

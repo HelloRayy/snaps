@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Eye, FileUp, Info, Loader2, Lock, LockOpen, MoreHorizontal, RefreshCw, Search, Shield, Trash2, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { AlertTriangle, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, FileUp, Info, Loader2, LockOpen, RefreshCw, Search, Shield, Trash2, UserCheck, UserPlus, UserX, X } from 'lucide-react';
 import { supabase } from '../../services/api/supabase';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { UserDetailModal } from '../components/UserDetailModal';
+import { UserTableRow } from '../components/UserTableRow';
 import { UserAvatar } from '../components/UserAvatar';
 import { AdminModalPortal } from '../components/AdminModalPortal';
-import { AppVersionBadge } from '../components/AppVersionBadge';
-import { Badge, Button, Checkbox, Popover } from '../components/uistacks';
+import { AlertBanner, Button, Checkbox } from '../components/uistacks';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
 
 // Daftar pilihan standar SMKN 8 Semarang
@@ -23,12 +23,14 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [classFilter, setClassFilter] = useState('all');
   const [verifFilter, setVerifFilter] = useState<'all' | 'verified' | 'unverified'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
   const [sortBy, setSortBy] = useState<'created_at' | 'last_app_version'>('created_at');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const requestIdRef = useRef(0);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -74,12 +76,26 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [bulkText, setBulkText] = useState('');
   const [isSubmittingBulk, setIsSubmittingBulk] = useState(false);
 
+  // Debounce HANYA untuk input search (klik filter & pagination jalan 0ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Auto-reset checkbox saat halaman atau filter berubah
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [page, debouncedSearch, classFilter, verifFilter, statusFilter, sortBy, pageSize]);
+
   const fetchUsers = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setIsLoading(true);
     try {
       const offset = (page - 1) * pageSize;
       const res = await adminService.getProfiles({
-        search,
+        search: debouncedSearch,
         classFilter,
         verification: verifFilter,
         status: statusFilter,
@@ -87,21 +103,23 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         limit: pageSize,
         offset,
       });
+      if (reqId !== requestIdRef.current) return;
       setUsers(res.data.map((u) => ({ ...u, can_use_mascot: u.can_use_mascot ?? true })));
       setTotalCount(res.count);
-    } catch (e: any) {
-      setFeedbackMsg({ type: 'error', text: `Gagal memuat siswa: ${e?.message || e}` });
+    } catch (e: unknown) {
+      if (reqId !== requestIdRef.current) return;
+      const msg = e instanceof Error ? e.message : String(e);
+      setFeedbackMsg({ type: 'error', text: `Gagal memuat siswa: ${msg}` });
     } finally {
-      setIsLoading(false);
+      if (reqId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [search, classFilter, verifFilter, statusFilter, sortBy, page, pageSize]);
+  }, [debouncedSearch, classFilter, verifFilter, statusFilter, sortBy, page, pageSize]);
 
   useEffect(() => {
     if (!isActive) return;
-    const timer = setTimeout(() => {
-      fetchUsers();
-    }, 250);
-    return () => clearTimeout(timer);
+    fetchUsers();
   }, [isActive, fetchUsers]);
 
   // Muat versi rilis aplikasi aktif dari database Supabase
@@ -128,10 +146,34 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
     users.map((u) => u.last_app_version)
   );
 
-  const handleRowClick = (user: ProfileRow) => {
+  const handleRowClick = useCallback((user: ProfileRow) => {
     setSelectedStudent(user);
     setIsModalOpen(true);
-  };
+  }, []);
+
+  const handleToggleSelect = useCallback((userId: string, checked: boolean) => {
+    setSelectedIds((prev) => (checked ? [...prev, userId] : prev.filter((id) => id !== userId)));
+  }, []);
+
+  const handleRequestVerify = useCallback((user: ProfileRow, newStatus: boolean) => {
+    setPendingVerifyTarget({ user, newStatus });
+  }, []);
+
+  const handleRequestSuspend = useCallback((user: ProfileRow) => {
+    setPendingSuspendTarget(user);
+  }, []);
+
+  const handleRequestUnsuspend = useCallback((user: ProfileRow) => {
+    setPendingUnsuspendTarget(user);
+  }, []);
+
+  const handleRequestDelete = useCallback((user: ProfileRow) => {
+    setPendingDeleteTarget(user);
+  }, []);
+
+  const selectedIndex = selectedStudent
+    ? users.findIndex((u) => u.id === selectedStudent.id)
+    : -1;
 
   const handleToggleVerify = async (userId: string, currentStatus: boolean) => {
     setUpdatingId(userId);
@@ -393,22 +435,17 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
       {/* Feedback banner if any */}
       {feedbackMsg && (
-        <div
-          style={{
-            marginBottom: '16px',
-            padding: '12px 16px',
-            borderRadius: '6px',
-            background: feedbackMsg.type === 'success' ? '#e0f3f1' : '#fce7f3',
-            color: feedbackMsg.type === 'success' ? '#11998e' : '#ec4899',
-            fontSize: '13px',
-            fontWeight: 500,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
-          <span>{feedbackMsg.text}</span>
+        <div className="mb-4">
+          <AlertBanner
+            variant={feedbackMsg.type === 'success' ? 'success' : 'danger'}
+            title={feedbackMsg.type === 'success' ? 'Berhasil' : 'Terjadi Kesalahan'}
+            dismissible
+            onOpenChange={(open) => {
+              if (!open) setFeedbackMsg(null);
+            }}
+          >
+            {feedbackMsg.text}
+          </AlertBanner>
         </div>
       )}
 
@@ -680,275 +717,21 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr
+                  <UserTableRow
                     key={u.id}
-                    className={`transition-all duration-300 ${
-                      removingId === u.id
-                        ? 'opacity-0 scale-[0.98] bg-danger/10'
-                        : highlightedId === u.id
-                          ? 'bg-success/10'
-                          : 'hover:bg-raised/40'
-                    }`}
-                  >
-                    <td onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        aria-label={`Pilih ${u.real_name || u.full_name || 'siswa'}`}
-                        checked={selectedIds.includes(u.id)}
-                        onCheckedChange={(checked) => {
-                          setSelectedIds((prev) =>
-                            checked ? [...prev, u.id] : prev.filter((id) => id !== u.id)
-                          );
-                        }}
-                      />
-                    </td>
-                    <td>
-                      <div className="flex items-center cursor-pointer" onClick={() => handleRowClick(u)}>
-                        <UserAvatar
-                          avatarUrl={u.avatar_url}
-                          name={u.real_name || u.full_name}
-                          size={36}
-                          role={u.role}
-                          style={{ marginRight: '10px' }}
-                        />
-                        <div>
-                          <div style={{ fontWeight: 600, color: 'var(--fg)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <span>{u.real_name || u.full_name || 'Siswa SMKN 8'}</span>
-                            {u.is_verified && (
-                              <span title="Akun Terverifikasi" style={{ display: 'inline-flex' }}>
-                                <BadgeCheck
-                                  size={14}
-                                  fill="var(--select-text)"
-                                  color="var(--surface)"
-                                  className="shrink-0"
-                                />
-                              </span>
-                            )}
-                            {u.role === 'admin' && (
-                              <Badge tone="accent" variant="soft" size="sm">
-                                admin
-                              </Badge>
-                            )}
-                          </div>
-                          <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
-                            @{u.username || 'user'}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={{ color: 'var(--fg-muted)', fontSize: '13px' }}>
-                      <div style={{ fontWeight: 500 }}>{u.class_group || 'Kelas Siswa'}</div>
-                    </td>
-                    <td>
-                      <AppVersionBadge
-                        version={u.last_app_version}
-                        latestVersion={effectiveLatestVersion}
-                      />
-                    </td>
-                    <td>
-                      {u.is_verified ? (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5.5px',
-                            padding: '3px 9px',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            background: 'var(--select-soft)',
-                            color: 'var(--select-text)',
-                            border: '1px solid var(--select-line)',
-                          }}
-                        >
-                          <BadgeCheck
-                            size={14}
-                            fill="var(--select-text)"
-                            color="var(--surface)"
-                            className="shrink-0"
-                          />
-                          Verified
-                        </span>
-                      ) : (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '3px 8px',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            background: 'var(--subtle)',
-                            color: 'var(--fg-subtle)',
-                            border: '1px solid var(--border)',
-                          }}
-                        >
-                          <Circle className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
-                          Belum Verif
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      {Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? (
-                        <div
-                          style={{
-                            display: 'inline-flex',
-                            flexDirection: 'column',
-                            gap: '2px',
-                          }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              padding: '2px 8px',
-                              borderRadius: '12px',
-                              fontSize: '11.5px',
-                              fontWeight: 600,
-                              background: 'var(--danger-soft)',
-                              color: 'var(--danger-text)',
-                            }}
-                            title={u.suspend_reason || 'Akun ditangguhkan'}
-                          >
-                            <Lock className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
-                            Ditangguhkan
-                          </span>
-                          <span
-                            style={{
-                              fontSize: '10.5px',
-                              color: 'var(--fg-subtle)',
-                              maxWidth: '120px',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {u.suspended_until
-                              ? new Date(u.suspended_until).toLocaleDateString('id-ID', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                })
-                              : 'Permanen'}
-                          </span>
-                        </div>
-                      ) : (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '2px 8px',
-                            borderRadius: '12px',
-                            fontSize: '11.5px',
-                            fontWeight: 500,
-                            background: 'var(--success-soft)',
-                            color: 'var(--success-text)',
-                          }}
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
-                          Aktif
-                        </span>
-                      )}
-                    </td>
-                    <td className="num">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          type="button"
-                          variant={u.is_verified ? 'ghost' : 'secondary'}
-                          size="xs"
-                          disabled={updatingId === u.id}
-                          onClick={() =>
-                            setPendingVerifyTarget({
-                              user: u,
-                              newStatus: !u.is_verified,
-                            })
-                          }
-                          leadingIcon={
-                            u.is_verified ? (
-                              <BadgeCheck className="w-3.5 h-3.5 text-select-text" />
-                            ) : (
-                              <UserCheck className="w-3.5 h-3.5" />
-                            )
-                          }
-                        >
-                          {u.is_verified ? 'Cabut' : 'Verifikasi'}
-                        </Button>
-
-                        <Popover
-                          align="end"
-                          width={196}
-                          trigger={
-                            <button
-                              type="button"
-                              aria-label="Opsi lainnya"
-                              className="grid h-7 w-7 place-items-center rounded-[8px] text-fg-muted hover:bg-raised hover:text-fg transition-colors cursor-pointer"
-                            >
-                              <MoreHorizontal className="w-4 h-4" />
-                            </button>
-                          }
-                        >
-                          {({ close }) => (
-                            <div className="space-y-0.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  close();
-                                  handleRowClick(u);
-                                }}
-                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-fg hover:bg-raised transition-colors cursor-pointer text-left"
-                              >
-                                <Eye className="w-3.5 h-3.5 text-fg-muted" />
-                                <span>Lihat Detail Siswa</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={updatingId === u.id || u.role === 'admin'}
-                                onClick={() => {
-                                  close();
-                                  if (
-                                    Boolean(
-                                      u.is_suspended &&
-                                        (!u.suspended_until ||
-                                          new Date(u.suspended_until) > new Date())
-                                    )
-                                  ) {
-                                    setPendingUnsuspendTarget(u);
-                                  } else {
-                                    setPendingSuspendTarget(u);
-                                  }
-                                }}
-                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-warning-text hover:bg-warning-soft transition-colors cursor-pointer text-left disabled:opacity-40 disabled:cursor-not-allowed"
-                              >
-                                <Ban className="w-3.5 h-3.5" />
-                                <span>
-                                  {Boolean(
-                                    u.is_suspended &&
-                                      (!u.suspended_until ||
-                                        new Date(u.suspended_until) > new Date())
-                                  )
-                                    ? 'Pulihkan Akun'
-                                    : 'Suspend Akun'}
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={updatingId === u.id || u.role === 'admin'}
-                                onClick={() => {
-                                  close();
-                                  setPendingDeleteTarget(u);
-                                }}
-                                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12.5px] text-danger-text hover:bg-danger-soft transition-colors cursor-pointer text-left disabled:opacity-40 disabled:cursor-not-allowed"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Hapus Akun</span>
-                              </button>
-                            </div>
-                          )}
-                        </Popover>
-                      </div>
-                    </td>
-                  </tr>
+                    user={u}
+                    isSelected={selectedIds.includes(u.id)}
+                    isUpdating={updatingId === u.id}
+                    isHighlighted={highlightedId === u.id}
+                    isRemoving={removingId === u.id}
+                    effectiveLatestVersion={effectiveLatestVersion}
+                    onToggleSelect={handleToggleSelect}
+                    onRowClick={handleRowClick}
+                    onRequestVerify={handleRequestVerify}
+                    onRequestSuspend={handleRequestSuspend}
+                    onRequestUnsuspend={handleRequestUnsuspend}
+                    onRequestDelete={handleRequestDelete}
+                  />
                 ))
               )}
             </tbody>
@@ -969,9 +752,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               onClick={async () => {
                 setIsBulkVerifying(true);
                 try {
-                  await Promise.all(
-                    selectedIds.map((id) => adminService.toggleVerification(id, true))
-                  );
+                  await adminService.bulkVerifyUsers(selectedIds, true);
                   setFeedbackMsg({
                     type: 'success',
                     text: `${selectedIds.length} siswa berhasil diverifikasi.`,
@@ -1048,6 +829,17 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         user={selectedStudent}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        hasPrev={selectedIndex > 0}
+        hasNext={selectedIndex >= 0 && selectedIndex < users.length - 1}
+        positionLabel={selectedIndex >= 0 ? `${selectedIndex + 1} / ${users.length}` : undefined}
+        onPrev={() => {
+          if (selectedIndex > 0) setSelectedStudent(users[selectedIndex - 1]);
+        }}
+        onNext={() => {
+          if (selectedIndex >= 0 && selectedIndex < users.length - 1) {
+            setSelectedStudent(users[selectedIndex + 1]);
+          }
+        }}
         onToggleVerify={async (_userId, currentStatus) => {
           if (selectedStudent) {
             setPendingVerifyTarget({

@@ -3,6 +3,8 @@ import {
   BadgeCheck,
   Ban,
   BookMarked,
+  ChevronLeft,
+  ChevronRight,
   GraduationCap,
   History,
   IdCard,
@@ -44,6 +46,11 @@ interface UserDetailModalProps {
   onUpdateNis?: (userId: string, newNis: string | null, oldNis?: string | null) => Promise<void>;
   isUpdating: boolean;
   latestVersion?: string | null;
+  onPrev?: () => void;
+  onNext?: () => void;
+  hasPrev?: boolean;
+  hasNext?: boolean;
+  positionLabel?: string;
 }
 
 export function UserDetailModal({
@@ -59,6 +66,11 @@ export function UserDetailModal({
   onUpdateNis,
   isUpdating,
   latestVersion,
+  onPrev,
+  onNext,
+  hasPrev = false,
+  hasNext = false,
+  positionLabel,
 }: UserDetailModalProps) {
   const [activeTab, setActiveTab] = useState<'akademik' | 'akses' | 'keamanan'>('akademik');
   const [isEditingNis, setIsEditingNis] = useState(false);
@@ -99,9 +111,7 @@ export function UserDetailModal({
       (!user.suspended_until || new Date(user.suspended_until) > new Date())
   );
   const isAdmin = user.role === 'admin';
-  const hasMascotAccess = Boolean(
-    (user as ProfileRow & { has_mascot_access?: boolean }).has_mascot_access
-  );
+  const hasMascotAccess = Boolean(user.can_use_mascot ?? true);
   const displayName = user.real_name || user.full_name || 'Siswa SMKN 8';
   const authEmail = user.nis ? `${user.nis}@snapan.id` : '-';
 
@@ -136,9 +146,42 @@ export function UserDetailModal({
         year: 'numeric',
       })}`}
       footer={
-        <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-          Selesai
-        </Button>
+        <div className="w-full flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {onPrev && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!hasPrev}
+                onClick={onPrev}
+                leadingIcon={<ChevronLeft className="h-3.5 w-3.5" />}
+              >
+                Prev
+              </Button>
+            )}
+            {positionLabel && (
+              <span className="text-[12px] text-fg-subtle tabular-nums px-1.5">
+                {positionLabel}
+              </span>
+            )}
+            {onNext && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={!hasNext}
+                onClick={onNext}
+                trailingIcon={<ChevronRight className="h-3.5 w-3.5" />}
+              >
+                Next
+              </Button>
+            )}
+          </div>
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
+            Selesai
+          </Button>
+        </div>
       }
     >
       <div className="space-y-5">
@@ -341,7 +384,7 @@ export function UserDetailModal({
                 <span>Transaksi COD</span>
               </div>
               <span className="text-[13px] font-medium text-fg tabular-nums">
-                {(user as ProfileRow & { total_orders?: number }).total_orders ?? 0} order
+                {user.verified_sales_count ?? 0} order
               </span>
             </div>
 
@@ -351,7 +394,7 @@ export function UserDetailModal({
                 <span>Total Perputaran</span>
               </div>
               <span className="text-[13px] font-medium text-fg tabular-nums">
-                Rp {(((user as ProfileRow & { total_gmv?: number }).total_gmv ?? 0)).toLocaleString('id-ID')}
+                Rp {(user.total_revenue_idr ?? 0).toLocaleString('id-ID')}
               </span>
             </div>
           </div>
