@@ -1,10 +1,10 @@
 import { Megaphone, Users } from 'lucide-react';
 import type { OverviewInsights } from '../services/adminService';
 import type { AdminTab } from './AdminSidebar';
-import { Badge, Button, Card, Progress, RingStats } from './uistacks';
+import { Badge, Button, Card, Progress, RingStats, Skeleton } from './uistacks';
 
 interface AppAdoptionCardProps {
-  insights: OverviewInsights;
+  insights: OverviewInsights | null;
   totalMeetingPoints: number;
   latestVersion?: string | null;
   onNavigateTab: (tab: AdminTab) => void;
@@ -16,6 +16,40 @@ export function AppAdoptionCard({
   latestVersion,
   onNavigateTab,
 }: AppAdoptionCardProps) {
+  if (!insights) {
+    return (
+      <div className="space-y-4">
+        <Card padding="md" className="space-y-4">
+          <div className="space-y-1.5">
+            <Skeleton shape="line" width="55%" height={15} />
+            <Skeleton shape="line" width="75%" height={12} delay={0.05} />
+          </div>
+          <div className="flex items-center gap-5">
+            <Skeleton shape="circle" width={140} height={140} />
+            <div className="flex-1 space-y-3">
+              <Skeleton shape="line" width="80%" height={13} />
+              <Skeleton shape="line" width="70%" height={13} delay={0.05} />
+              <Skeleton shape="line" width="65%" height={13} delay={0.1} />
+            </div>
+          </div>
+        </Card>
+        <Card padding="md" className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1.5 flex-1">
+              <Skeleton shape="line" width="55%" height={14} />
+              <Skeleton shape="line" width="70%" height={12} delay={0.05} />
+            </div>
+            <Skeleton shape="block" width={64} height={22} radius={999} />
+          </div>
+          <Skeleton shape="block" width="100%" height={8} radius={999} />
+          <div className="flex gap-2 pt-1">
+            <Skeleton shape="block" width={110} height={28} radius={10} />
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   const totalUsers = Math.max(insights.totalTrackedUsers, 1);
   const trackedVersionTotal = Math.max(
     insights.latestVersionUsersCount + insights.outdatedVersionUsersCount,

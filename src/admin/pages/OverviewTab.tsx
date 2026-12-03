@@ -304,24 +304,80 @@ export function OverviewTab({
   if (isLoading || !stats) {
     return (
       <div className="space-y-6">
+        {/* Header Skeleton */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton shape="line" width={210} height={24} />
+            <Skeleton shape="line" width={320} height={14} delay={0.05} />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton shape="block" width={120} height={32} radius={10} />
+            <Skeleton shape="block" width={104} height={32} radius={10} delay={0.05} />
+            <Skeleton shape="block" width={90} height={32} radius={10} delay={0.1} />
+            <Skeleton shape="block" width={132} height={32} radius={10} delay={0.15} />
+          </div>
+        </div>
+
+        {/* Triage Pills Skeleton */}
+        <ActionTriageStrip
+          pendingReportsCount={0}
+          pendingResetsCount={0}
+          securityAlertsCount={0}
+          isLoading={true}
+          onNavigateTab={onNavigateTab}
+        />
+
+        {/* KPI Cards Skeleton */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
             <Card key={i} padding="md" className="space-y-3">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-8 w-20" />
-              <Skeleton className="h-11 w-full" />
+              <div className="flex items-center justify-between">
+                <Skeleton shape="line" width="52%" height={13} delay={i * 0.04} />
+                <Skeleton shape="block" width={28} height={28} radius={10} />
+              </div>
+              <Skeleton shape="line" width="38%" height={28} delay={i * 0.04} />
+              <Skeleton shape="line" width="60%" height={14} delay={i * 0.04} />
+              <Skeleton shape="block" width="100%" height={44} radius={10} delay={i * 0.04} />
             </Card>
           ))}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <Card padding="md" className="lg:col-span-7 space-y-3">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-48 w-full" />
-          </Card>
-          <Card padding="md" className="lg:col-span-5 space-y-3">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-48 w-full" />
-          </Card>
+
+        {/* Split Grid Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            {[0, 1].map((panel) => (
+              <Card key={panel} padding="md" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1.5">
+                    <Skeleton shape="line" width={180} height={15} />
+                    <Skeleton shape="line" width={250} height={12} delay={0.05} />
+                  </div>
+                  <Skeleton shape="block" width={88} height={28} radius={10} />
+                </div>
+                <div className="space-y-3 pt-1">
+                  {[...Array(4)].map((_, r) => (
+                    <div key={r} className="flex items-center justify-between gap-3 py-1">
+                      <div className="flex items-center gap-3 flex-1">
+                        <Skeleton shape="circle" width={36} height={36} delay={r * 0.04} />
+                        <div className="space-y-1.5 flex-1">
+                          <Skeleton shape="line" width="45%" height={13} delay={r * 0.04} />
+                          <Skeleton shape="line" width="30%" height={11} delay={r * 0.04} />
+                        </div>
+                      </div>
+                      <Skeleton shape="block" width={86} height={22} radius={999} delay={r * 0.04} />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ))}
+          </div>
+          <div className="lg:col-span-5">
+            <AppAdoptionCard
+              insights={null}
+              totalMeetingPoints={0}
+              onNavigateTab={onNavigateTab}
+            />
+          </div>
         </div>
       </div>
     );
@@ -429,15 +485,14 @@ export function OverviewTab({
         </div>
       </div>
 
-      {/* Actionable Triage Strip */}
-      {insights && (
-        <ActionTriageStrip
-          pendingReportsCount={insights.pendingReportsCount}
-          pendingResetsCount={insights.pendingResetsCount}
-          securityAlertsCount={securityAlertsCount}
-          onNavigateTab={onNavigateTab}
-        />
-      )}
+      {/* Actionable Triage Strip (Inline Pills + Skeleton anti-jump) */}
+      <ActionTriageStrip
+        pendingReportsCount={insights?.pendingReportsCount ?? 0}
+        pendingResetsCount={insights?.pendingResetsCount ?? 0}
+        securityAlertsCount={securityAlertsCount}
+        isLoading={!insights}
+        onNavigateTab={onNavigateTab}
+      />
 
       {/* Interactive KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -604,14 +659,12 @@ export function OverviewTab({
 
         {/* Right Column */}
         <div className="lg:col-span-5 space-y-4">
-          {insights && (
-            <AppAdoptionCard
-              insights={insights}
-              totalMeetingPoints={stats.totalMeetingPoints}
-              latestVersion={effectiveLatestVersion}
-              onNavigateTab={onNavigateTab}
-            />
-          )}
+          <AppAdoptionCard
+            insights={insights}
+            totalMeetingPoints={stats.totalMeetingPoints}
+            latestVersion={effectiveLatestVersion}
+            onNavigateTab={onNavigateTab}
+          />
 
           <ServerStatusCard onNavigateDetails={() => onNavigateTab('server')} />
         </div>

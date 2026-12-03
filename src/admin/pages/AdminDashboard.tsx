@@ -57,13 +57,30 @@ function resolveAdminTabFromLocation(): AdminTab {
 
 function TabLoadingFallback() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton shape="line" width={200} height={22} />
+          <Skeleton shape="line" width={300} height={13} delay={0.05} />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton shape="block" width={100} height={34} radius={10} />
+          <Skeleton shape="block" width={120} height={34} radius={10} delay={0.05} />
+        </div>
+      </div>
       <Card padding="md" className="space-y-3">
-        <Skeleton className="h-5 w-48" />
-        <Skeleton className="h-4 w-72" />
-      </Card>
-      <Card padding="md" className="space-y-3">
-        <Skeleton className="h-44 w-full" />
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex items-center justify-between gap-4 py-1.5">
+            <div className="flex items-center gap-3 flex-1">
+              <Skeleton shape="circle" width={34} height={34} delay={i * 0.04} />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton shape="line" width="40%" height={13} delay={i * 0.04} />
+                <Skeleton shape="line" width="26%" height={11} delay={i * 0.04} />
+              </div>
+            </div>
+            <Skeleton shape="block" width={78} height={22} radius={999} delay={i * 0.04} />
+          </div>
+        ))}
       </Card>
     </div>
   );
