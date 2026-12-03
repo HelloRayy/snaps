@@ -643,13 +643,42 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 <th className="num">Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
-                    Memuat data siswa...
-                  </td>
-                </tr>
+            <tbody className={`transition-opacity duration-150 ${isLoading && users.length > 0 ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+              {isLoading && users.length === 0 ? (
+                Array.from({ length: 8 }).map((_, idx) => (
+                  <tr key={`skeleton-${idx}`} className="h-[62px] animate-pulse">
+                    <td>
+                      <div className="h-4 w-4 rounded bg-raised" />
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-9 w-9 rounded-full bg-raised shrink-0" />
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3.5 w-36 rounded bg-raised" />
+                          <div className="h-2.5 w-24 rounded bg-raised/70" />
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="h-3.5 w-20 rounded bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-20 rounded-md bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-20 rounded-full bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-16 rounded-full bg-raised" />
+                    </td>
+                    <td className="num">
+                      <div className="flex justify-end gap-1.5">
+                        <div className="h-7 w-7 rounded-md bg-raised" />
+                        <div className="h-7 w-7 rounded-md bg-raised" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
