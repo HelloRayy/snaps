@@ -97,17 +97,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   }, [search, classFilter, verifFilter, statusFilter, sortBy, page, pageSize]);
 
   useEffect(() => {
+    if (!isActive) return;
     const timer = setTimeout(() => {
       fetchUsers();
     }, 250);
     return () => clearTimeout(timer);
-  }, [fetchUsers]);
-
-  // Re-fetch saat tab pengguna dibuka
-  useEffect(() => {
-    if (isActive) {
-      fetchUsers();
-    }
   }, [isActive, fetchUsers]);
 
   // Muat versi rilis aplikasi aktif dari database Supabase
