@@ -285,10 +285,12 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                   </tr>
                 ) : (
                   posts.map((post) => {
-                    const mainText = (post.title || post.caption || post.description || 'Tanpa teks').trim();
+                    const images = Array.isArray(post.images) ? post.images : [];
+                    const thumbUrl = images.length > 0 ? images[0] : null;
+                    const extraCount = images.length > 1 ? images.length - 1 : 0;
+                    const mainText = (post.title || post.caption || post.description || '').trim();
                     const rawSub = (post.caption || post.description || '').trim();
                     const subText = rawSub && rawSub !== mainText ? rawSub : null;
-                    const thumbUrl = post.images && post.images.length > 0 ? post.images[0] : null;
                     const timeLabel = post.created_at
                       ? new Date(post.created_at).toLocaleDateString('id-ID', {
                           day: 'numeric',
@@ -299,7 +301,11 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                       : '-';
 
                     return (
-                    <tr key={post.id} className="hover:bg-raised/40 transition-colors">
+                    <tr
+                      key={post.id}
+                      onClick={() => handleInspectPost(post)}
+                      className="hover:bg-raised/40 transition-colors cursor-pointer"
+                    >
                       <td>
                         <div className="flex items-center gap-2.5">
                           <UserAvatar
@@ -322,34 +328,45 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                       <td>
                         <div className="flex items-center gap-3">
                           {thumbUrl && (
-                            <img
-                              src={thumbUrl}
-                              alt=""
-                              loading="lazy"
-                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-border-soft bg-raised"
-                            />
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium text-fg line-clamp-2">
-                              {mainText}
+                            <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden border border-border-soft bg-raised">
+                              <img
+                                src={thumbUrl}
+                                alt=""
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                              />
+                              {extraCount > 0 && (
+                                <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded text-[9.5px] font-semibold bg-black/75 text-white tabular-nums">
+                                  +{extraCount}
+                                </span>
+                              )}
                             </div>
-                            {subText && (
-                              <div className="text-[12px] text-fg-muted line-clamp-1 mt-0.5">
-                                {subText}
-                              </div>
-                            )}
-                            {post.price != null && post.price > 0 && (
-                              <div className="text-[11.5px] font-medium text-fg-muted mt-0.5 tabular-nums">
-                                {formatPrice(post.price)}
-                              </div>
-                            )}
-                          </div>
+                          )}
+                          {(mainText || subText || (post.price != null && post.price > 0)) && (
+                            <div className="min-w-0 flex-1">
+                              {mainText && (
+                                <div className="font-medium text-fg line-clamp-2">
+                                  {mainText}
+                                </div>
+                              )}
+                              {subText && (
+                                <div className="text-[12px] text-fg-muted line-clamp-1 mt-0.5">
+                                  {subText}
+                                </div>
+                              )}
+                              {post.price != null && post.price > 0 && (
+                                <div className="text-[11.5px] font-medium text-fg-muted mt-0.5 tabular-nums">
+                                  {formatPrice(post.price)}
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </td>
                       <td className="text-[12px] text-fg-muted whitespace-nowrap">
                         {timeLabel}
                       </td>
-                      <td className="num">
+                      <td className="num" onClick={(e) => e.stopPropagation()}>
                         <div className="table-data-feature">
                           {/* Inspect Modal Button */}
                           <AdminTooltip content="Tinjau detail postingan" placement="top">
