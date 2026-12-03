@@ -2,22 +2,24 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   BadgeCheck,
   Calendar,
-  ChevronRight,
   Download,
-  MapPin,
   RefreshCw,
-  Server,
   ShieldAlert,
-  Users,
 } from 'lucide-react';
 import { supabase } from '@/services/api/supabase';
 import { StatsCard } from '../components/StatsCard';
 import { ServerStatusCard } from '../components/ServerStatusCard';
 import { ServerStatusGaugeCard } from '../components/ServerStatusGaugeCard';
+import { ActionTriageStrip } from '../components/ActionTriageStrip';
+import { AppAdoptionCard } from '../components/AppAdoptionCard';
 import { UserAvatar } from '../components/UserAvatar';
 import { AppVersionBadge } from '../components/AppVersionBadge';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
-import { adminService, type AdminStats } from '../services/adminService';
+import {
+  adminService,
+  type AdminStats,
+  type OverviewInsights,
+} from '../services/adminService';
 import type { AdminTab } from '../components/AdminSidebar';
 import {
   Badge,
@@ -40,6 +42,7 @@ type DateRange = 'today' | '7d' | '30d' | 'all';
 interface OverviewTabProps {
   stats: AdminStats | null;
   isLoading: boolean;
+  securityAlertsCount?: number;
   onNavigateTab: (tab: AdminTab) => void;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -48,37 +51,53 @@ interface OverviewTabProps {
 export function OverviewTab({
   stats,
   isLoading,
+  securityAlertsCount = 0,
   onNavigateTab,
   onRefresh,
   isRefreshing,
 }: OverviewTabProps) {
-  const [dateRange, setDateRange] = useState<DateRange>('today');
+  const [dateRange, setDateRange] = useState<DateRange>('all');
   const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function loadLatestVersion() {
-      try {
-        const ver = await adminService.getLatestAppVersion();
-        if (isMounted && ver?.raw) {
-          setLatestAppVersion(ver.raw);
-        }
-      } catch (err) {
-        console.warn('Could not load latest app version in OverviewTab:', err);
-      }
-    }
-    loadLatestVersion();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const [insights, setInsights] = useState<OverviewInsights | null>(null);
 
   const effectiveLatestVersion = getEffectiveLatestVersion(
     latestAppVersion,
     stats?.recentUsers?.map((u) => u.last_app_version)
   );
+
+  const loadInsights = useCallback(async (versionHint?: string | null) => {
+    try {
+      const data = await adminService.getOverviewInsights(versionHint);
+      setInsights(data);
+    } catch (err) {
+      console.warn('Could not load overview insights:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function bootstrapOverviewExtras() {
+      let resolvedVer: string | null = null;
+      try {
+        const ver = await adminService.getLatestAppVersion();
+        if (isMounted && ver?.raw) {
+          resolvedVer = ver.raw;
+          setLatestAppVersion(ver.raw);
+        }
+      } catch (err) {
+        console.warn('Could not load latest app version in OverviewTab:', err);
+      }
+      if (isMounted) {
+        await loadInsights(resolvedVer);
+      }
+    }
+    bootstrapOverviewExtras();
+    return () => {
+      isMounted = false;
+    };
+  }, [loadInsights]);
 
   const [serverHealth, setServerHealth] = useState<{
     latencyMs: number | null;
@@ -177,69 +196,47 @@ export function OverviewTab({
     const orderCount = stats?.totalOrders ?? 0;
     const postCount = stats?.totalPosts ?? 0;
 
-    switch (dateRange) {
-      case 'today':
-        return {
-          label: 'Hari ini',
-          userDelta: 'Realtime',
-          userPeriod: '24 jam aktif',
-          ordersDelta: 'Realtime',
-          ordersPeriod: '24 jam aktif',
-          postsDelta: 'Realtime',
-          postsPeriod: 'hari ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case '7d':
-        return {
-          label: '7 Hari Terakhir',
-          userDelta: '7 Hari',
-          userPeriod: 'pekan ini',
-          ordersDelta: '7 Hari',
-          ordersPeriod: 'pekan ini',
-          postsDelta: '7 Hari',
-          postsPeriod: 'pekan ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case '30d':
-        return {
-          label: '30 Hari Terakhir',
-          userDelta: '30 Hari',
-          userPeriod: 'bulan ini',
-          ordersDelta: '30 Hari',
-          ordersPeriod: 'bulan ini',
-          postsDelta: '30 Hari',
-          postsPeriod: 'bulan ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case 'all':
-      default:
-        return {
-          label: 'Semua Waktu',
-          userDelta: '100%',
-          userPeriod: 'total kumulatif',
-          ordersDelta: '100%',
-          ordersPeriod: 'sejak rilis',
-          postsDelta: '100%',
-          postsPeriod: 'semua karya',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-    }
+    const cutoffMs =
+      dateRange === 'today'
+        ? 86400000
+        : dateRange === '7d'
+        ? 7 * 86400000
+        : dateRange === '30d'
+        ? 30 * 86400000
+        : null;
+
+    const recentUsersFiltered = cutoffMs
+      ? (stats?.recentUsers ?? []).filter(
+          (u) => Date.now() - new Date(u.created_at).getTime() <= cutoffMs
+        )
+      : stats?.recentUsers ?? [];
+
+    const recentPostsFiltered = cutoffMs
+      ? (stats?.recentPosts ?? []).filter(
+          (p) => Date.now() - new Date(p.created_at).getTime() <= cutoffMs
+        )
+      : stats?.recentPosts ?? [];
+
+    const label =
+      dateRange === 'today'
+        ? 'Hari ini'
+        : dateRange === '7d'
+        ? '7 Hari Terakhir'
+        : dateRange === '30d'
+        ? '30 Hari Terakhir'
+        : 'Total Kumulatif';
+
+    return {
+      label,
+      periodNote: dateRange === 'all' ? 'total keseluruhan' : `filter: ${label.toLowerCase()}`,
+      recentUsersFiltered,
+      recentPostsFiltered,
+      sparklines: {
+        users: createRealSparkline(userCount),
+        orders: createRealSparkline(orderCount),
+        posts: createRealSparkline(postCount),
+      },
+    };
   }, [dateRange, stats]);
 
   const handleExportCSV = () => {
@@ -326,10 +323,10 @@ export function OverviewTab({
   }
 
   const dateOptions = [
+    { id: 'all', label: 'Total Kumulatif' },
     { id: 'today', label: 'Hari ini (24 Jam)' },
     { id: '7d', label: '7 Hari Terakhir' },
     { id: '30d', label: '30 Hari Terakhir' },
-    { id: 'all', label: 'Semua Waktu' },
   ] as const;
 
   return (
@@ -341,7 +338,7 @@ export function OverviewTab({
             Dashboard Ekosistem
           </h1>
           <p className="text-[13px] text-fg-muted mt-0.5">
-            Ringkasan operasional dan aktivitas ekosistem SMKN 8 Semarang hari ini.
+            Ringkasan operasional, antrean mendesak, dan adopsi aplikasi SMKN 8 Semarang.
           </p>
         </div>
 
@@ -401,6 +398,7 @@ export function OverviewTab({
             onClick={() => {
               onRefresh?.();
               checkLiveServerHealth();
+              loadInsights(effectiveLatestVersion);
             }}
             disabled={isRefreshing || serverHealth.isChecking}
             leadingIcon={
@@ -426,37 +424,50 @@ export function OverviewTab({
         </div>
       </div>
 
-      {/* KPI Strip */}
+      {/* Actionable Triage Strip */}
+      {insights && (
+        <ActionTriageStrip
+          pendingReportsCount={insights.pendingReportsCount}
+          pendingResetsCount={insights.pendingResetsCount}
+          securityAlertsCount={securityAlertsCount}
+          onNavigateTab={onNavigateTab}
+        />
+      )}
+
+      {/* Interactive KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           title="Siswa Terdaftar"
           value={stats.totalUsers}
           iconClass="users"
           colorVariant="c1"
-          delta={dateRangeConfig.userDelta}
-          deltaPeriod={dateRangeConfig.userPeriod}
+          delta="Live"
+          deltaPeriod="total akun terdaftar"
           deltaPositive={true}
           sparklineData={dateRangeConfig.sparklines.users}
+          onClick={() => onNavigateTab('users')}
         />
         <StatsCard
           title="Pesanan COD"
           value={stats.totalOrders}
           iconClass="cart"
           colorVariant="c2"
-          delta={dateRangeConfig.ordersDelta}
-          deltaPeriod={dateRangeConfig.ordersPeriod}
+          delta="Live"
+          deltaPeriod="total transaksi COD"
           deltaPositive={true}
           sparklineData={dateRangeConfig.sparklines.orders}
+          onClick={() => onNavigateTab('moderation')}
         />
         <StatsCard
           title="Postingan & Karya"
           value={stats.totalPosts}
           iconClass="boxes"
           colorVariant="c3"
-          delta={dateRangeConfig.postsDelta}
-          deltaPeriod={dateRangeConfig.postsPeriod}
+          delta="Live"
+          deltaPeriod="total etalase & utas"
           deltaPositive={true}
           sparklineData={dateRangeConfig.sparklines.posts}
+          onClick={() => onNavigateTab('moderation')}
         />
         <ServerStatusGaugeCard
           uptimePercentage={serverHealth.uptimePercentage}
@@ -477,7 +488,7 @@ export function OverviewTab({
             <div className="p-5 pb-3">
               <CardHeader
                 title="Siswa Baru Terdaftar"
-                description="Pendaftaran akun siswa terbaru di SMKN 8 Semarang."
+                description={`Pendaftaran akun siswa terbaru (${dateRangeConfig.periodNote}).`}
                 action={
                   <Button
                     type="button"
@@ -492,11 +503,11 @@ export function OverviewTab({
               />
             </div>
 
-            {stats.recentUsers.length === 0 ? (
+            {dateRangeConfig.recentUsersFiltered.length === 0 ? (
               <div className="px-5 pb-6">
                 <EmptyState
-                  title="Belum ada siswa terdaftar"
-                  description="Data pendaftaran siswa baru akan tampil di sini."
+                  title="Tidak ada pendaftaran di periode ini"
+                  description="Coba ubah filter waktu ke Total Kumulatif untuk melihat siswa terbaru."
                 />
               </div>
             ) : (
@@ -504,7 +515,7 @@ export function OverviewTab({
                 <TableHead>
                   <TableRow>
                     <TableHeaderCell>Siswa</TableHeaderCell>
-                    <TableHeaderCell>Kelas & Verifikasi</TableHeaderCell>
+                    <TableHeaderCell>Kelas & Status</TableHeaderCell>
                     <TableHeaderCell>
                       <span>Versi App</span>
                       {effectiveLatestVersion && (
@@ -513,12 +524,11 @@ export function OverviewTab({
                         </Badge>
                       )}
                     </TableHeaderCell>
-                    <TableHeaderCell>Role</TableHeaderCell>
                     <TableHeaderCell className="text-right">Waktu</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {stats.recentUsers.map((u) => (
+                  {dateRangeConfig.recentUsersFiltered.map((u) => (
                     <TableRow
                       key={u.id}
                       onClick={() => onNavigateTab('users')}
@@ -533,10 +543,15 @@ export function OverviewTab({
                             role={u.role}
                           />
                           <div className="min-w-0">
-                            <div className="font-medium text-fg flex items-center gap-1 truncate">
+                            <div className="font-medium text-fg flex items-center gap-1.5 truncate">
                               <span className="truncate">{u.full_name || 'Siswa SMKN 8'}</span>
                               {u.is_verified && (
                                 <BadgeCheck className="h-3.5 w-3.5 text-select-text shrink-0" />
+                              )}
+                              {u.role === 'admin' && (
+                                <Badge tone="accent" variant="soft" size="sm">
+                                  admin
+                                </Badge>
                               )}
                             </div>
                             <div className="text-[11.5px] text-fg-muted truncate">
@@ -563,15 +578,6 @@ export function OverviewTab({
                           latestVersion={effectiveLatestVersion}
                         />
                       </TableCell>
-                      <TableCell>
-                        <Badge
-                          tone={u.role === 'admin' ? 'accent' : 'neutral'}
-                          variant="soft"
-                          size="sm"
-                        >
-                          {u.role || 'siswa'}
-                        </Badge>
-                      </TableCell>
                       <TableCell className="text-right text-fg-muted text-[12px]">
                         {formatTime(u.created_at)}
                       </TableCell>
@@ -586,7 +592,7 @@ export function OverviewTab({
             <div className="p-5 pb-3">
               <CardHeader
                 title="Postingan & Karya Terbaru"
-                description="Aktivitas feed marketplace dan etalase karya kejuruan."
+                description={`Aktivitas feed marketplace dan etalase karya (${dateRangeConfig.periodNote}).`}
                 action={
                   <Button
                     type="button"
@@ -601,11 +607,11 @@ export function OverviewTab({
               />
             </div>
 
-            {stats.recentPosts.length === 0 ? (
+            {dateRangeConfig.recentPostsFiltered.length === 0 ? (
               <div className="px-5 pb-6">
                 <EmptyState
-                  title="Belum ada postingan karya"
-                  description="Postingan marketplace atau feed siswa akan muncul di sini."
+                  title="Belum ada postingan di periode ini"
+                  description="Ubah filter waktu ke Total Kumulatif atau periksa tab Moderasi."
                 />
               </div>
             ) : (
@@ -619,7 +625,7 @@ export function OverviewTab({
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {stats.recentPosts.map((post) => (
+                  {dateRangeConfig.recentPostsFiltered.map((post) => (
                     <TableRow
                       key={post.id}
                       onClick={() => onNavigateTab('moderation')}
@@ -667,55 +673,16 @@ export function OverviewTab({
 
         {/* Right Column */}
         <div className="lg:col-span-5 space-y-4">
-          <ServerStatusCard onNavigateDetails={() => onNavigateTab('server')} />
-
-          <Card padding="md" className="space-y-3">
-            <CardHeader
-              title="Aksi Cepat Admin"
-              description="Pintasan navigasi modul administrasi."
-              className="mb-1"
+          {insights && (
+            <AppAdoptionCard
+              insights={insights}
+              totalMeetingPoints={stats.totalMeetingPoints}
+              latestVersion={effectiveLatestVersion}
+              onNavigateTab={onNavigateTab}
             />
-            <div className="space-y-1.5">
-              {[
-                {
-                  tab: 'users' as AdminTab,
-                  label: 'Verifikasi Siswa Baru',
-                  icon: Users,
-                },
-                {
-                  tab: 'moderation' as AdminTab,
-                  label: 'Tinjau Laporan Konten',
-                  icon: ShieldAlert,
-                },
-                {
-                  tab: 'meeting-points' as AdminTab,
-                  label: 'Kelola Spot Titik Temu COD',
-                  icon: MapPin,
-                },
-                {
-                  tab: 'server' as AdminTab,
-                  label: 'Pantau Kesehatan Server & Uptime',
-                  icon: Server,
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.tab}
-                    type="button"
-                    onClick={() => onNavigateTab(item.tab)}
-                    className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[12px] bg-subtle hover:bg-raised border border-border-soft text-[13px] font-medium text-fg transition-colors cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-fg-muted" />
-                      {item.label}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-fg-subtle" />
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
+          )}
+
+          <ServerStatusCard onNavigateDetails={() => onNavigateTab('server')} />
         </div>
       </div>
     </div>

@@ -1,5 +1,14 @@
 import { useId } from 'react';
-import { ArrowDownRight, ArrowUpRight, Users, ShoppingBag, FileText, MapPin, Activity } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  Users,
+  ShoppingBag,
+  FileText,
+  MapPin,
+  Activity,
+} from 'lucide-react';
 import { Badge, Card } from './uistacks';
 
 export type StatTileColor = 'c1' | 'c2' | 'c3' | 'c4';
@@ -14,6 +23,7 @@ interface StatsCardProps {
   deltaPeriod?: string;
   deltaPositive?: boolean;
   sparklineData?: number[];
+  onClick?: () => void;
 }
 
 const defaultSparklines: Record<StatTileColor, number[]> = {
@@ -27,7 +37,7 @@ function resolveIcon(iconClass: string) {
   if (iconClass.includes('users') || iconClass.includes('user')) return Users;
   if (iconClass.includes('cart') || iconClass.includes('bag') || iconClass.includes('order')) return ShoppingBag;
   if (iconClass.includes('map') || iconClass.includes('location')) return MapPin;
-  if (iconClass.includes('file') || iconClass.includes('newspaper') || iconClass.includes('post')) return FileText;
+  if (iconClass.includes('file') || iconClass.includes('newspaper') || iconClass.includes('post') || iconClass.includes('boxes')) return FileText;
   return Activity;
 }
 
@@ -40,6 +50,7 @@ export function StatsCard({
   deltaPeriod = 'vs bulan lalu',
   deltaPositive = true,
   sparklineData,
+  onClick,
 }: StatsCardProps) {
   const gradientId = useId();
   const Icon = resolveIcon(iconClass);
@@ -66,9 +77,34 @@ export function StatsCard({
   const strokeColor = deltaPositive ? 'var(--fg)' : 'var(--danger)';
 
   return (
-    <Card padding="md" className="flex flex-col justify-between gap-3">
+    <Card
+      padding="md"
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`group flex flex-col justify-between gap-3 ${
+        onClick
+          ? 'cursor-pointer hover:bg-raised/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--select)] transition-colors'
+          : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] leading-5 text-fg-muted truncate">{title}</p>
+        <p className="text-[13px] leading-5 text-fg-muted truncate flex items-center gap-1">
+          <span>{title}</span>
+          {onClick && (
+            <ChevronRight className="h-3.5 w-3.5 text-fg-subtle opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+          )}
+        </p>
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[10px] bg-raised text-fg-muted">
           <Icon className="h-3.5 w-3.5" />
         </span>

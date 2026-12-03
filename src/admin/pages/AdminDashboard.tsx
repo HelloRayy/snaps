@@ -200,6 +200,7 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
             <OverviewTab
               stats={stats}
               isLoading={isLoadingStats}
+              securityAlertsCount={securityAlertsCount}
               onNavigateTab={(tab) => setActiveTab(tab)}
               onRefresh={loadStats}
               isRefreshing={isRefreshing}

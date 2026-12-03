@@ -37,6 +37,17 @@ export interface GlobalSearchResult {
   spots: SchoolMeetingPointRow[];
 }
 
+export interface OverviewInsights {
+  pendingReportsCount: number;
+  pendingResetsCount: number;
+  verifiedUsersCount: number;
+  activeSpotsCount: number;
+  latestVersionUsersCount: number;
+  outdatedVersionUsersCount: number;
+  undetectedVersionUsersCount: number;
+  totalTrackedUsers: number;
+}
+
 export interface AdminStats {
   totalUsers: number;
   totalPosts: number;
@@ -178,6 +189,66 @@ export const adminService = {
       totalOrders: ordersRes.count ?? 0,
       recentUsers: (recentUsersRes.data as ProfileRow[]) ?? [],
       recentPosts: (recentPostsRes.data as (MarketPostRow & { seller?: ProfileRow | null })[]) ?? [],
+    };
+  },
+
+  /**
+   * Mengambil metrik antrean mendesak & adopsi ekosistem untuk halaman Ringkasan
+   */
+  async getOverviewInsights(latestVersion?: string | null): Promise<OverviewInsights> {
+    const [pendingReportsRes, pendingResetsRes, activeSpotsRes, profilesRes] = await Promise.all([
+      supabase
+        .from('content_reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+      (supabase as any)
+        .from('password_reset_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+      supabase
+        .from('school_meeting_points')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true),
+      supabase
+        .from('profiles')
+        .select('is_verified, last_app_version'),
+    ]);
+
+    const profiles = (profilesRes.data || []) as {
+      is_verified: boolean | null;
+      last_app_version: string | null;
+    }[];
+
+    let verifiedUsersCount = 0;
+    let latestVersionUsersCount = 0;
+    let outdatedVersionUsersCount = 0;
+    let undetectedVersionUsersCount = 0;
+
+    const cleanLatest = (latestVersion || '').trim().toLowerCase();
+
+    for (const p of profiles) {
+      if (p.is_verified) verifiedUsersCount += 1;
+      const v = (p.last_app_version || '').trim();
+      if (!v || v === '-' || v.toLowerCase() === 'null') {
+        undetectedVersionUsersCount += 1;
+      } else if (cleanLatest && v.toLowerCase() === cleanLatest) {
+        latestVersionUsersCount += 1;
+      } else if (!cleanLatest) {
+        latestVersionUsersCount += 1;
+      } else {
+        outdatedVersionUsersCount += 1;
+      }
+    }
+
+    return {
+      pendingReportsCount: pendingReportsRes.count ?? 0,
+      pendingResetsCount: pendingResetsRes?.count ?? 0,
+      verifiedUsersCount,
+      activeSpotsCount: activeSpotsRes.count ?? 0,
+      latestVersionUsersCount,
+      outdatedVersionUsersCount,
+      undetectedVersionUsersCount,
+      totalTrackedUsers: profiles.length,
     };
   },
 
