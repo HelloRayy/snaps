@@ -30,6 +30,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkVerifying, setIsBulkVerifying] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -144,6 +146,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, is_verified: !currentStatus } : u))
       );
+      setHighlightedId(userId);
+      setTimeout(() => setHighlightedId((prev) => (prev === userId ? null : prev)), 900);
       if (selectedStudent?.id === userId) {
         setSelectedStudent((prev) => (prev ? { ...prev, is_verified: !currentStatus } : null));
       }
@@ -291,7 +295,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
     setUpdatingId(target.id);
     try {
       await adminService.deleteUser(target.id);
-      setUsers((prev) => prev.filter((u) => u.id !== target.id));
+      setRemovingId(target.id);
+      setTimeout(() => {
+        setUsers((prev) => prev.filter((u) => u.id !== target.id));
+        setRemovingId((prev) => (prev === target.id ? null : prev));
+      }, 220);
       setTotalCount((prev) => Math.max(0, prev - 1));
       if (selectedStudent?.id === target.id) {
         setSelectedStudent(null);
@@ -595,7 +603,13 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 <th style={{ width: '40px' }}>
                   <Checkbox
                     aria-label="Pilih semua siswa di halaman ini"
-                    checked={users.length > 0 && selectedIds.length === users.length}
+                    checked={
+                      users.length > 0 && selectedIds.length === users.length
+                        ? true
+                        : selectedIds.length > 0
+                          ? 'mixed'
+                          : false
+                    }
                     onCheckedChange={(checked) => {
                       setSelectedIds(checked ? users.map((u) => u.id) : []);
                     }}
@@ -643,7 +657,16 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id}>
+                  <tr
+                    key={u.id}
+                    className={`transition-all duration-300 ${
+                      removingId === u.id
+                        ? 'opacity-0 scale-[0.98] bg-danger/10'
+                        : highlightedId === u.id
+                          ? 'bg-success/10'
+                          : 'hover:bg-raised/40'
+                    }`}
+                  >
                     <td onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         aria-label={`Pilih ${u.real_name || u.full_name || 'siswa'}`}
@@ -911,7 +934,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
         {/* Floating Bulk Action Bar */}
         {selectedIds.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-full bg-surface px-4 py-2.5 shadow-[var(--shadow-overlay)] border border-border">
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-full bg-surface px-4 py-2.5 shadow-[var(--shadow-overlay)] border border-border animate-in fade-in slide-in-from-bottom-4 duration-200">
             <span className="text-[13px] font-medium text-fg tabular-nums">
               {selectedIds.length} siswa dipilih
             </span>
