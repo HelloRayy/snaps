@@ -101,7 +101,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
   const [adminEmail, setAdminEmail] = useState<string>('admin@snapan.id');
   const [adminRole, setAdminRole] = useState<string>('admin');
   const [adminProfile, setAdminProfile] = useState<ProfileRow | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Verify auth on mount & connect logged-in profile from Supabase DB
@@ -275,8 +274,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           onRefresh={loadStats}
           isRefreshing={isRefreshing}
           onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
           onNavigateTab={navigateTab}
           onLogout={handleLogout}
         />

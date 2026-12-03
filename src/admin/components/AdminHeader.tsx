@@ -46,11 +46,10 @@ export function AdminHeader({
   onRefresh,
   isRefreshing,
   onToggleMobileSidebar,
-  searchQuery = '',
-  onSearchChange,
   onNavigateTab,
   onLogout,
 }: AdminHeaderProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<GlobalSearchResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -64,20 +63,30 @@ export function AdminHeader({
       return;
     }
 
+    let cancelled = false;
     setIsSearching(true);
     setIsPopoverOpen(true);
     const timer = setTimeout(async () => {
       try {
         const results = await adminService.searchGlobal(q);
-        setSearchResults(results);
+        if (!cancelled) {
+          setSearchResults(results);
+        }
       } catch (err) {
-        console.error('Failed to execute search:', err);
+        if (!cancelled) {
+          console.error('Failed to execute search:', err);
+        }
       } finally {
-        setIsSearching(false);
+        if (!cancelled) {
+          setIsSearching(false);
+        }
       }
     }, 250);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [searchQuery]);
 
   const [isNotiOpen, setIsNotiOpen] = useState(false);
@@ -226,12 +235,12 @@ export function AdminHeader({
           <Input
             type="search"
             value={searchQuery}
-            onValueChange={(v) => onSearchChange?.(v)}
+            onValueChange={setSearchQuery}
             placeholder="Cari siswa, postingan, titik COD..."
             size="sm"
             leadingIcon={<Search className="h-3.5 w-3.5" />}
             clearable
-            onClear={() => onSearchChange?.('')}
+            onClear={() => setSearchQuery('')}
             onFocus={() => {
               if (searchQuery.trim().length >= 2) setIsPopoverOpen(true);
             }}

@@ -707,6 +707,8 @@ export const adminService = {
           .select(`
             id,
             title,
+            caption,
+            post_type,
             price,
             images,
             category,
