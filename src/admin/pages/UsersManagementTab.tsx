@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { AlertTriangle, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, FileUp, Info, Loader2, LockOpen, RefreshCw, Search, Shield, Trash2, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import { AlertTriangle, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, FileUp, Info, Loader2, LockOpen, RefreshCw, Search, Shield, Trash2, UserPlus, UserX } from 'lucide-react';
 import { supabase } from '../../services/api/supabase';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { UserDetailModal } from '../components/UserDetailModal';
 import { UserTableRow } from '../components/UserTableRow';
+import { UsersBulkActionBar } from '../components/UsersBulkActionBar';
 import { UserAvatar } from '../components/UserAvatar';
 import { AdminModalPortal } from '../components/AdminModalPortal';
-import { AlertBanner, Button, Checkbox } from '../components/uistacks';
+import { AlertBanner, Checkbox } from '../components/uistacks';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
 
 // Daftar pilihan standar SMKN 8 Semarang
@@ -35,7 +36,6 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [isBulkVerifying, setIsBulkVerifying] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
 
@@ -627,7 +627,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         </header>
 
         {/* Data Table (CoolAdmin w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft) */}
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto lg:overflow-visible">
           <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
             <thead>
               <tr>
@@ -739,51 +739,16 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         </div>
 
         {/* Floating Bulk Action Bar */}
-        {selectedIds.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-full bg-surface px-4 py-2.5 shadow-[var(--shadow-overlay)] border border-border animate-in fade-in slide-in-from-bottom-4 duration-200">
-            <span className="text-[13px] font-medium text-fg tabular-nums">
-              {selectedIds.length} siswa dipilih
-            </span>
-            <Button
-              type="button"
-              variant="primary"
-              size="xs"
-              loading={isBulkVerifying}
-              onClick={async () => {
-                setIsBulkVerifying(true);
-                try {
-                  await adminService.bulkVerifyUsers(selectedIds, true);
-                  setFeedbackMsg({
-                    type: 'success',
-                    text: `${selectedIds.length} siswa berhasil diverifikasi.`,
-                  });
-                  setSelectedIds([]);
-                  await fetchUsers();
-                } catch (err) {
-                  console.error('Bulk verify failed:', err);
-                  setFeedbackMsg({
-                    type: 'error',
-                    text: 'Sebagian akun gagal diverifikasi.',
-                  });
-                } finally {
-                  setIsBulkVerifying(false);
-                }
-              }}
-              leadingIcon={<UserCheck className="w-3.5 h-3.5" />}
-            >
-              Verifikasi Semua
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => setSelectedIds([])}
-              leadingIcon={<X className="w-3.5 h-3.5" />}
-            >
-              Batal
-            </Button>
-          </div>
-        )}
+        <UsersBulkActionBar
+          selectedIds={selectedIds}
+          users={users}
+          onClearSelection={() => setSelectedIds([])}
+          onSuccess={async (text) => {
+            setFeedbackMsg({ type: 'success', text });
+            await fetchUsers();
+          }}
+          onError={(text) => setFeedbackMsg({ type: 'error', text })}
+        />
 
         {/* Pagination Footer */}
         <div
