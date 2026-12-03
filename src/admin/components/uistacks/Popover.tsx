@@ -367,7 +367,7 @@ export function Popover({
                 )}
               </div>
             )}
-            <div className={title || description ? "px-4 pb-4 pt-3" : "p-4"}>{typeof children === "function" ? children(api) : children}</div>
+            <div className={title || description ? "px-4 pb-4 pt-3" : "p-1.5"}>{typeof children === "function" ? children(api) : children}</div>
             {/* Last in the DOM, so the first field gets focus when it opens. */}
             {showClose && (
               <button

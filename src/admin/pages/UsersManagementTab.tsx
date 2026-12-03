@@ -831,6 +831,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
                         <Popover
                           align="end"
+                          width={196}
                           trigger={
                             <button
                               type="button"
@@ -842,7 +843,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                           }
                         >
                           {({ close }) => (
-                            <div className="w-48 p-1 space-y-0.5">
+                            <div className="space-y-0.5">
                               <button
                                 type="button"
                                 onClick={() => {
