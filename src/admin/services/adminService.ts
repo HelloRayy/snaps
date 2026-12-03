@@ -699,9 +699,9 @@ export const adminService = {
       const [usersRes, postsRes, spotsRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, full_name, username, avatar_url, role, class_group, created_at')
-          .or(`full_name.ilike.%${cleanQuery}%,username.ilike.%${cleanQuery}%,class_group.ilike.%${cleanQuery}%`)
-          .limit(4),
+          .select('id, full_name, username, nis, avatar_url, role, class_group, created_at')
+          .or(`full_name.ilike.%${cleanQuery}%,username.ilike.%${cleanQuery}%,nis.ilike.%${cleanQuery}%,class_group.ilike.%${cleanQuery}%`)
+          .limit(6),
         supabase
           .from('market_posts')
           .select(`

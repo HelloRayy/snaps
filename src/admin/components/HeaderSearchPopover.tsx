@@ -83,7 +83,9 @@ export function HeaderSearchPopover({
                         {user.full_name || 'Tanpa Nama'}
                       </div>
                       <div className="text-[11px] text-fg-muted truncate">
-                        @{user.username || 'user'} · {user.class_group || 'Siswa SMKN 8'}
+                        @{user.username || 'user'}
+                        {user.nis ? ` · NIS ${user.nis}` : ''}
+                        {user.class_group ? ` · ${user.class_group}` : ''}
                       </div>
                     </div>
                     <Badge tone={user.role === 'admin' ? 'danger' : 'neutral'} variant="soft" size="sm">
