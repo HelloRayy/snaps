@@ -171,144 +171,101 @@ export function LiveConnectionProbes({ onProbeComplete }: LiveConnectionProbesPr
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#1e293b' }}>
+          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--fg)' }}>
             Uji Latensi & Koneksi Realtime
           </h3>
-          <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+          <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--fg-muted)' }}>
             Pemeriksaan latensi aktif ke infrastruktur backend Supabase.
           </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {lastCheckTime && (
-            <span style={{ fontSize: '11.5px', color: '#94a3b8' }}>
+            <span style={{ fontSize: '11.5px', color: 'var(--fg-subtle)' }}>
               Diperiksa: {lastCheckTime}
             </span>
           )}
           <button
             type="button"
-            className="m-btn m-btn--primary"
             onClick={runAllProbes}
             disabled={isRunningProbes}
-            style={{
-              height: '34px',
-              padding: '0 14px',
-              fontSize: '12px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
+            className="h-[34px] px-3.5 rounded-[12px] bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <i
-              className={`fa-solid fa-arrows-rotate ${isRunningProbes ? 'fa-spin' : ''}`}
-            ></i>
             <span>{isRunningProbes ? 'Memeriksa...' : 'Uji Sekarang'}</span>
           </button>
         </div>
       </div>
 
       {/* Probes 4-card Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-          gap: '12px',
-        }}
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Card 1: Database Query */}
-        <div className="m-card" style={{ padding: '14px 16px', margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
-              Database Ping
-            </span>
-            <i className="fa-solid fa-database" style={{ color: '#4272d7', fontSize: '14px' }}></i>
+        <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-fg-muted">Database Ping</span>
+            <span className="text-[11px] font-medium text-select-text">DB</span>
           </div>
-          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 700, color: '#1e293b', fontVariantNumeric: 'tabular-nums' }}>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[22px] font-medium text-fg tabular-nums">
               {dbLatency !== null ? `${dbLatency}ms` : '---'}
             </span>
             <span
-              style={{
-                fontSize: '10.5px',
-                fontWeight: 700,
-                color: dbLatency && dbLatency < 150 ? '#10b981' : '#f59e0b',
-              }}
+              className={`text-[11px] font-medium ${
+                dbLatency && dbLatency < 150 ? 'text-success' : 'text-warning'
+              }`}
             >
               {dbLatency && dbLatency < 150 ? 'Cepat' : 'Normal'}
             </span>
           </div>
-          <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
-            PostgreSQL 15.x via Supavisor
-          </div>
+          <div className="text-[11px] text-fg-subtle mt-1">PostgreSQL 15.x via Supavisor</div>
         </div>
 
         {/* Card 2: Realtime WebSocket */}
-        <div className="m-card" style={{ padding: '14px 16px', margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
-              WebSocket Realtime
-            </span>
-            <i className="fa-solid fa-bolt" style={{ color: '#10b981', fontSize: '14px' }}></i>
+        <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-fg-muted">WebSocket Realtime</span>
+            <span className="text-[11px] font-medium text-success">WS</span>
           </div>
-          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 700, color: '#1e293b' }}>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[22px] font-medium text-fg">
               {wsState === 'SUBSCRIBED' ? 'Aktif' : 'Menghubungkan'}
             </span>
             <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: wsState === 'SUBSCRIBED' ? '#10b981' : '#f59e0b',
-                display: 'inline-block',
-              }}
+              className={`w-2 h-2 rounded-full inline-block ${
+                wsState === 'SUBSCRIBED' ? 'bg-success' : 'bg-warning'
+              }`}
             />
           </div>
-          <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
-            Two-way socket terhubung
-          </div>
+          <div className="text-[11px] text-fg-subtle mt-1">Two-way socket terhubung</div>
         </div>
 
         {/* Card 3: Auth GoTrue */}
-        <div className="m-card" style={{ padding: '14px 16px', margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
-              Auth Latency
-            </span>
-            <i className="fa-solid fa-key" style={{ color: '#f59e0b', fontSize: '14px' }}></i>
+        <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-fg-muted">Auth Latency</span>
+            <span className="text-[11px] font-medium text-warning">JWT</span>
           </div>
-          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 700, color: '#1e293b', fontVariantNumeric: 'tabular-nums' }}>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[22px] font-medium text-fg tabular-nums">
               {authLatency !== null ? `${authLatency}ms` : '---'}
             </span>
-            <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#10b981' }}>
-              Valid
-            </span>
+            <span className="text-[11px] font-medium text-success">Valid</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
-            GoTrue JWT Token Engine
-          </div>
+          <div className="text-[11px] text-fg-subtle mt-1">GoTrue JWT Token Engine</div>
         </div>
 
         {/* Card 4: Storage CDN */}
-        <div className="m-card" style={{ padding: '14px 16px', margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
-              Storage Media
-            </span>
-            <i className="fa-solid fa-hard-drive" style={{ color: '#8b5cf6', fontSize: '14px' }}></i>
+        <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-fg-muted">Storage Media</span>
+            <span className="text-[11px] font-medium text-fg-muted">S3</span>
           </div>
-          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 700, color: '#1e293b' }}>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[22px] font-medium text-fg">
               {storageStatus === 'READY' ? 'Ready' : 'Limited'}
             </span>
-            <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#10b981' }}>
-              Public S3
-            </span>
+            <span className="text-[11px] font-medium text-success">Public S3</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
-            Avatars & Products asset bucket
-          </div>
+          <div className="text-[11px] text-fg-subtle mt-1">Avatars & Products asset bucket</div>
         </div>
       </div>
     </div>

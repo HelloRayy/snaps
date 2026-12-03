@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
-import { Shield, Lock, Mail, Eye, EyeOff, AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
+import { Shield, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/services/api/supabase';
 import { adminService } from '../services/adminService';
 import { adminSecurityService } from '../services/adminSecurityService';
 import { SnapsLogoSvg } from '@/ui/components/brand/SnapsLogoSvg';
+import {
+  AlertBanner,
+  Badge,
+  Button,
+  Card,
+  Input,
+  PasswordInput,
+} from '../components/uistacks';
+import '../styles/uistacks-tokens.css';
 
 interface AdminLoginPageProps {
   onSuccess: () => void;
@@ -13,7 +22,6 @@ interface AdminLoginPageProps {
 export function AdminLoginPage({ onSuccess, onBackToApp }: AdminLoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -61,143 +69,119 @@ export function AdminLoginPage({ onSuccess, onBackToApp }: AdminLoginPageProps) 
       });
 
       onSuccess();
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan saat otentikasi admin.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan saat otentikasi admin.';
+      setErrorMessage(message);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12 selection:bg-indigo-600 selection:text-white">
-      {/* Top Navigation Back link */}
+    <div className="admin-uistacks dark min-h-screen bg-bg text-fg flex flex-col justify-center items-center px-4 py-12 relative">
       {onBackToApp && (
         <div className="absolute top-6 left-6">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onBackToApp}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors px-3 py-1.5 rounded-lg hover:bg-slate-200/50 cursor-pointer"
+            leadingIcon={<ArrowLeft className="h-3.5 w-3.5" />}
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
             Kembali ke Aplikasi Siswa
-          </button>
+          </Button>
         </div>
       )}
 
-      <div className="w-full max-w-md !space-y-6">
+      <div className="w-full max-w-[420px] space-y-6">
         {/* Header Branding */}
-        <div className="text-center !space-y-3">
+        <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <SnapsLogoSvg height={34} />
+            <div className="inline-flex items-center justify-center rounded-2xl bg-surface px-4 py-2.5 shadow-[var(--shadow-card)]">
+              <SnapsLogoSvg height={28} />
+            </div>
           </div>
-          <div className="!space-y-1">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">
+              <h1 className="text-[20px] font-medium tracking-[-0.02em] text-fg">
                 Admin Portal
               </h1>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border border-indigo-200 text-indigo-600 bg-indigo-50">
+              <Badge tone="neutral" variant="soft" size="sm">
                 Internal
-              </span>
+              </Badge>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-[13px] leading-5 text-fg-muted">
               Sistem Manajemen Terpadu Marketplace & Feed SMKN 8 Semarang
             </p>
           </div>
         </div>
 
         {/* Login Card */}
-        <div className="!p-6 md:!p-8 border border-slate-200 bg-white rounded-2xl shadow-sm">
-          <form onSubmit={handleSubmit} className="!space-y-4">
-            <div className="flex items-center gap-2 !pb-2 border-b border-slate-100">
-              <Shield className="h-4 w-4 text-indigo-600" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Otentikasi Administrator
-              </span>
-            </div>
+        <Card padding="lg" className="space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-border-soft">
+            <Shield className="h-4 w-4 text-fg-muted" />
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
+              Otentikasi Administrator
+            </span>
+          </div>
 
-            {/* Error Message Banner */}
-            {errorMessage && (
-              <div className="flex items-start gap-2.5 !p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                <span className="leading-relaxed">{errorMessage}</span>
-              </div>
-            )}
+          {errorMessage && (
+            <AlertBanner
+              variant="danger"
+              title="Otentikasi Gagal"
+              dismissible={false}
+            >
+              {errorMessage}
+            </AlertBanner>
+          )}
 
-            {/* Email Field */}
-            <div className="!space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-slate-400" />
-                Email Administrator
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  placeholder="admin@snapan.id"
-                  value={email}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                  className="w-full h-10 !px-3 !py-2 text-sm bg-slate-50/50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all disabled:opacity-50 disabled:bg-slate-100"
-                />
-              </div>
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Email Administrator"
+              type="email"
+              required
+              placeholder="admin@snapan.id"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isLoading}
+              size="lg"
+              clearable
+              onClear={() => setEmail('')}
+            />
 
-            {/* Password Field */}
-            <div className="!space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-slate-400" />
-                Kata Sandi
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••••••"
-                  value={password}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  className="w-full h-10 !pl-3 !pr-10 !py-2 text-sm bg-slate-50/50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all disabled:opacity-50 disabled:bg-slate-100"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors !p-1 cursor-pointer"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
+            <PasswordInput
+              label="Kata Sandi"
+              required
+              placeholder="Masukkan kata sandi"
+              value={password}
+              onValueChange={setPassword}
+              disabled={isLoading}
+              meter={false}
+            />
 
-            {/* Submit Button */}
-            <div className="!pt-2">
-              <button
+            <div className="pt-2">
+              <Button
                 type="submit"
-                disabled={isLoading}
-                className="!w-full !h-10 !px-4 !py-2 text-sm font-medium !bg-indigo-600 hover:!bg-indigo-700 active:!bg-indigo-800 !text-white !rounded-lg shadow-sm transition-all !flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                variant="primary"
+                size="lg"
+                shape="rounded"
+                loading={isLoading}
+                className="w-full"
               >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin text-white" />
-                    <span>Memverifikasi Hak Akses...</span>
-                  </>
-                ) : (
-                  <span>Masuk ke Portal Admin</span>
-                )}
-              </button>
+                {isLoading ? 'Memverifikasi Hak Akses...' : 'Masuk ke Portal Admin'}
+              </Button>
             </div>
           </form>
-        </div>
+        </Card>
 
         {/* Footer info */}
-        <div className="text-center">
-          <p className="text-[11px] text-slate-500">
-            Hanya dapat diakses oleh akun terverifikasi dengan role <span className="font-mono text-indigo-600">admin</span> pada basis data SMKN 8 Semarang.
-          </p>
-        </div>
+        <p className="text-center text-[12px] leading-5 text-fg-subtle">
+          Hanya dapat diakses oleh akun terverifikasi dengan role{' '}
+          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-fg">
+            admin
+          </code>{' '}
+          pada basis data SMKN 8 Semarang.
+        </p>
       </div>
     </div>
   );

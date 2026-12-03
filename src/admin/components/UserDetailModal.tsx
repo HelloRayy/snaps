@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BadgeCheck, Sparkles } from 'lucide-react';
+import { AlertCircle, AlertTriangle, BadgeCheck, Ban, BookMarked, Check, CheckCircle2, Fingerprint, GraduationCap, HelpCircle, History, IdCard, LockOpen, Mail, RefreshCw, Shield, ShoppingBag, Smartphone, Sparkles, SquarePen, Trash2, TrendingUp, X } from 'lucide-react';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { UserAvatar } from './UserAvatar';
 import { AdminModalPortal } from './AdminModalPortal';
@@ -131,9 +131,9 @@ export function UserDetailModal({
         style={{
           width: '100%',
           maxWidth: '820px',
-          background: '#ffffff',
+          background: 'var(--surface)',
           borderRadius: '8px',
-          border: '1px solid #e4e7ec',
+          border: '1px solid var(--border)',
           boxShadow: '0 8px 16px -4px rgba(9, 30, 66, 0.16), 0 0 1px 1px rgba(9, 30, 66, 0.10)',
           overflow: 'hidden',
           display: 'flex',
@@ -146,18 +146,18 @@ export function UserDetailModal({
         <div
           style={{
             padding: '16px 24px',
-            borderBottom: '1px solid #edf0f2',
+            borderBottom: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: '#ffffff',
+            background: 'var(--surface)',
           }}
         >
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
               Inspeksi Profil Siswa
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+            <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--fg-muted)' }}>
               Bergabung sejak{' '}
               {new Date(user.created_at).toLocaleDateString('id-ID', {
                 day: 'numeric',
@@ -175,9 +175,9 @@ export function UserDetailModal({
                 width: '32px',
                 height: '32px',
                 borderRadius: '6px',
-                background: '#f8fafc',
-                border: '1px solid #e4e7ec',
-                color: '#64748b',
+                background: 'var(--subtle)',
+                border: '1px solid var(--border)',
+                color: 'var(--fg-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -185,7 +185,7 @@ export function UserDetailModal({
                 fontSize: '14px',
               }}
             >
-              <i className="fa-solid fa-xmark"></i>
+              <X className="w-3.5 h-3.5 inline-block shrink-0" />
             </button>
           </AdminTooltip>
         </div>
@@ -211,8 +211,8 @@ export function UserDetailModal({
                 gap: '14px',
                 padding: '14px 16px',
                 borderRadius: '8px',
-                background: '#f8fafc',
-                border: '1px solid #e4e7ec',
+                background: 'var(--subtle)',
+                border: '1px solid var(--border)',
               }}
             >
               <UserAvatar
@@ -234,18 +234,18 @@ export function UserDetailModal({
                       margin: 0,
                       fontSize: '15px',
                       fontWeight: 700,
-                      color: '#1f2937',
+                      color: 'var(--fg)',
                     }}
                   >
                     {user.full_name || 'Siswa SMKN 8'}
                   </h4>
                   {user.is_verified && (
                     <span style={{ display: 'inline-flex', alignItems: 'center' }} title="Akun Terverifikasi (Verified Biru)">
-                      <BadgeCheck size={16} fill="#1d64ec" color="#ffffff" className="shrink-0" />
+                      <BadgeCheck size={16} fill="var(--select-text)" color="var(--surface)" className="shrink-0" />
                     </span>
                   )}
                 </div>
-                <p style={{ margin: '2px 0 6px', fontSize: '12px', color: '#64748b' }}>
+                <p style={{ margin: '2px 0 6px', fontSize: '12px', color: 'var(--fg-muted)' }}>
                   @{user.username || 'username'}
                 </p>
 
@@ -258,9 +258,9 @@ export function UserDetailModal({
                       fontSize: '10.5px',
                       fontWeight: 700,
                       textTransform: 'uppercase',
-                      background: user.role === 'admin' ? '#eff6ff' : '#f1f5f9',
-                      color: user.role === 'admin' ? '#2563eb' : '#475569',
-                      border: `1px solid ${user.role === 'admin' ? '#bfdbfe' : '#e2e8f0'}`,
+                      background: user.role === 'admin' ? 'var(--select-soft)' : 'var(--raised)',
+                      color: user.role === 'admin' ? 'var(--select-text)' : 'var(--fg-muted)',
+                      border: `1px solid ${user.role === 'admin' ? 'var(--select-line)' : 'var(--border)'}`,
                     }}
                   >
                     {user.role}
@@ -275,18 +275,15 @@ export function UserDetailModal({
                       borderRadius: '4px',
                       fontSize: '10.5px',
                       fontWeight: 600,
-                      background: user.is_verified ? '#eff6ff' : '#fff7ed',
-                      color: user.is_verified ? '#1d4ed8' : '#ea580c',
-                      border: `1px solid ${user.is_verified ? '#bfdbfe' : '#fed7aa'}`,
+                      background: user.is_verified ? 'var(--select-soft)' : '#fff7ed',
+                      color: user.is_verified ? 'var(--select-text)' : 'var(--warning-text)',
+                      border: `1px solid ${user.is_verified ? 'var(--select-line)' : 'var(--warning-soft)'}`,
                     }}
                   >
                     {user.is_verified ? (
-                      <BadgeCheck size={12} fill="#1d64ec" color="#ffffff" className="shrink-0" />
+                      <BadgeCheck size={12} fill="var(--select-text)" color="var(--surface)" className="shrink-0" />
                     ) : (
-                      <i
-                        className="fa-solid fa-circle-exclamation"
-                        style={{ fontSize: '9px' }}
-                      ></i>
+                      <AlertCircle className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '9px' }} />
                     )}
                     {user.is_verified ? 'Verified Biru' : 'Belum Verifikasi'}
                   </span>
@@ -302,7 +299,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -311,8 +308,8 @@ export function UserDetailModal({
 
               <div
                 style={{
-                  background: '#ffffff',
-                  border: '1px solid #e4e7ec',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
                   borderRadius: '8px',
                   overflow: 'hidden',
                 }}
@@ -321,13 +318,13 @@ export function UserDetailModal({
                 <div
                   style={{
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <i className="fa-solid fa-id-card" style={{ width: '14px', color: '#94a3b8' }}></i>
+                    <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <IdCard className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                       Nomor Induk Siswa (NIS)
                     </span>
 
@@ -337,7 +334,7 @@ export function UserDetailModal({
                           style={{
                             fontWeight: 700,
                             fontFamily: 'monospace',
-                            color: user.nis ? '#1f2937' : '#94a3b8',
+                            color: user.nis ? 'var(--fg)' : 'var(--fg-subtle)',
                             fontSize: '13px',
                           }}
                         >
@@ -350,18 +347,18 @@ export function UserDetailModal({
                               type="button"
                               onClick={handleCopyNis}
                               style={{
-                                background: '#f8fafc',
-                                border: '1px solid #e2e8f0',
+                                background: 'var(--subtle)',
+                                border: '1px solid var(--border)',
                                 borderRadius: '4px',
                                 padding: '3px 6px',
-                                color: '#475569',
+                                color: 'var(--fg-muted)',
                                 cursor: 'pointer',
                                 fontSize: '11px',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                               }}
                             >
-                              <i className={`fa-solid ${copiedNis ? 'fa-check text-success' : 'fa-copy'}`}></i>
+                              <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                             </button>
                           </AdminTooltip>
                         )}
@@ -376,11 +373,11 @@ export function UserDetailModal({
                                 setNisErrorMsg(null);
                               }}
                               style={{
-                                background: '#eff6ff',
-                                border: '1px solid #bfdbfe',
+                                background: 'var(--select-soft)',
+                                border: '1px solid var(--select-line)',
                                 borderRadius: '4px',
                                 padding: '3px 8px',
-                                color: '#2563eb',
+                                color: 'var(--select-text)',
                                 cursor: 'pointer',
                                 fontSize: '11px',
                                 fontWeight: 600,
@@ -389,7 +386,7 @@ export function UserDetailModal({
                                 gap: '4px',
                               }}
                             >
-                              <i className="fa-solid fa-pen-to-square"></i>
+                              <SquarePen className="w-3.5 h-3.5 inline-block shrink-0" />
                               <span>Ubah</span>
                             </button>
                           </AdminTooltip>
@@ -406,7 +403,7 @@ export function UserDetailModal({
                           style={{
                             padding: '4px 8px',
                             borderRadius: '4px',
-                            border: '1px solid #93c5fd',
+                            border: '1px solid var(--select-line)',
                             fontSize: '12px',
                             fontFamily: 'monospace',
                             width: '130px',
@@ -418,8 +415,8 @@ export function UserDetailModal({
                           onClick={handleSaveNis}
                           disabled={isSavingNis}
                           style={{
-                            background: '#2563eb',
-                            color: '#ffffff',
+                            background: 'var(--select-text)',
+                            color: 'var(--surface)',
                             border: 0,
                             borderRadius: '4px',
                             padding: '4px 8px',
@@ -439,9 +436,9 @@ export function UserDetailModal({
                           }}
                           disabled={isSavingNis}
                           style={{
-                            background: '#f1f5f9',
-                            color: '#475569',
-                            border: '1px solid #cbd5e1',
+                            background: 'var(--raised)',
+                            color: 'var(--fg-muted)',
+                            border: '1px solid var(--border)',
                             borderRadius: '4px',
                             padding: '4px 8px',
                             fontSize: '11px',
@@ -461,13 +458,13 @@ export function UserDetailModal({
                         marginTop: '6px',
                         padding: '6px 8px',
                         borderRadius: '4px',
-                        background: '#fef2f2',
-                        border: '1px solid #fecaca',
-                        color: '#b91c1c',
+                        background: 'var(--danger-soft)',
+                        border: '1px solid var(--danger-soft)',
+                        color: 'var(--danger-text)',
                         fontSize: '11px',
                       }}
                     >
-                      <i className="fa-solid fa-circle-exclamation" style={{ marginRight: '4px' }}></i>
+                      <AlertCircle className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginRight: '4px' }} />
                       {nisErrorMsg}
                     </div>
                   )}
@@ -480,17 +477,17 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-book-bookmark" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <BookMarked className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Status Buku Induk
                   </span>
                   <div>
                     {isLoadingRegistry ? (
-                      <span style={{ color: '#94a3b8', fontSize: '11px' }}>Memeriksa...</span>
+                      <span style={{ color: 'var(--fg-subtle)', fontSize: '11px' }}>Memeriksa...</span>
                     ) : registryInfo ? (
                       <span
                         style={{
@@ -501,12 +498,12 @@ export function UserDetailModal({
                           borderRadius: '4px',
                           fontSize: '11px',
                           fontWeight: 600,
-                          background: '#ecfdf5',
-                          color: '#047857',
-                          border: '1px solid #a7f3d0',
+                          background: 'var(--success-soft)',
+                          color: 'var(--success-text)',
+                          border: '1px solid var(--success-soft)',
                         }}
                       >
-                        <i className="fa-solid fa-circle-check" style={{ fontSize: '10px' }}></i>
+                        <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
                         Terdaftar di Buku Induk ({registryInfo.class_group})
                       </span>
                     ) : (
@@ -519,12 +516,12 @@ export function UserDetailModal({
                           borderRadius: '4px',
                           fontSize: '11px',
                           fontWeight: 600,
-                          background: '#fef3c7',
-                          color: '#b45309',
+                          background: 'var(--warning-soft)',
+                          color: 'var(--warning-text)',
                           border: '1px solid #fde68a',
                         }}
                       >
-                        <i className="fa-solid fa-triangle-exclamation" style={{ fontSize: '10px' }}></i>
+                        <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
                         Akun Manual / NIS Belum Terindeks
                       </span>
                     )}
@@ -538,15 +535,15 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-clock-rotate-left" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <History className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Waktu Klaim NIS
                   </span>
-                  <span style={{ fontWeight: 600, color: '#334155', fontSize: '12px' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--fg)', fontSize: '12px' }}>
                     {registryInfo?.claimed_at
                       ? new Date(registryInfo.claimed_at).toLocaleString('id-ID', {
                           day: 'numeric',
@@ -568,12 +565,12 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-envelope" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Mail className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Email Autentikasi Sintetis
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -581,7 +578,7 @@ export function UserDetailModal({
                       style={{
                         fontWeight: 600,
                         fontFamily: 'monospace',
-                        color: '#2563eb',
+                        color: 'var(--select-text)',
                         fontSize: '11.5px',
                       }}
                     >
@@ -592,18 +589,18 @@ export function UserDetailModal({
                         type="button"
                         onClick={handleCopyEmail}
                         style={{
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
+                          background: 'var(--subtle)',
+                          border: '1px solid var(--border)',
                           borderRadius: '4px',
                           padding: '2px 6px',
-                          color: '#475569',
+                          color: 'var(--fg-muted)',
                           cursor: 'pointer',
                           fontSize: '10.5px',
                           display: 'inline-flex',
                           alignItems: 'center',
                         }}
                       >
-                        <i className={`fa-solid ${copiedEmail ? 'fa-check text-success' : 'fa-copy'}`}></i>
+                        <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                       </button>
                     </AdminTooltip>
                   </div>
@@ -615,15 +612,15 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-graduation-cap" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <GraduationCap className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Kelas & Jurusan
                   </span>
-                  <span style={{ fontWeight: 600, color: '#1f2937' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--fg)' }}>
                     {user.class_group || 'Umum'}
                   </span>
                 </div>
@@ -634,12 +631,12 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-mobile-screen-button" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Smartphone className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Versi Aplikasi di HP
                   </span>
                   <span style={{ fontWeight: 600 }}>
@@ -658,15 +655,15 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-bag-shopping" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <ShoppingBag className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Transaksi COD
                   </span>
-                  <span style={{ fontWeight: 600, color: '#1f2937', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' }}>
                     {user.verified_sales_count || 0} order
                   </span>
                 </div>
@@ -677,15 +674,15 @@ export function UserDetailModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    borderBottom: '1px solid #f1f3f5',
+                    borderBottom: '1px solid var(--raised)',
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-chart-line" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <TrendingUp className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     Total Perputaran
                   </span>
-                  <span style={{ fontWeight: 700, color: '#4272d7', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--select-text)', fontVariantNumeric: 'tabular-nums' }}>
                     Rp {(user.total_revenue_idr || 0).toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -699,8 +696,8 @@ export function UserDetailModal({
                     fontSize: '12.5px',
                   }}
                 >
-                  <span style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i className="fa-solid fa-fingerprint" style={{ width: '14px', color: '#94a3b8' }}></i>
+                  <span style={{ color: 'var(--fg-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Fingerprint className="w-3.5 h-3.5 inline-block shrink-0" style={{ width: '14px', color: 'var(--fg-subtle)' }} />
                     User UUID
                   </span>
                   <AdminTooltip content={copiedId ? 'UUID tersalin!' : 'Salin UUID'} placement="left">
@@ -708,13 +705,13 @@ export function UserDetailModal({
                       type="button"
                       onClick={handleCopyId}
                       style={{
-                        background: '#f8fafc',
-                        border: '1px solid #e4e7ec',
+                        background: 'var(--subtle)',
+                        border: '1px solid var(--border)',
                         borderRadius: '4px',
                         padding: '2px 8px',
                         fontFamily: 'monospace',
                         fontSize: '11px',
-                        color: '#4272d7',
+                        color: 'var(--select-text)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -722,7 +719,7 @@ export function UserDetailModal({
                       }}
                     >
                       <span>{user.id.slice(0, 8)}...</span>
-                      <span style={{ fontSize: '10px', color: '#64748b' }}>
+                      <span style={{ fontSize: '10px', color: 'var(--fg-muted)' }}>
                         {copiedId ? 'Disalin' : 'Salin'}
                       </span>
                     </button>
@@ -742,7 +739,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -755,7 +752,7 @@ export function UserDetailModal({
                 disabled={isUpdating}
               />
 
-              <p style={{ margin: '6px 0 0', fontSize: '11px', color: '#94a3b8' }}>
+              <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'var(--fg-subtle)' }}>
                 Perubahan hak akses diterapkan langsung ke baris database akun.
               </p>
             </div>
@@ -768,7 +765,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -778,8 +775,8 @@ export function UserDetailModal({
               <div
                 style={{
                   padding: '14px 16px',
-                  background: user.is_verified ? '#f0f7ff' : '#fafaf9',
-                  border: user.is_verified ? '1px solid #bfdbfe' : '1px solid #e7e5e4',
+                  background: user.is_verified ? 'var(--select-soft)' : '#fafaf9',
+                  border: user.is_verified ? '1px solid var(--select-line)' : '1px solid var(--border)',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -788,21 +785,18 @@ export function UserDetailModal({
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   {user.is_verified ? (
-                    <BadgeCheck size={18} fill="#1d64ec" color="#ffffff" className="shrink-0" />
+                    <BadgeCheck size={18} fill="var(--select-text)" color="var(--surface)" className="shrink-0" />
                   ) : (
-                    <i
-                      className="fa-solid fa-circle-question"
-                      style={{
-                        color: '#78716c',
+                    <HelpCircle className="w-3.5 h-3.5 inline-block shrink-0" style={{
+                        color: 'var(--fg-muted)',
                         fontSize: '15px',
-                      }}
-                    ></i>
+                      }} />
                   )}
                   <span
                     style={{
                       fontSize: '13px',
                       fontWeight: 700,
-                      color: user.is_verified ? '#1d4ed8' : '#44403c',
+                      color: user.is_verified ? 'var(--select-text)' : 'var(--fg)',
                     }}
                   >
                     {user.is_verified ? 'Lencana Verified Biru Aktif' : 'Status Belum Terverifikasi'}
@@ -814,7 +808,7 @@ export function UserDetailModal({
                     margin: 0,
                     fontSize: '11.5px',
                     lineHeight: 1.45,
-                    color: user.is_verified ? '#1e40af' : '#78716c',
+                    color: user.is_verified ? 'var(--select-text)' : 'var(--fg-muted)',
                   }}
                 >
                   {user.is_verified
@@ -839,19 +833,19 @@ export function UserDetailModal({
                     justifyContent: 'center',
                     gap: '7px',
                     cursor: isUpdating ? 'not-allowed' : 'pointer',
-                    border: user.is_verified ? '1px solid #fca5a5' : '1px solid #1d64ec',
-                    background: user.is_verified ? '#fef2f2' : '#1d64ec',
-                    color: user.is_verified ? '#dc2626' : '#ffffff',
+                    border: user.is_verified ? '1px solid var(--danger-soft)' : '1px solid var(--select-text)',
+                    background: user.is_verified ? 'var(--danger-soft)' : 'var(--select-text)',
+                    color: user.is_verified ? 'var(--danger-text)' : 'var(--surface)',
                     boxShadow: user.is_verified ? 'none' : '0 2px 6px rgba(29, 100, 236, 0.28)',
                     transition: 'all 120ms ease',
                   }}
                 >
                   {isUpdating ? (
-                    <i className="fa-solid fa-arrows-rotate fa-spin"></i>
+                    <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                   ) : user.is_verified ? (
-                    <i className="fa-solid fa-ban"></i>
+                    <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                   ) : (
-                    <BadgeCheck size={15} fill="#ffffff" color="#1d64ec" />
+                    <BadgeCheck size={15} fill="var(--surface)" color="var(--select-text)" />
                   )}
                   <span>
                     {isUpdating
@@ -872,7 +866,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -882,8 +876,8 @@ export function UserDetailModal({
               <div
                 style={{
                   padding: '14px 16px',
-                  background: (user.can_use_mascot ?? true) ? '#f0fdf4' : '#fafaf9',
-                  border: (user.can_use_mascot ?? true) ? '1px solid #bbf7d0' : '1px solid #e7e5e4',
+                  background: (user.can_use_mascot ?? true) ? 'var(--success-soft)' : '#fafaf9',
+                  border: (user.can_use_mascot ?? true) ? '1px solid var(--success-soft)' : '1px solid var(--border)',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -894,19 +888,16 @@ export function UserDetailModal({
                   {(user.can_use_mascot ?? true) ? (
                     <Sparkles size={18} className="text-emerald-600 shrink-0" />
                   ) : (
-                    <i
-                      className="fa-solid fa-ban"
-                      style={{
-                        color: '#78716c',
+                    <Ban className="w-3.5 h-3.5 inline-block shrink-0" style={{
+                        color: 'var(--fg-muted)',
                         fontSize: '15px',
-                      }}
-                    ></i>
+                      }} />
                   )}
                   <span
                     style={{
                       fontSize: '13px',
                       fontWeight: 700,
-                      color: (user.can_use_mascot ?? true) ? '#15803d' : '#44403c',
+                      color: (user.can_use_mascot ?? true) ? 'var(--success-text)' : 'var(--fg)',
                     }}
                   >
                     {(user.can_use_mascot ?? true) ? 'Akses Maskot Aktif' : 'Akses Maskot Dicabut'}
@@ -918,7 +909,7 @@ export function UserDetailModal({
                     margin: 0,
                     fontSize: '11.5px',
                     lineHeight: 1.45,
-                    color: (user.can_use_mascot ?? true) ? '#166534' : '#78716c',
+                    color: (user.can_use_mascot ?? true) ? 'var(--success-text)' : 'var(--fg-muted)',
                   }}
                 >
                   {(user.can_use_mascot ?? true)
@@ -943,17 +934,17 @@ export function UserDetailModal({
                     justifyContent: 'center',
                     gap: '7px',
                     cursor: isUpdating ? 'not-allowed' : 'pointer',
-                    border: (user.can_use_mascot ?? true) ? '1px solid #fca5a5' : '1px solid #16a34a',
-                    background: (user.can_use_mascot ?? true) ? '#fef2f2' : '#16a34a',
-                    color: (user.can_use_mascot ?? true) ? '#dc2626' : '#ffffff',
+                    border: (user.can_use_mascot ?? true) ? '1px solid var(--danger-soft)' : '1px solid var(--success-text)',
+                    background: (user.can_use_mascot ?? true) ? 'var(--danger-soft)' : 'var(--success-text)',
+                    color: (user.can_use_mascot ?? true) ? 'var(--danger-text)' : 'var(--surface)',
                     boxShadow: (user.can_use_mascot ?? true) ? 'none' : '0 2px 6px rgba(22, 163, 74, 0.28)',
                     transition: 'all 120ms ease',
                   }}
                 >
                   {isUpdating ? (
-                    <i className="fa-solid fa-arrows-rotate fa-spin"></i>
+                    <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                   ) : (user.can_use_mascot ?? true) ? (
-                    <i className="fa-solid fa-ban"></i>
+                    <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                   ) : (
                     <Sparkles size={15} />
                   )}
@@ -976,7 +967,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -986,8 +977,8 @@ export function UserDetailModal({
               <div
                 style={{
                   padding: '14px 16px',
-                  background: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '#fff1f2' : '#f8fafc',
-                  border: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '1px solid #fecdd3' : '1px solid #e2e8f0',
+                  background: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '#fff1f2' : 'var(--subtle)',
+                  border: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '1px solid #fecdd3' : '1px solid var(--border)',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -996,20 +987,16 @@ export function UserDetailModal({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i
-                      className={`fa-solid ${
-                        Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? 'fa-triangle-exclamation' : 'fa-shield-halved'
-                      }`}
-                      style={{
-                        color: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '#e11d48' : '#0284c7',
-                        fontSize: '15px',
-                      }}
-                    ></i>
+                    {Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? (
+                      <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
+                    ) : (
+                      <Shield className="w-4 h-4 text-select-text shrink-0" />
+                    )}
                     <span
                       style={{
                         fontSize: '13px',
                         fontWeight: 700,
-                        color: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? '#be123c' : '#1e293b',
+                        color: Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? 'var(--danger-text)' : 'var(--fg)',
                       }}
                     >
                       {Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? 'Akun Ditangguhkan' : 'Status Akun Normal'}
@@ -1022,8 +1009,8 @@ export function UserDetailModal({
                         fontWeight: 700,
                         padding: '2px 6px',
                         borderRadius: '4px',
-                        background: '#e11d48',
-                        color: '#ffffff',
+                        background: 'var(--danger-text)',
+                        color: 'var(--surface)',
                       }}
                     >
                       SUSPENDED
@@ -1032,11 +1019,11 @@ export function UserDetailModal({
                 </div>
 
                 {Boolean(user.is_suspended && (!user.suspended_until || new Date(user.suspended_until) > new Date())) ? (
-                  <div style={{ fontSize: '11.5px', color: '#881337', lineHeight: 1.45 }}>
+                  <div style={{ fontSize: '11.5px', color: 'var(--danger-text)', lineHeight: 1.45 }}>
                     <p style={{ margin: '0 0 4px', fontWeight: 600 }}>
                       Alasan: <span style={{ fontWeight: 400 }}>{user.suspend_reason || 'Pelanggaran aturan transaksi'}</span>
                     </p>
-                    <p style={{ margin: 0, fontSize: '11px', color: '#9f1239' }}>
+                    <p style={{ margin: 0, fontSize: '11px', color: 'var(--danger-text)' }}>
                       Batas Waktu:{' '}
                       <b>
                         {user.suspended_until
@@ -1049,7 +1036,7 @@ export function UserDetailModal({
                     </p>
                   </div>
                 ) : (
-                  <p style={{ margin: 0, fontSize: '11.5px', lineHeight: 1.45, color: '#64748b' }}>
+                  <p style={{ margin: 0, fontSize: '11.5px', lineHeight: 1.45, color: 'var(--fg-muted)' }}>
                     Pengguna ini bebas beraktivitas, mempublikasikan postingan feed, dan bertransaksi di marketplace.
                   </p>
                 )}
@@ -1074,12 +1061,12 @@ export function UserDetailModal({
                       cursor: isUpdating ? 'not-allowed' : 'pointer',
                       border: '1px solid #10b981',
                       background: '#10b981',
-                      color: '#ffffff',
+                      color: 'var(--surface)',
                       boxShadow: '0 2px 6px rgba(16, 185, 129, 0.28)',
                       transition: 'all 120ms ease',
                     }}
                   >
-                    <i className="fa-solid fa-lock-open"></i>
+                    <LockOpen className="w-3.5 h-3.5 inline-block shrink-0" />
                     <span>Pulihkan & Buka Blokir Akun</span>
                   </button>
                 ) : (
@@ -1102,13 +1089,13 @@ export function UserDetailModal({
                       cursor: isUpdating || user.role === 'admin' ? 'not-allowed' : 'pointer',
                       border: '1px solid #fecdd3',
                       background: '#fff1f2',
-                      color: '#e11d48',
+                      color: 'var(--danger-text)',
                       opacity: user.role === 'admin' ? 0.5 : 1,
                       transition: 'all 120ms ease',
                     }}
                     title={user.role === 'admin' ? 'Akun admin tidak dapat disuspen' : 'Tangguhkan akun siswa'}
                   >
-                    <i className="fa-solid fa-ban"></i>
+                    <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                     <span>Tangguhkan / Suspen Akun</span>
                   </button>
                 )}
@@ -1123,7 +1110,7 @@ export function UserDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#dc2626',
+                  color: 'var(--danger-text)',
                   marginBottom: '8px',
                 }}
               >
@@ -1133,15 +1120,15 @@ export function UserDetailModal({
               <div
                 style={{
                   padding: '12px 16px',
-                  background: '#fef2f2',
-                  border: '1px solid #fee2e2',
+                  background: 'var(--danger-soft)',
+                  border: '1px solid var(--danger-soft)',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '8px',
                 }}
               >
-                <p style={{ margin: 0, fontSize: '11.5px', color: '#991b1b', lineHeight: 1.4 }}>
+                <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--danger-text)', lineHeight: 1.4 }}>
                   Menghapus akun akan membersihkan semua postingan produk, obrolan, dan relasi, serta membebaskan kembali username dan NIS.
                 </p>
 
@@ -1162,14 +1149,14 @@ export function UserDetailModal({
                     gap: '7px',
                     cursor: isUpdating || user.role === 'admin' ? 'not-allowed' : 'pointer',
                     border: '1px solid #f87171',
-                    background: '#dc2626',
-                    color: '#ffffff',
+                    background: 'var(--danger-text)',
+                    color: 'var(--surface)',
                     opacity: user.role === 'admin' ? 0.5 : 1,
                     transition: 'all 120ms ease',
                   }}
                   title={user.role === 'admin' ? 'Akun admin tidak dapat dihapus' : 'Hapus akun siswa secara permanen'}
                 >
-                  <i className="fa-solid fa-trash-can"></i>
+                  <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                   <span>Hapus Akun Pengguna Secara Permanen</span>
                 </button>
               </div>
@@ -1181,8 +1168,8 @@ export function UserDetailModal({
         <div
           style={{
             padding: '12px 24px',
-            borderTop: '1px solid #f1f3f5',
-            background: '#f8fafc',
+            borderTop: '1px solid var(--raised)',
+            background: 'var(--subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
@@ -1196,9 +1183,9 @@ export function UserDetailModal({
               padding: '0 18px',
               fontSize: '13px',
               fontWeight: 600,
-              background: '#ffffff',
-              border: '1px solid #e4e7ec',
-              color: '#475569',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              color: 'var(--fg-muted)',
               borderRadius: '6px',
               cursor: 'pointer',
             }}

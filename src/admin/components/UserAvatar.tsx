@@ -14,11 +14,6 @@ interface UserAvatarProps {
   style?: React.CSSProperties;
 }
 
-/**
- * Reusable user avatar with standard default silhouette fallback.
- * Renders avatarUrl from the database when available; falls back to a consistent default silhouette avatar
- * with neutral gray background (#E2E8F0) and slate icon (#94A3B8) if user has no avatar set or URL is broken.
- */
 export function UserAvatar({
   avatarUrl,
   name,
@@ -30,13 +25,12 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const [hasError, setHasError] = useState(false);
 
-  // Reset error state if avatarUrl changes
   useEffect(() => {
     setHasError(false);
   }, [avatarUrl]);
 
   const cleanName = (name || '').trim();
-  const iconSize = Math.max(14, Math.round(size * 0.56));
+  const iconSize = Math.max(14, Math.round(size * 0.54));
 
   const containerStyle: React.CSSProperties = {
     width: `${size}px`,
@@ -48,10 +42,9 @@ export function UserAvatar({
     flexShrink: 0,
     overflow: 'hidden',
     userSelect: 'none',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-    border: '1px solid rgba(0,0,0,0.08)',
-    backgroundColor: '#E2E8F0',
-    color: '#94A3B8',
+    border: '1px solid var(--border, #3a3a3a)',
+    backgroundColor: 'var(--raised, #333333)',
+    color: 'var(--fg-muted, #aaaaaf)',
     ...style,
   };
 
@@ -63,7 +56,7 @@ export function UserAvatar({
         aria-label={cleanName || 'User Avatar'}
         title={cleanName || undefined}
       >
-        <User size={iconSize} strokeWidth={2.2} />
+        <User size={iconSize} strokeWidth={2} />
       </div>
     );
   }
@@ -76,7 +69,11 @@ export function UserAvatar({
   const finalSrc = avatarUrl || fallbackOreoUrl;
 
   return (
-    <div className={`user-avatar ${className}`} style={containerStyle} aria-label={cleanName || 'User Avatar'}>
+    <div
+      className={`user-avatar ${className}`}
+      style={containerStyle}
+      aria-label={cleanName || 'User Avatar'}
+    >
       <img
         src={finalSrc}
         alt={cleanName || 'Avatar'}

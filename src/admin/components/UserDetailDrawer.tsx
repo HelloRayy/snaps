@@ -58,7 +58,7 @@ export function UserDetailDrawer({
       })}`}
     >
       {/* 1. Student Hero Profile */}
-      <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+      <div className="flex items-center gap-4 p-4 rounded-2xl bg-subtle border border-border-soft">
         <UserAvatar
           avatarUrl={user.avatar_url}
           name={user.full_name}
@@ -68,14 +68,14 @@ export function UserDetailDrawer({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="text-base font-bold text-slate-900 truncate">
+            <h3 className="text-base font-bold text-fg truncate">
               {user.full_name || 'Tanpa Nama Lengkap'}
             </h3>
             {user.is_verified && (
-              <BadgeCheck className="h-4 w-4 text-white fill-[#1d64ec] shrink-0" />
+              <BadgeCheck className="h-4 w-4 text-white fill-[var(--select-text)] shrink-0" />
             )}
           </div>
-          <p className="text-xs text-slate-500 font-medium">@{user.username || 'username'}</p>
+          <p className="text-xs text-fg-muted font-medium">@{user.username || 'username'}</p>
           <div className="mt-2 flex items-center gap-1.5 flex-wrap">
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider border ${
@@ -96,7 +96,7 @@ export function UserDetailDrawer({
             >
               {user.is_verified ? (
                 <>
-                  <BadgeCheck className="h-3 w-3 text-white fill-[#1d64ec] shrink-0" />
+                  <BadgeCheck className="h-3 w-3 text-white fill-[var(--select-text)] shrink-0" />
                   Siswa Terverifikasi
                 </>
               ) : (
@@ -109,24 +109,24 @@ export function UserDetailDrawer({
 
       {/* 2. Academic & Identification Information */}
       <div className="space-y-3">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
           Data Akademik & Marketplace
         </h4>
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 text-xs shadow-2xs">
-          <div className="flex items-center justify-between py-1 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-slate-400" /> Kelas & Jurusan
+        <div className="rounded-2xl border border-border-soft bg-surface p-4 space-y-3 text-xs shadow-2xs">
+          <div className="flex items-center justify-between py-1 border-b border-border-soft">
+            <span className="text-fg-muted flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-fg-subtle" /> Kelas & Jurusan
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-fg">
               {user.class_group || 'Umum'}
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-1 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-slate-400" /> Versi Aplikasi di HP
+          <div className="flex items-center justify-between py-1 border-b border-border-soft">
+            <span className="text-fg-muted flex items-center gap-2">
+              <Smartphone className="h-4 w-4 text-fg-subtle" /> Versi Aplikasi di HP
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-fg">
               <AppVersionBadge
                 version={user.last_app_version}
                 latestVersion={latestVersion}
@@ -136,34 +136,34 @@ export function UserDetailDrawer({
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-1 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4 text-slate-400" /> Transaksi Terverifikasi
+          <div className="flex items-center justify-between py-1 border-b border-border-soft">
+            <span className="text-fg-muted flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4 text-fg-subtle" /> Transaksi Terverifikasi
             </span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+            <span className="font-semibold text-fg tabular-nums">
               {user.verified_sales_count || 0} transaksi
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-1 border-b border-slate-100">
-            <span className="text-slate-500 flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-slate-400" /> Total Perputaran COD
+          <div className="flex items-center justify-between py-1 border-b border-border-soft">
+            <span className="text-fg-muted flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-fg-subtle" /> Total Perputaran COD
             </span>
-            <span className="font-semibold text-slate-900 tabular-nums">
+            <span className="font-semibold text-fg tabular-nums">
               Rp {(user.total_revenue_idr || 0).toLocaleString('id-ID')}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1">
-            <span className="text-slate-500 flex items-center gap-2">
-              <Copy className="h-4 w-4 text-slate-400" /> User UUID
+            <span className="text-fg-muted flex items-center gap-2">
+              <Copy className="h-4 w-4 text-fg-subtle" /> User UUID
             </span>
             <button
               onClick={handleCopyId}
-              className="font-mono text-[11px] text-[#3D38F5] hover:underline flex items-center gap-1 cursor-pointer"
+              className="font-mono text-[11px] text-[var(--select-text)] hover:underline flex items-center gap-1 cursor-pointer"
             >
               {user.id.slice(0, 12)}...
-              <span className="text-[10px] bg-slate-100 px-1 py-0.2 rounded border border-slate-200">
+              <span className="text-[10px] bg-raised px-1 py-0.2 rounded border border-border">
                 {copiedId ? 'Disalin!' : 'Salin'}
               </span>
             </button>
@@ -173,7 +173,7 @@ export function UserDetailDrawer({
 
       {/* 3. Role & Permissions Action Control */}
       <div className="space-y-3">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
           Ubah Hak Otorisasi (RBAC)
         </h4>
         <div className="grid grid-cols-2 gap-2">
@@ -191,12 +191,12 @@ export function UserDetailDrawer({
                 onClick={() => onChangeRole(user, item.id as any)}
                 className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer text-left ${
                   isSelected
-                    ? 'bg-[#EEF0FF] text-[#3D38F5] border-[#D8DBFE] shadow-2xs ring-1 ring-[#3D38F5]/20'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-[var(--select-soft)] text-[var(--select-text)] border-[var(--select-line)] shadow-2xs ring-1 ring-[var(--select-text)]/20'
+                    : 'bg-surface text-fg-muted border-border hover:bg-subtle hover:text-fg'
                 }`}
               >
                 <div>{item.label}</div>
-                <div className="text-[10px] font-normal text-slate-400 mt-0.5">{item.desc}</div>
+                <div className="text-[10px] font-normal text-fg-subtle mt-0.5">{item.desc}</div>
               </button>
             );
           })}
@@ -211,7 +211,7 @@ export function UserDetailDrawer({
           className={`w-full py-2.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
             user.is_verified
               ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-              : 'bg-[#3D38F5] text-white hover:bg-[#312BD9] shadow-[0_2px_8px_rgba(61,56,245,0.25)]'
+              : 'bg-[var(--select-text)] text-white hover:bg-[#312BD9] shadow-[0_2px_8px_rgba(61,56,245,0.25)]'
           }`}
         >
           {user.is_verified ? (
@@ -234,20 +234,20 @@ export function UserDetailDrawer({
           className={`p-3 rounded-xl border mb-2 flex flex-col gap-1.5 ${
             (user.can_use_mascot ?? true)
               ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800'
-              : 'bg-slate-50 border-slate-200 text-slate-700'
+              : 'bg-subtle border-border text-fg-muted'
           }`}
         >
           <div className="flex items-center gap-2">
             <Sparkles
               className={`h-4 w-4 shrink-0 ${
-                (user.can_use_mascot ?? true) ? 'text-emerald-600' : 'text-slate-400'
+                (user.can_use_mascot ?? true) ? 'text-emerald-600' : 'text-fg-subtle'
               }`}
             />
             <span className="text-xs font-bold">
               {(user.can_use_mascot ?? true) ? 'Akses Maskot Aktif' : 'Akses Maskot Dicabut'}
             </span>
           </div>
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-fg-muted">
             {(user.can_use_mascot ?? true)
               ? 'Siswa diizinkan memilih lencana maskot profil & postingan.'
               : 'Fitur maskot dinonaktifkan untuk akun siswa ini.'}

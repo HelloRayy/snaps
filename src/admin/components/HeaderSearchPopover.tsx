@@ -1,5 +1,12 @@
-import type { ProfileRow, MarketPostRow, SchoolMeetingPointRow, GlobalSearchResult } from '../services/adminService';
+import { MapPin, ShoppingBag, Users, Loader2, FolderOpen } from 'lucide-react';
+import type {
+  ProfileRow,
+  MarketPostRow,
+  SchoolMeetingPointRow,
+  GlobalSearchResult,
+} from '../services/adminService';
 import { UserAvatar } from './UserAvatar';
+import { Badge } from './uistacks';
 
 interface HeaderSearchPopoverProps {
   isOpen: boolean;
@@ -28,232 +35,135 @@ export function HeaderSearchPopover({
     (results?.spots.length || 0);
 
   return (
-    <div className="header-search-popover" role="dialog" aria-label="Hasil Pencarian">
+    <div
+      role="dialog"
+      aria-label="Hasil Pencarian"
+      className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(420px,calc(100vw-2rem))] rounded-[var(--r-panel,16px)] bg-surface text-fg shadow-[var(--shadow-overlay)] border border-border-soft overflow-hidden"
+    >
       {isLoading ? (
-        <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-          <i className="fa-solid fa-circle-notch fa-spin text-primary me-2"></i>
-          Mencari data sistem...
+        <div className="flex items-center justify-center gap-2 px-4 py-6 text-[13px] text-fg-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-fg" />
+          <span>Mencari data sistem...</span>
         </div>
       ) : totalCount === 0 ? (
-        <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-          <i className="fa-regular fa-folder-open mb-2 d-block" style={{ fontSize: '22px', color: '#94a3b8' }}></i>
-          Tidak ditemukan hasil untuk "<strong>{searchQuery}</strong>"
+        <div className="flex flex-col items-center justify-center px-4 py-7 text-center">
+          <FolderOpen className="h-6 w-6 text-fg-subtle mb-2" />
+          <p className="text-[13px] text-fg-muted">
+            Tidak ditemukan hasil untuk{' '}
+            <span className="font-medium text-fg">"{searchQuery}"</span>
+          </p>
         </div>
       ) : (
-        <div className="header-search-popover__scroll">
-          {/* Siswa & Pengguna */}
+        <div className="max-h-[360px] overflow-y-auto divide-y divide-border-soft">
           {results && results.users.length > 0 && (
-            <div className="header-search-popover__group">
-              <div className="header-search-popover__group-title">
-                <span>Siswa & Pengguna</span>
-                <span className="badge bg-light text-muted" style={{ fontSize: '10px' }}>
-                  {results.users.length}
+            <div className="p-2">
+              <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-fg-subtle">
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-3 w-3" />
+                  Siswa & Pengguna
                 </span>
+                <span className="tabular-nums">{results.users.length}</span>
               </div>
-              {results.users.map((user) => (
-                <button
-                  key={user.id}
-                  type="button"
-                  className="header-search-popover__item"
-                  onClick={() => onSelectUser(user)}
-                >
-                  <UserAvatar
-                    avatarUrl={user.avatar_url}
-                    name={user.full_name}
-                    size={30}
-                    borderRadius="50%"
-                    role={user.role}
-                  />
-                  <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: '#1e293b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {user.full_name || 'Tanpa Nama'}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '11px',
-                        color: '#64748b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      @{user.username || 'user'} • {user.class_group || 'Siswa SMKN 8'}
-                    </div>
-                  </div>
-                  <span
-                    className="badge"
-                    style={{
-                      fontSize: '10px',
-                      background: user.role === 'admin' ? '#fee2e2' : '#e0e7ff',
-                      color: user.role === 'admin' ? '#dc2626' : '#4338ca',
-                    }}
+              <div className="space-y-0.5">
+                {results.users.map((user) => (
+                  <button
+                    key={user.id}
+                    type="button"
+                    onClick={() => onSelectUser(user)}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-left hover:bg-raised transition-colors cursor-pointer"
                   >
-                    {user.role}
-                  </span>
-                </button>
-              ))}
+                    <UserAvatar
+                      avatarUrl={user.avatar_url}
+                      name={user.full_name}
+                      size={30}
+                      role={user.role}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13px] font-medium text-fg truncate">
+                        {user.full_name || 'Tanpa Nama'}
+                      </div>
+                      <div className="text-[11px] text-fg-muted truncate">
+                        @{user.username || 'user'} · {user.class_group || 'Siswa SMKN 8'}
+                      </div>
+                    </div>
+                    <Badge tone={user.role === 'admin' ? 'danger' : 'neutral'} variant="soft" size="sm">
+                      {user.role || 'user'}
+                    </Badge>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Postingan & Karya */}
           {results && results.posts.length > 0 && (
-            <div className="header-search-popover__group">
-              <div className="header-search-popover__group-title">
-                <span>Postingan & Karya</span>
-                <span className="badge bg-light text-muted" style={{ fontSize: '10px' }}>
-                  {results.posts.length}
+            <div className="p-2">
+              <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-fg-subtle">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShoppingBag className="h-3 w-3" />
+                  Postingan & Produk
                 </span>
+                <span className="tabular-nums">{results.posts.length}</span>
               </div>
-              {results.posts.map((post) => (
-                <button
-                  key={post.id}
-                  type="button"
-                  className="header-search-popover__item"
-                  onClick={() => onSelectPost(post)}
-                >
-                  <div
-                    style={{
-                      width: '30px',
-                      height: '30px',
-                      borderRadius: '6px',
-                      background: post.post_type === 'product' ? '#f0fdf4' : '#eff6ff',
-                      color: post.post_type === 'product' ? '#16a34a' : '#2563eb',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '13px',
-                      flexShrink: 0,
-                    }}
+              <div className="space-y-0.5">
+                {results.posts.map((post) => (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => onSelectPost(post)}
+                    className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-[10px] text-left hover:bg-raised transition-colors cursor-pointer"
                   >
-                    <i className={post.post_type === 'product' ? 'fa-solid fa-store' : 'fa-regular fa-message'}></i>
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: '#1e293b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {post.title || post.caption?.slice(0, 35) || 'Postingan tanpa judul'}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-medium text-fg truncate">
+                        {post.title || post.caption || 'Postingan'}
+                      </div>
+                      <div className="text-[11px] text-fg-muted truncate">
+                        @{post.seller?.username || 'siswa'} · {post.post_type || 'post'}
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        fontSize: '11px',
-                        color: '#64748b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      Oleh: {post.seller?.full_name || 'Penjual'} • {post.category || 'Umum'}
-                    </div>
-                  </div>
-                  {post.price ? (
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: '#16a34a' }}>
-                      Rp {post.price.toLocaleString('id-ID')}
-                    </span>
-                  ) : (
-                    <span className="badge bg-light text-muted" style={{ fontSize: '10px' }}>
-                      {post.post_type}
-                    </span>
-                  )}
-                </button>
-              ))}
+                    {post.price != null && (
+                      <span className="text-[12px] font-medium text-fg tabular-nums shrink-0">
+                        Rp{Number(post.price).toLocaleString('id-ID')}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Titik Temu COD */}
           {results && results.spots.length > 0 && (
-            <div className="header-search-popover__group">
-              <div className="header-search-popover__group-title">
-                <span>Titik Temu COD</span>
-                <span className="badge bg-light text-muted" style={{ fontSize: '10px' }}>
-                  {results.spots.length}
+            <div className="p-2">
+              <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-fg-subtle">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3 w-3" />
+                  Titik Temu COD
                 </span>
+                <span className="tabular-nums">{results.spots.length}</span>
               </div>
-              {results.spots.map((spot) => (
-                <button
-                  key={spot.id}
-                  type="button"
-                  className="header-search-popover__item"
-                  onClick={() => onSelectSpot(spot)}
-                >
-                  <div
-                    style={{
-                      width: '30px',
-                      height: '30px',
-                      borderRadius: '6px',
-                      background: '#fef3c7',
-                      color: '#d97706',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '13px',
-                      flexShrink: 0,
-                    }}
+              <div className="space-y-0.5">
+                {results.spots.map((spot) => (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={() => onSelectSpot(spot)}
+                    className="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-[10px] text-left hover:bg-raised transition-colors cursor-pointer"
                   >
-                    <i className="fa-solid fa-location-dot"></i>
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: '#1e293b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {spot.name}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-medium text-fg truncate">{spot.name}</div>
+                      <div className="text-[11px] text-fg-muted truncate">
+                        {spot.description || `Lantai ${spot.floor}` || 'Area Sekolah'}
+                      </div>
                     </div>
-                    <div
-                      style={{
-                        fontSize: '11px',
-                        color: '#64748b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      Lantai {spot.floor} • {spot.area_category}
-                    </div>
-                  </div>
-                  <span
-                    className="badge"
-                    style={{
-                      fontSize: '10px',
-                      background: spot.is_active ? '#dcfce7' : '#fee2e2',
-                      color: spot.is_active ? '#15803d' : '#b91c1c',
-                    }}
-                  >
-                    {spot.is_active ? 'Aktif' : 'Nonaktif'}
-                  </span>
-                </button>
-              ))}
+                    <Badge tone={spot.is_active ? 'success' : 'neutral'} variant="soft" size="sm">
+                      {spot.is_active ? 'Aktif' : 'Nonaktif'}
+                    </Badge>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
       )}
-
-      {/* Popover Footer */}
-      <div className="header-search-popover__footer">
-        <span>{totalCount} item ditemukan</span>
-        <span>Esc untuk tutup</span>
-      </div>
     </div>
   );
 }

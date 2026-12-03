@@ -1,3 +1,4 @@
+import { BatteryFull, Bell, CheckCircle2, ChevronDown, Circle, ExternalLink, Filter, History, Link2, Megaphone, Pin, Play, RefreshCw, Rocket, Send, Smartphone, Trash2, User, Users, Volume2, Wifi } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { supabase } from '@/services/api/supabase';
@@ -229,7 +230,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
       {/* Feedback Alert */}
       {feedbackMsg && (
         <div
-          className={`alert ${feedbackMsg.type === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center justify-content-between mb-4`}
+          className={`alert ${feedbackMsg.type === 'success' ? 'alert-success' : 'alert-danger'} flex items-center justify-between mb-4`}
           style={{
             padding: '12px 18px',
             borderRadius: '10px',
@@ -237,12 +238,8 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             fontSize: '13.5px',
           }}
         >
-          <div className="d-flex align-items-center gap-2">
-            <i
-              className={`fa-solid ${
-                feedbackMsg.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'
-              }`}
-            ></i>
+          <div className="flex items-center gap-2">
+            <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
             <span>{feedbackMsg.text}</span>
           </div>
           <button
@@ -256,20 +253,20 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
       {/* Main Grid: Form Kirim (Left) & Riwayat Log (Right) */}
       <div className="row">
-        <div className="col-lg-7">
+        <div className="lg:col-span-7">
           <div
             className="au-card shadow-sm mb-4"
             style={{
               borderRadius: '12px',
               padding: '24px',
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
             }}
           >
-            <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+            <div className="flex items-center justify-between mb-4 border-bottom pb-3">
               <div>
-                <h4 className="title-2 mb-1" style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
-                  <i className="fa-solid fa-bullhorn me-2" style={{ color: '#3d38f5' }}></i>
+                <h4 className="title-2 mb-1" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fg)' }}>
+                  <Megaphone className="w-3.5 h-3.5 inline-block shrink-0 mr-2" style={{ color: 'var(--select-text)' }} />
                   Form Broadcast Notifikasi
                 </h4>
                 <p className="text-muted mb-0" style={{ fontSize: '13px' }}>
@@ -281,10 +278,10 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             <form onSubmit={handleSubmit}>
               {/* 1. Target Audiens */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: '#334155' }}>
+                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Target Penerima Notifikasi
                 </label>
-                <div className="d-flex gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -299,11 +296,11 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       padding: '6px 14px',
                       fontSize: '12.5px',
                       fontWeight: 600,
-                      backgroundColor: targetType === 'all' ? '#3d38f5' : 'transparent',
-                      borderColor: targetType === 'all' ? '#3d38f5' : '#cbd5e1',
+                      backgroundColor: targetType === 'all' ? 'var(--select-text)' : 'transparent',
+                      borderColor: targetType === 'all' ? 'var(--select-text)' : 'var(--border)',
                     }}
                   >
-                    <i className="fa-solid fa-users me-1.5"></i> Semua Siswa
+                    <Users className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> Semua Siswa
                   </button>
 
                   <button
@@ -320,11 +317,11 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       padding: '6px 14px',
                       fontSize: '12.5px',
                       fontWeight: 600,
-                      backgroundColor: targetType === 'specific_class' ? '#3d38f5' : 'transparent',
-                      borderColor: targetType === 'specific_class' ? '#3d38f5' : '#cbd5e1',
+                      backgroundColor: targetType === 'specific_class' ? 'var(--select-text)' : 'transparent',
+                      borderColor: targetType === 'specific_class' ? 'var(--select-text)' : 'var(--border)',
                     }}
                   >
-                    <i className="fa-solid fa-filter me-1.5"></i> Kelas Spesifik
+                    <Filter className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> Kelas Spesifik
                   </button>
 
                   <button
@@ -338,18 +335,18 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       padding: '6px 14px',
                       fontSize: '12.5px',
                       fontWeight: 600,
-                      backgroundColor: targetType === 'single_user' ? '#3d38f5' : 'transparent',
-                      borderColor: targetType === 'single_user' ? '#3d38f5' : '#cbd5e1',
+                      backgroundColor: targetType === 'single_user' ? 'var(--select-text)' : 'transparent',
+                      borderColor: targetType === 'single_user' ? 'var(--select-text)' : 'var(--border)',
                     }}
                   >
-                    <i className="fa-solid fa-user me-1.5"></i> 1 Pengguna
+                    <User className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> 1 Pengguna
                   </button>
                 </div>
 
                 {/* Sub-pilihan jika targetType === 'specific_class' */}
                 {targetType === 'specific_class' && (
-                  <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: '#e2e8f0' }}>
-                    <label className="form-label mb-1" style={{ fontSize: '12px', color: '#64748b' }}>
+                  <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: 'var(--border)' }}>
+                    <label className="form-label mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                       Pilih Kelas Target:
                     </label>
                     <select
@@ -392,8 +389,8 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                 {/* Sub-pilihan jika targetType === 'single_user' */}
                 {targetType === 'single_user' && (
-                  <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: '#e2e8f0' }}>
-                    <label className="form-label mb-1" style={{ fontSize: '12px', color: '#64748b' }}>
+                  <div className="mt-2 p-2.5 bg-light rounded-3 border" style={{ borderColor: 'var(--border)' }}>
+                    <label className="form-label mb-1" style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                       Cari Username / Nama Siswa:
                     </label>
                     <input
@@ -443,7 +440,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
               {/* 2. Judul Notifikasi */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: '#334155' }}>
+                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Judul Notifikasi <span className="text-danger">*</span>
                 </label>
                 <input
@@ -463,7 +460,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
               {/* 3. Pesan Notifikasi */}
               <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px', color: '#334155' }}>
+                <label className="form-label fw-bold" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Isi Pesan Notifikasi <span className="text-danger">*</span>
                 </label>
                 <textarea
@@ -484,11 +481,11 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
               {/* 4. Custom Sound Notif Selection (Mock / Ready for Real App) */}
               <div
                 className="mb-4 p-3 rounded-3"
-                style={{ background: '#f8fafc', border: '1px dashed #cbd5e1' }}
+                style={{ background: 'var(--subtle)', border: '1px dashed var(--border)' }}
               >
-                <div className="d-flex align-items-center justify-content-between mb-2">
-                  <label className="form-label fw-bold mb-0" style={{ fontSize: '13px', color: '#1e293b' }}>
-                    <i className="fa-solid fa-volume-high me-1.5 text-primary"></i>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="form-label fw-bold mb-0" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                    <Volume2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
                     Kustomisasi Nada Suara (Custom Sound)
                   </label>
                   <button
@@ -497,15 +494,15 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     className="btn btn-sm btn-outline-primary"
                     style={{ borderRadius: '6px', fontSize: '11.5px', padding: '3px 8px' }}
                   >
-                    <i className="fa-solid fa-play me-1"></i> Tes Suara
+                    <Play className="w-3.5 h-3.5 inline-block shrink-0 mr-1" /> Tes Suara
                   </button>
                 </div>
                 <p className="text-muted mb-2" style={{ fontSize: '12px' }}>
                   Pilih efek nada audio yang akan berdering di smartphone siswa saat pesan ini diterima.
                 </p>
 
-                <div className="row g-2">
-                  <div className="col-sm-6">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-6">
                     <select
                       className="form-select form-select-sm"
                       value={soundChoice}
@@ -521,7 +518,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   </div>
 
                       {soundChoice === 'custom' && (
-                    <div className="col-sm-6">
+                    <div className="sm:col-span-6">
                       <input
                         type="url"
                         className="form-control form-control-sm"
@@ -538,18 +535,18 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
               {/* 5. Action Link / Aksi Tombol (Full Open & Direct Action) */}
               <div
                 className="mb-4 p-3 rounded-3"
-                style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}
+                style={{ background: 'var(--subtle)', border: '1px solid var(--border)' }}
               >
-                <label className="form-label fw-bold mb-1" style={{ fontSize: '13px', color: '#1e293b' }}>
-                  <i className="fa-solid fa-link me-1.5 text-primary"></i>
+                <label className="form-label fw-bold mb-1" style={{ fontSize: '13px', color: 'var(--fg)' }}>
+                  <Link2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5 text-primary" />
                   Aksi Tombol / Tautan Lampiran (Opsional)
                 </label>
                 <p className="text-muted mb-2" style={{ fontSize: '12px' }}>
                   Sematkan tombol aksi di dalam pop-up modal pengumuman (misal: tombol update app atau buka link web).
                 </p>
 
-                <div className="row g-2">
-                  <div className="col-sm-5">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-5">
                     <select
                       className="form-select form-select-sm"
                       value={actionType}
@@ -581,8 +578,8 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       <label className="form-label mb-1 text-muted" style={{ fontSize: '11.5px', fontWeight: 600 }}>
                         Teks Tombol Aksi di Notifikasi HP:
                       </label>
-                      <div className="row g-2">
-                        <div className="col-sm-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div className="sm:col-span-6">
                           <select
                             className="form-select form-select-sm"
                             value={buttonLabelPreset}
@@ -598,7 +595,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                           </select>
                         </div>
                         {buttonLabelPreset === 'custom' && (
-                          <div className="col-sm-6">
+                          <div className="sm:col-span-6">
                             <input
                               type="text"
                               className="form-control form-control-sm"
@@ -616,7 +613,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   )}
 
                   {actionType === 'post_link' && (
-                    <div className="col-sm-7">
+                    <div className="sm:col-span-7">
                       <input
                         type="text"
                         className="form-control form-control-sm"
@@ -630,9 +627,9 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   )}
 
                   {actionType === 'update_app' && (
-                    <div className="col-sm-7">
-                      <div className="p-1.5 px-2 bg-white rounded border small text-primary" style={{ fontSize: '12px' }}>
-                        <i className="fa-solid fa-circle-check me-1"></i>
+                    <div className="sm:col-span-7">
+                      <div className="p-1.5 px-2 bg-surface rounded border small text-primary" style={{ fontSize: '12px' }}>
+                        <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0 mr-1" />
                         Akan otomatis memicu pop-up in-app update langsung di HP siswa.
                       </div>
                     </div>
@@ -641,14 +638,14 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
               </div>
 
               {/* Submit Button */}
-              <div className="d-flex justify-content-end gap-2">
+              <div className="flex justify-content-end gap-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
                   className="btn btn-primary px-4 py-2"
                   style={{
-                    backgroundColor: '#3d38f5',
-                    borderColor: '#3d38f5',
+                    backgroundColor: 'var(--select-text)',
+                    borderColor: 'var(--select-text)',
                     borderRadius: '8px',
                     fontWeight: 600,
                     fontSize: '13.5px',
@@ -656,12 +653,12 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 >
                   {isSubmitting ? (
                     <>
-                      <span className="spinner-border spinner-border-sm me-1.5" role="status"></span>
+                      <span className="spinner-border spinner-border-sm mr-1.5" role="status"></span>
                       Mengirimkan Broadcast...
                     </>
                   ) : (
                     <>
-                      <i className="fa-solid fa-paper-plane me-1.5"></i>
+                      <Send className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" />
                       Kirim Broadcast Sekarang
                     </>
                   )}
@@ -672,20 +669,20 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
         </div>
 
         {/* Right Column: Riwayat & Live Preview Simulation */}
-        <div className="col-lg-5">
+        <div className="lg:col-span-5">
           {/* Live Mobile Notification Shade Preview (Samsung OneUI / Android 14) */}
           <div
             className="au-card shadow-sm mb-4"
             style={{
               borderRadius: '12px',
               padding: '20px',
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
             }}
           >
-            <div className="d-flex align-items-center justify-content-between mb-3">
-              <h5 className="mb-0" style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b' }}>
-                <i className="fa-solid fa-mobile-screen me-2 text-primary"></i>
+            <div className="flex items-center justify-between mb-3">
+              <h5 className="mb-0" style={{ fontSize: '14.5px', fontWeight: 700, color: 'var(--fg)' }}>
+                <Smartphone className="w-3.5 h-3.5 inline-block shrink-0 mr-2 text-primary" />
                 Pratinjau Nyata di HP Pengguna
               </h5>
               <span className="badge bg-light text-secondary border" style={{ fontSize: '10px' }}>
@@ -697,40 +694,40 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             <div
               style={{
                 borderRadius: '18px',
-                background: '#0f172a',
+                background: 'var(--fg)',
                 padding: '12px 10px 18px 10px',
                 boxShadow: '0 8px 24px rgba(15, 23, 42, 0.15)',
               }}
             >
               {/* Phone Status Bar Top Indicators */}
-              <div className="d-flex justify-content-between align-items-center px-2 mb-2 text-white" style={{ fontSize: '11px', opacity: 0.85 }}>
+              <div className="flex justify-between items-center px-2 mb-2 text-white" style={{ fontSize: '11px', opacity: 0.85 }}>
                 <span className="fw-semibold">08:45</span>
-                <div className="d-flex gap-1.5 align-items-center">
-                  <i className="fa-solid fa-bell text-warning" style={{ fontSize: '10px' }}></i>
-                  <i className="fa-solid fa-wifi" style={{ fontSize: '10px' }}></i>
-                  <i className="fa-solid fa-battery-full" style={{ fontSize: '11px' }}></i>
+                <div className="flex gap-1.5 items-center">
+                  <Bell className="w-3.5 h-3.5 inline-block shrink-0 text-warning" style={{ fontSize: '10px' }} />
+                  <Wifi className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px' }} />
+                  <BatteryFull className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '11px' }} />
                 </div>
               </div>
 
               {/* Samsung OneUI Expandable Notification Card */}
               <div
                 style={{
-                  background: '#ffffff',
+                  background: 'var(--surface)',
                   borderRadius: '14px',
                   padding: '14px',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
                 }}
               >
                 {/* Header App Info */}
-                <div className="d-flex align-items-center justify-content-between mb-2">
-                  <div className="d-flex align-items-center gap-1.5">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-1.5">
                     <div
                       style={{
                         width: '20px',
                         height: '20px',
                         borderRadius: '6px',
-                        background: '#3d38f5',
-                        color: '#ffffff',
+                        background: 'var(--select-text)',
+                        color: 'var(--surface)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -740,21 +737,21 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     >
                       S
                     </div>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>Snaps</span>
-                    <span style={{ fontSize: '11px', color: '#94a3b8' }}>• Baru saja</span>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--fg)' }}>Snaps</span>
+                    <span style={{ fontSize: '11px', color: 'var(--fg-subtle)' }}>• Baru saja</span>
                   </div>
-                  <i className="fa-solid fa-chevron-down text-muted" style={{ fontSize: '10px' }}></i>
+                  <ChevronDown className="w-3.5 h-3.5 inline-block shrink-0 text-muted" style={{ fontSize: '10px' }} />
                 </div>
 
                 {/* Content: Title & Full Expanded Message */}
                 <div style={{ paddingLeft: '2px' }}>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f172a', lineHeight: 1.35 }} className="mb-1">
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--fg)', lineHeight: 1.35 }} className="mb-1">
                     {title.trim() || 'Judul Notifikasi Pengumuman'}
                   </div>
                   <div
                     style={{
                       fontSize: '12px',
-                      color: '#475569',
+                      color: 'var(--fg-muted)',
                       lineHeight: 1.45,
                       wordBreak: 'break-word',
                       whiteSpace: 'pre-line',
@@ -766,19 +763,19 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                 {/* Android / Samsung Quick Action Button Row */}
                 {actionType !== 'none' && (
-                  <div className="mt-3 pt-2.5 border-top d-flex flex-wrap gap-2">
+                  <div className="mt-3 pt-2.5 border-top flex flex-wrap gap-2">
                     {actionType === 'external_url' && (
                       <div
-                        className="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill shadow-xs"
+                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill shadow-xs"
                         style={{
-                          background: '#f1f5f9',
-                          border: '1px solid #cbd5e1',
-                          color: '#1e293b',
+                          background: 'var(--raised)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--fg)',
                           fontSize: '11.5px',
                           fontWeight: 600,
                         }}
                       >
-                        <i className="fa-solid fa-arrow-up-right-from-square text-primary" style={{ fontSize: '10.5px' }}></i>
+                        <ExternalLink className="w-3.5 h-3.5 inline-block shrink-0 text-primary" style={{ fontSize: '10.5px' }} />
                         <span>
                           {buttonLabelPreset === 'custom'
                             ? customButtonLabel.trim() || 'Buka Tautan'
@@ -789,38 +786,38 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                     {actionType === 'update_app' && (
                       <div
-                        className="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill"
+                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill"
                         style={{
-                          background: '#e0e7ff',
+                          background: 'var(--select-soft)',
                           border: '1px solid #c7d2fe',
                           color: '#3730a3',
                           fontSize: '11.5px',
                           fontWeight: 600,
                         }}
                       >
-                        <i className="fa-solid fa-rocket" style={{ fontSize: '10.5px' }}></i>
+                        <Rocket className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10.5px' }} />
                         <span>Perbarui Aplikasi</span>
                       </div>
                     )}
 
                     {actionType === 'post_link' && (
                       <div
-                        className="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill"
+                        className="d-inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill"
                         style={{
-                          background: '#f1f5f9',
-                          border: '1px solid #cbd5e1',
-                          color: '#1e293b',
+                          background: 'var(--raised)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--fg)',
                           fontSize: '11.5px',
                           fontWeight: 600,
                         }}
                       >
-                        <i className="fa-solid fa-thumbtack text-primary" style={{ fontSize: '10.5px' }}></i>
+                        <Pin className="w-3.5 h-3.5 inline-block shrink-0 text-primary" style={{ fontSize: '10.5px' }} />
                         <span>Lihat Postingan</span>
                       </div>
                     )}
 
                     <div
-                      className="d-inline-flex align-items-center px-2 py-1.5 text-muted"
+                      className="d-inline-flex items-center px-2 py-1.5 text-muted"
                       style={{ fontSize: '11px', fontWeight: 500 }}
                     >
                       Buka Snaps
@@ -837,16 +834,16 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
             style={{
               borderRadius: '12px',
               padding: '20px',
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
             }}
           >
-            <div className="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-              <h5 className="mb-0" style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b' }}>
-                <i className="fa-solid fa-clock-rotate-left me-2 text-secondary"></i>
+            <div className="flex items-center justify-between mb-3 border-bottom pb-2">
+              <h5 className="mb-0" style={{ fontSize: '14.5px', fontWeight: 700, color: 'var(--fg)' }}>
+                <History className="w-3.5 h-3.5 inline-block shrink-0 mr-2 text-secondary" />
                 Riwayat Pengiriman Sistem
               </h5>
-              <div className="d-flex align-items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 {history.length > 0 && (
                   <button
                     type="button"
@@ -856,7 +853,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     title="Hapus / Bersihkan Seluruh Riwayat"
                     style={{ fontSize: '11px', borderRadius: '6px', padding: '3px 8px' }}
                   >
-                    <i className={`fa-solid fa-trash-can me-1 ${isDeletingHistory ? 'fa-fade' : ''}`}></i>
+                    <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                     {isDeletingHistory ? 'Menghapus...' : 'Hapus Semua'}
                   </button>
                 )}
@@ -868,7 +865,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                   title="Segarkan Riwayat"
                   style={{ fontSize: '11px', borderRadius: '6px', padding: '3px 8px' }}
                 >
-                  <i className={`fa-solid fa-arrows-rotate ${isLoadingHistory ? 'fa-spin' : ''}`}></i>
+                  <RefreshCw className={`w-3.5 h-3.5 inline-block shrink-0 ${isLoadingHistory ? "animate-spin" : ""}`} />
                 </button>
               </div>
             </div>
@@ -886,20 +883,20 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                     key={item.id}
                     className="py-3"
                     style={{
-                      borderBottom: index !== history.length - 1 ? '1px solid #f1f5f9' : 'none',
+                      borderBottom: index !== history.length - 1 ? '1px solid var(--border)' : 'none',
                       fontSize: '12px',
                     }}
                   >
-                    <div className="d-flex justify-content-between align-items-center mb-1.5">
-                      <div className="d-flex align-items-center flex-wrap gap-1.5">
-                        <span style={{ color: '#0f172a', fontSize: '13.5px', fontWeight: 650 }}>
+                    <div className="flex justify-between items-center mb-1.5">
+                      <div className="flex items-center flex-wrap gap-1.5">
+                        <span style={{ color: 'var(--fg)', fontSize: '13.5px', fontWeight: 650 }}>
                           {item.title}
                         </span>
                         {item.recipientCount > 1 ? (
                           <span
                             className="badge"
                             style={{
-                              background: '#e0e7ff',
+                              background: 'var(--select-soft)',
                               color: '#3730a3',
                               fontSize: '10px',
                               fontWeight: 600,
@@ -907,22 +904,22 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                               borderRadius: '12px',
                             }}
                           >
-                            <i className="fa-solid fa-users me-1" style={{ fontSize: '9px' }}></i>
+                            <Users className="w-3.5 h-3.5 inline-block shrink-0 mr-1" style={{ fontSize: '9px' }} />
                             {item.recipientCount} Penerima
                           </span>
                         ) : (
                           <span
                             className="badge"
                             style={{
-                              background: '#f1f5f9',
-                              color: '#475569',
+                              background: 'var(--raised)',
+                              color: 'var(--fg-muted)',
                               fontSize: '10px',
                               fontWeight: 500,
                               padding: '2px 8px',
                               borderRadius: '12px',
                             }}
                           >
-                            <i className="fa-solid fa-user me-1" style={{ fontSize: '9px' }}></i>
+                            <User className="w-3.5 h-3.5 inline-block shrink-0 mr-1" style={{ fontSize: '9px' }} />
                             1 Penerima
                           </span>
                         )}
@@ -939,7 +936,7 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                     <div
                       style={{
-                        color: '#475569',
+                        color: 'var(--fg-muted)',
                         fontSize: '12px',
                         lineHeight: 1.5,
                         display: '-webkit-box',
@@ -953,19 +950,10 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
 
                     {item.action_type && item.action_type !== 'none' && (
                       <div
-                        className="mt-2 d-flex align-items-center gap-1.5"
-                        style={{ fontSize: '11px', color: '#64748b' }}
+                        className="mt-2 flex items-center gap-1.5"
+                        style={{ fontSize: '11px', color: 'var(--fg-muted)' }}
                       >
-                        <i
-                          className={`fa-solid ${
-                            item.action_type === 'update_app'
-                              ? 'fa-rocket text-primary'
-                              : item.action_type === 'external_url'
-                              ? 'fa-arrow-up-right-from-square text-primary'
-                              : 'fa-thumbtack text-primary'
-                          }`}
-                          style={{ fontSize: '10px' }}
-                        ></i>
+                        <ExternalLink className="w-3.5 h-3.5 inline-block shrink-0" />
                         <span className="text-truncate">
                           Aksi:{' '}
                           {item.action_type === 'update_app'

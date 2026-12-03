@@ -14,8 +14,7 @@ import { DeviceSecurityTab } from './DeviceSecurityTab';
 import { PasswordResetTab } from './PasswordResetTab';
 import { useAdminSecurity } from '../hooks/useAdminSecurity';
 import { adminSecurityService, ADMIN_SESSION_STORAGE_KEY } from '../services/adminSecurityService';
-import '../styles/cooladmin.css';
-import '../styles/atlassian-design-system.css';
+import '../styles/uistacks-tokens.css';
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -34,24 +33,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
   const [adminProfile, setAdminProfile] = useState<ProfileRow | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  // Apply body.app for CoolAdmin stylesheet scoping
-  useEffect(() => {
-    document.body.classList.add('app');
-    return () => {
-      document.body.classList.remove('app');
-      document.body.classList.remove('sidebar-open');
-    };
-  }, []);
-
-  // Sync sidebar-open class on body for responsive mobile drawer
-  useEffect(() => {
-    if (isMobileSidebarOpen) {
-      document.body.classList.add('sidebar-open');
-    } else {
-      document.body.classList.remove('sidebar-open');
-    }
-  }, [isMobileSidebarOpen]);
 
   // Verify auth on mount & connect logged-in profile from Supabase DB
   useEffect(() => {
@@ -75,7 +56,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           return;
         }
 
-        // Fetch connected profile from Supabase database
         const { data: profile } = await supabase
           .from('profiles')
           .select('*')
@@ -92,7 +72,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
             setAdminRole('admin');
           }
 
-          // Inisialisasi token sesi aktif tunggal jika belum ada di browser ini
           const currentToken = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
           if (!currentToken) {
             await adminSecurityService.registerNewSessionToken(session.user.id);
@@ -116,7 +95,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     };
   }, [onNavigateLogin]);
 
-  // Load dashboard overview statistics & security alerts count
   const loadStats = useCallback(async () => {
     try {
       setIsRefreshing(true);
@@ -136,9 +114,9 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
 
   useEffect(() => {
     loadStats();
-    // Realtime channel for device security alerts
     const secChannel = adminService.subscribeToDeviceSecurityAlerts(() => {
-      adminService.getSecurityAlerts()
+      adminService
+        .getSecurityAlerts()
         .then((res) => setSecurityAlertsCount(res.total_alerts || 0))
         .catch(() => {});
     });
@@ -148,7 +126,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     };
   }, [loadStats]);
 
-  // Re-fetch ringkasan statistik saat tab overview dibuka
   useEffect(() => {
     if (activeTab === 'overview' || activeTab === 'devices') {
       loadStats();
@@ -171,7 +148,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     }
   }, [adminProfile?.id, adminEmail, onLogout]);
 
-  // Hook Keamanan: Inactivity Auto-Lock (20 min) & Single Active Device check
   useAdminSecurity({
     userId: adminProfile?.id,
     onLogout: handleLogout,
@@ -179,8 +155,7 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
   });
 
   return (
-    <div className="page-wrapper">
-      {/* CoolAdmin Sidebar */}
+    <div className="admin-uistacks dark min-h-screen bg-bg text-fg flex">
       <AdminSidebar
         activeTab={activeTab}
         onTabChange={(tab) => {
@@ -197,9 +172,15 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
         pendingResetCount={pendingResetCount}
       />
 
-      {/* CoolAdmin Page Container */}
-      <div className="page-container">
-        {/* CoolAdmin Header Desktop */}
+      {/* Mobile Drawer Backdrop */}
+      {isMobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[var(--scrim)] backdrop-blur-[2px] lg:hidden"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
+      <div className="flex-1 min-w-0 lg:pl-[260px] flex flex-col min-h-screen">
         <AdminHeader
           activeTab={activeTab}
           adminEmail={adminEmail}
@@ -214,64 +195,53 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           onLogout={handleLogout}
         />
 
-        {/* CoolAdmin Main Content */}
-        <main className="main-content" id="main-content">
-          <div className="section__content section__content--p30">
-            <div className="container-fluid">
-              <div className={activeTab === 'overview' ? 'block' : 'hidden'}>
-                <OverviewTab
-                  stats={stats}
-                  isLoading={isLoadingStats}
-                  onNavigateTab={(tab) => setActiveTab(tab)}
-                  onRefresh={loadStats}
-                  isRefreshing={isRefreshing}
-                />
-              </div>
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-7 max-w-[1440px] w-full mx-auto">
+          <div className={activeTab === 'overview' ? 'block' : 'hidden'}>
+            <OverviewTab
+              stats={stats}
+              isLoading={isLoadingStats}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onRefresh={loadStats}
+              isRefreshing={isRefreshing}
+            />
+          </div>
 
-              <div className={activeTab === 'users' ? 'block' : 'hidden'}>
-                <UsersManagementTab isActive={activeTab === 'users'} />
-              </div>
+          <div className={activeTab === 'users' ? 'block' : 'hidden'}>
+            <UsersManagementTab isActive={activeTab === 'users'} />
+          </div>
 
-              <div className={activeTab === 'moderation' ? 'block' : 'hidden'}>
-                <ContentModerationTab isActive={activeTab === 'moderation'} />
-              </div>
+          <div className={activeTab === 'moderation' ? 'block' : 'hidden'}>
+            <ContentModerationTab isActive={activeTab === 'moderation'} />
+          </div>
 
-              <div className={activeTab === 'reports' ? 'block' : 'hidden'}>
-                <ContentReportsTab isActive={activeTab === 'reports'} />
-              </div>
+          <div className={activeTab === 'reports' ? 'block' : 'hidden'}>
+            <ContentReportsTab isActive={activeTab === 'reports'} />
+          </div>
 
-              <div className={activeTab === 'broadcast' ? 'block' : 'hidden'}>
-                <BroadcastNotificationTab adminProfile={adminProfile} />
-              </div>
+          <div className={activeTab === 'broadcast' ? 'block' : 'hidden'}>
+            <BroadcastNotificationTab adminProfile={adminProfile} />
+          </div>
 
-              <div className={activeTab === 'meeting-points' ? 'block' : 'hidden'}>
-                <MeetingPointsTab />
-              </div>
+          <div className={activeTab === 'meeting-points' ? 'block' : 'hidden'}>
+            <MeetingPointsTab />
+          </div>
 
-              <div className={activeTab === 'server' ? 'block' : 'hidden'}>
-                <ServerMonitorTab onNavigateTab={(tab) => setActiveTab(tab)} />
-              </div>
+          <div className={activeTab === 'server' ? 'block' : 'hidden'}>
+            <ServerMonitorTab onNavigateTab={(tab) => setActiveTab(tab)} />
+          </div>
 
-              <div className={activeTab === 'devices' ? 'block' : 'hidden'}>
-                <DeviceSecurityTab isActive={activeTab === 'devices'} />
-              </div>
+          <div className={activeTab === 'devices' ? 'block' : 'hidden'}>
+            <DeviceSecurityTab isActive={activeTab === 'devices'} />
+          </div>
 
-              <div className={activeTab === 'password-resets' ? 'block' : 'hidden'}>
-                <PasswordResetTab
-                  isActive={activeTab === 'password-resets'}
-                  onPendingCountChange={setPendingResetCount}
-                />
-              </div>
-            </div>
+          <div className={activeTab === 'password-resets' ? 'block' : 'hidden'}>
+            <PasswordResetTab
+              isActive={activeTab === 'password-resets'}
+              onPendingCountChange={setPendingResetCount}
+            />
           </div>
         </main>
       </div>
-
-      {/* Mobile Drawer Backdrop */}
-      <div
-        className="sidebar-backdrop"
-        onClick={() => setIsMobileSidebarOpen(false)}
-      />
     </div>
   );
 }

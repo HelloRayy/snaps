@@ -1,3 +1,4 @@
+import { AlertTriangle, ChevronLeft, ChevronRight, Circle, Eye, Image, LayoutGrid, List, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { adminService, type MarketPostRow, type ProfileRow } from '../services/adminService';
 import { PostDetailModal } from '../components/PostDetailModal';
@@ -112,22 +113,22 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
   return (
     <>
       {/* 1. Page Header (CoolAdmin Source of Truth) */}
-      <div className="page-header">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 [&_h1]:text-[22px] [&_h1]:font-medium [&_h1]:tracking-[-0.02em] [&_h1]:text-fg [&_.subtitle]:text-[13px] [&_.subtitle]:text-fg-muted [&_.subtitle]:mt-0.5">
         <div>
           <h1>Moderasi Konten & Feed</h1>
           <p className="subtitle">
             Pantau postingan karya siswa, deteksi pelanggaran norma sekolah, dan lakukan takedown.
           </p>
         </div>
-        <div className="page-header__actions">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="m-btn m-btn--ghost"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
             onClick={fetchPosts}
             disabled={isLoading}
             aria-label="Refresh data"
           >
-            <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`}></i>
+            <RefreshCw className={`w-3.5 h-3.5 inline-block shrink-0 ${isLoading ? "animate-spin" : ""}`} />
             Segarkan
           </button>
         </div>
@@ -149,19 +150,15 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             gap: '8px',
           }}
         >
-          <i
-            className={`fa-solid ${
-              feedbackMsg.type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'
-            }`}
-          ></i>
+          <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
           <span>{feedbackMsg.text}</span>
         </div>
       )}
 
       {/* 2. Main Moderation Card */}
-      <section className="m-card">
+      <section className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg">
         {/* Filter Bar Header */}
-        <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
+        <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border-soft flex flex-wrap items-center justify-between">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {/* Search Input */}
             <div style={{ position: 'relative', width: '260px' }}>
@@ -178,22 +175,19 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                   width: '100%',
                   height: '36px',
                   borderRadius: '6px',
-                  border: '1px solid #e4e7ec',
+                  border: '1px solid var(--border)',
                   padding: '0 12px 0 34px',
                   fontSize: '13px',
                 }}
               />
-              <i
-                className="fa-solid fa-magnifying-glass"
-                style={{
+              <Search className="w-3.5 h-3.5 inline-block shrink-0" style={{
                   position: 'absolute',
                   left: '12px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#94a3b8',
+                  color: 'var(--fg-subtle)',
                   fontSize: '12px',
-                }}
-              ></i>
+                }} />
             </div>
 
             {/* Filter Post Type */}
@@ -206,11 +200,11 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value="all">Semua Tipe Konten</option>
@@ -219,7 +213,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             </select>
 
             {/* View Mode Toggle */}
-            <div style={{ display: 'flex', border: '1px solid #e4e7ec', borderRadius: '6px', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '6px', overflow: 'hidden' }}>
               <AdminTooltip content="Tampilan tabel" placement="top">
                 <button
                   type="button"
@@ -228,13 +222,13 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                     height: '34px',
                     padding: '0 12px',
                     border: 0,
-                    background: viewMode === 'table' ? '#4272d7' : '#ffffff',
-                    color: viewMode === 'table' ? '#ffffff' : '#475569',
+                    background: viewMode === 'table' ? 'var(--select-text)' : 'var(--surface)',
+                    color: viewMode === 'table' ? 'var(--surface)' : 'var(--fg-muted)',
                     cursor: 'pointer',
                     fontSize: '12px',
                   }}
                 >
-                  <i className="fa-solid fa-table-list"></i>
+                  <List className="w-3.5 h-3.5 inline-block shrink-0" />
                 </button>
               </AdminTooltip>
 
@@ -246,27 +240,27 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                     height: '34px',
                     padding: '0 12px',
                     border: 0,
-                    background: viewMode === 'grid' ? '#4272d7' : '#ffffff',
-                    color: viewMode === 'grid' ? '#ffffff' : '#475569',
+                    background: viewMode === 'grid' ? 'var(--select-text)' : 'var(--surface)',
+                    color: viewMode === 'grid' ? 'var(--surface)' : 'var(--fg-muted)',
                     cursor: 'pointer',
                     fontSize: '12px',
                   }}
                 >
-                  <i className="fa-solid fa-table-cells-large"></i>
+                  <LayoutGrid className="w-3.5 h-3.5 inline-block shrink-0" />
                 </button>
               </AdminTooltip>
             </div>
           </div>
 
-          <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--fg-muted)' }}>
             Total: <b>{totalCount}</b> postingan aktif
           </div>
         </header>
 
         {/* View Mode 1: Table */}
         {viewMode === 'table' ? (
-          <div className="table-responsive">
-            <table className="m-table">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
               <thead>
                 <tr>
                   <th>Konten / Judul</th>
@@ -279,14 +273,14 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: '#94a3b8' }}>
-                      <i className="fa-solid fa-arrows-rotate fa-spin" style={{ marginRight: '8px' }}></i>
+                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
+                      <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
                       Memuat postingan feed...
                     </td>
                   </tr>
                 ) : posts.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: '#94a3b8' }}>
+                    <td colSpan={5} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                       Tidak ada postingan yang sesuai filter.
                     </td>
                   </tr>
@@ -294,10 +288,10 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                   posts.map((post) => (
                     <tr key={post.id}>
                       <td>
-                        <div style={{ fontWeight: 600, color: '#1f2937' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--fg)' }}>
                           {post.title || post.caption || post.description || 'Karya Siswa'}
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                           {post.caption || post.description ? `${(post.caption || post.description || '').slice(0, 65)}...` : '-'}
                         </div>
                       </td>
@@ -310,10 +304,10 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             role={post.seller?.role}
                           />
                           <div>
-                            <div style={{ fontWeight: 600, color: '#1f2937' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--fg)' }}>
                               {post.seller?.full_name || 'Siswa'}
                             </div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                            <div style={{ fontSize: '11px', color: 'var(--fg-subtle)' }}>
                               @{post.seller?.username || 'user'}
                             </div>
                           </div>
@@ -328,14 +322,14 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             fontSize: '11px',
                             fontWeight: 600,
                             textTransform: 'uppercase',
-                            background: post.post_type === 'product' ? '#eaf0fc' : '#fff1e6',
-                            color: post.post_type === 'product' ? '#4272d7' : '#f97316',
+                            background: post.post_type === 'product' ? 'var(--select-soft)' : 'var(--warning-soft)',
+                            color: post.post_type === 'product' ? 'var(--select-text)' : '#f97316',
                           }}
                         >
                           {post.post_type || 'product'}
                         </span>
                       </td>
-                      <td style={{ fontSize: '13px', fontWeight: 600, color: '#1f2937' }}>
+                      <td style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg)' }}>
                         {formatPrice(post.price)}
                       </td>
                       <td className="num">
@@ -348,7 +342,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                               onClick={() => handleInspectPost(post)}
                               style={{ border: 0, cursor: 'pointer' }}
                             >
-                              <i className="fa-solid fa-eye"></i>
+                              <Eye className="w-3.5 h-3.5 inline-block shrink-0" />
                             </button>
                           </AdminTooltip>
 
@@ -359,9 +353,9 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                               className="item"
                               disabled={deletingId === post.id}
                               onClick={() => setTargetPostForDelete(post)}
-                              style={{ border: 0, cursor: 'pointer', color: '#dc3545' }}
+                              style={{ border: 0, cursor: 'pointer', color: 'var(--danger-text)' }}
                             >
-                              <i className="fa-solid fa-trash-can"></i>
+                              <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                             </button>
                           </AdminTooltip>
                         </div>
@@ -374,25 +368,25 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
           </div>
         ) : (
           /* View Mode 2: Grid */
-          <div className="row row-tight" style={{ marginTop: '8px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
             {isLoading ? (
-              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: '#94a3b8' }}>
-                <i className="fa-solid fa-arrows-rotate fa-spin" style={{ marginRight: '8px' }}></i>
+              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: 'var(--fg-subtle)' }}>
+                <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
                 Memuat galeri feed...
               </div>
             ) : posts.length === 0 ? (
-              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: '#94a3b8' }}>
+              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: 'var(--fg-subtle)' }}>
                 Tidak ada postingan yang ditemukan.
               </div>
             ) : (
               posts.map((post) => {
                 const img = Array.isArray(post.images) && post.images.length > 0 ? post.images[0] : null;
                 return (
-                  <div key={post.id} className="col-sm-6 col-lg-4" style={{ marginBottom: '16px' }}>
+                  <div key={post.id}>
                     <div
                       style={{
-                        background: '#ffffff',
-                        border: '1px solid #e4e7ec',
+                        background: 'var(--surface)',
+                        border: '1px solid var(--border)',
                         borderRadius: '8px',
                         overflow: 'hidden',
                         height: '100%',
@@ -403,7 +397,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                       <div
                         style={{
                           height: '140px',
-                          background: '#f8fafc',
+                          background: 'var(--subtle)',
                           position: 'relative',
                           display: 'flex',
                           alignItems: 'center',
@@ -417,7 +411,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
                         ) : (
-                          <i className="fa-regular fa-image" style={{ fontSize: '32px', color: '#cbd5e1' }}></i>
+                          <Image className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '32px', color: 'var(--border)' }} />
                         )}
                         <span
                           style={{
@@ -429,18 +423,18 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             fontSize: '10.5px',
                             fontWeight: 700,
                             textTransform: 'uppercase',
-                            background: post.post_type === 'product' ? '#4272d7' : '#f97316',
-                            color: '#ffffff',
+                            background: post.post_type === 'product' ? 'var(--select-text)' : '#f97316',
+                            color: 'var(--surface)',
                           }}
                         >
                           {post.post_type || 'product'}
                         </span>
                       </div>
                       <div style={{ padding: '14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ fontWeight: 600, fontSize: '14px', color: '#1f2937' }}>
+                        <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--fg)' }}>
                           {post.title || 'Karya Siswa'}
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px', flex: 1 }}>
+                        <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '4px', flex: 1 }}>
                           {post.caption || post.description ? `${(post.caption || post.description || '').slice(0, 60)}...` : '-'}
                         </div>
                         <div
@@ -450,32 +444,32 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             justifyContent: 'space-between',
                             marginTop: '12px',
                             paddingTop: '10px',
-                            borderTop: '1px solid #edf0f2',
+                            borderTop: '1px solid var(--border)',
                           }}
                         >
-                          <span style={{ fontSize: '13px', fontWeight: 700, color: '#4272d7' }}>
+                          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--select-text)' }}>
                             {formatPrice(post.price)}
                           </span>
                           <div style={{ display: 'flex', gap: '6px' }}>
                             <AdminTooltip content="Tinjau detail" placement="top">
                               <button
                                 type="button"
-                                className="m-btn m-btn--ghost"
+                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                                 onClick={() => handleInspectPost(post)}
                                 style={{ height: '28px', padding: '0 8px', fontSize: '11px' }}
                               >
-                                <i className="fa-solid fa-eye"></i>
+                                <Eye className="w-3.5 h-3.5 inline-block shrink-0" />
                               </button>
                             </AdminTooltip>
 
                             <AdminTooltip content="Takedown postingan" placement="top" variant="danger">
                               <button
                                 type="button"
-                                className="m-btn m-btn--ghost"
+                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                                 onClick={() => setTargetPostForDelete(post)}
-                                style={{ height: '28px', padding: '0 8px', fontSize: '11px', color: '#dc3545' }}
+                                style={{ height: '28px', padding: '0 8px', fontSize: '11px', color: 'var(--danger-text)' }}
                               >
-                                <i className="fa-solid fa-trash-can"></i>
+                                <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                               </button>
                             </AdminTooltip>
                           </div>
@@ -497,32 +491,32 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             justifyContent: 'space-between',
             paddingTop: '16px',
             marginTop: '8px',
-            borderTop: '1px solid #edf0f2',
+            borderTop: '1px solid var(--border)',
           }}
         >
-          <div style={{ fontSize: '12.5px', color: '#94a3b8' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--fg-subtle)' }}>
             Halaman {page} dari {totalPages}
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
-              className="m-btn m-btn--ghost"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
             >
-              <i className="fa-solid fa-chevron-left"></i>
+              <ChevronLeft className="w-3.5 h-3.5 inline-block shrink-0" />
               Sebelumnya
             </button>
             <button
               type="button"
-              className="m-btn m-btn--ghost"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
             >
               Selanjutnya
-              <i className="fa-solid fa-chevron-right"></i>
+              <ChevronRight className="w-3.5 h-3.5 inline-block shrink-0" />
             </button>
           </div>
         </div>
@@ -547,7 +541,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
         {targetPostForDelete && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: '8px',
               padding: '24px',
               maxWidth: '500px',
@@ -561,42 +555,42 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                   width: '40px',
                   height: '40px',
                   borderRadius: '50%',
-                  background: '#fee2e2',
-                  color: '#dc3545',
+                  background: 'var(--danger-soft)',
+                  color: 'var(--danger-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '18px',
                 }}
               >
-                <i className="fa-solid fa-triangle-exclamation"></i>
+                <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1f2937' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
                   Konfirmasi Takedown
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Tindakan ini permanen dan tidak dapat dibatalkan.
                 </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.5, margin: '0 0 20px' }}>
+            <p style={{ fontSize: '13.5px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: '0 0 20px' }}>
               Apakah Anda yakin ingin menghapus postingan <b>"{targetPostForDelete.title || 'Karya Siswa'}"</b> karya <b>{targetPostForDelete.seller?.full_name || 'Siswa'}</b>?
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setTargetPostForDelete(null)}
               >
                 Batal
               </button>
               <button
                 type="button"
-                className="m-btn m-btn--primary"
-                style={{ background: '#dc3545', borderColor: '#dc3545' }}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
+                style={{ background: 'var(--danger-text)', borderColor: 'var(--danger-text)' }}
                 disabled={deletingId != null}
                 onClick={confirmTakedown}
               >

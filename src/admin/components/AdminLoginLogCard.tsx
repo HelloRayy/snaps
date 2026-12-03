@@ -37,9 +37,9 @@ export function AdminLoginLogCard() {
             borderRadius: '4px',
             fontSize: '11px',
             fontWeight: 600,
-            background: '#ecfdf5',
-            color: '#059669',
-            border: '1px solid #a7f3d0',
+            background: 'var(--success-soft)',
+            color: 'var(--success-text)',
+            border: '1px solid var(--success-soft)',
           }}
         >
           <ShieldCheck style={{ width: '12px', height: '12px' }} />
@@ -58,9 +58,9 @@ export function AdminLoginLogCard() {
             borderRadius: '4px',
             fontSize: '11px',
             fontWeight: 600,
-            background: '#f1f5f9',
-            color: '#475569',
-            border: '1px solid #cbd5e1',
+            background: 'var(--raised)',
+            color: 'var(--fg-muted)',
+            border: '1px solid var(--border)',
           }}
         >
           <Clock style={{ width: '12px', height: '12px' }} />
@@ -78,9 +78,9 @@ export function AdminLoginLogCard() {
           borderRadius: '4px',
           fontSize: '11px',
           fontWeight: 600,
-          background: '#eff6ff',
-          color: '#2563eb',
-          border: '1px solid #bfdbfe',
+          background: 'var(--select-soft)',
+          color: 'var(--select-text)',
+          border: '1px solid var(--select-line)',
         }}
       >
         <Activity style={{ width: '12px', height: '12px' }} />
@@ -105,14 +105,14 @@ export function AdminLoginLogCard() {
   };
 
   return (
-    <section className="m-card" style={{ marginTop: '24px' }}>
-      <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
+    <section className="mt-6 rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="m-card__title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ShieldCheck style={{ width: '18px', height: '18px', color: '#4272d7' }} />
+          <h2 className="text-[15px] font-medium text-fg flex items-center gap-2">
+            <ShieldCheck className="w-[18px] h-[18px] text-fg-muted" />
             Log Aktivitas & Audit Login Admin
           </h2>
-          <p className="m-card__subtitle">
+          <p className="text-[12.5px] text-fg-muted mt-0.5">
             Pencatatan real-time riwayat otentikasi login, logout, dan operasi administratif.
           </p>
         </div>
@@ -121,79 +121,51 @@ export function AdminLoginLogCard() {
           type="button"
           onClick={fetchLogs}
           disabled={isRefreshing}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            height: '30px',
-            padding: '0 12px',
-            borderRadius: '6px',
-            border: '1px solid #e2e8f0',
-            background: '#ffffff',
-            fontSize: '12px',
-            fontWeight: 600,
-            color: '#475569',
-            cursor: 'pointer',
-          }}
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[10px] border border-border bg-raised text-[12px] font-medium text-fg hover:bg-track transition-colors cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw
-            style={{
-              width: '13px',
-              height: '13px',
-              animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
-            }}
-          />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
           Segarkan Log
         </button>
       </header>
 
-      <div style={{ overflowX: 'auto' }}>
+      <div className="overflow-x-auto">
         {isLoading ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+          <div className="py-8 text-center text-fg-muted text-[13px]">
             Memuat riwayat log audit admin...
           </div>
         ) : logs.length === 0 ? (
-          <div style={{ padding: '36px 20px', textAlign: 'center', background: '#f8fafc', borderRadius: '8px' }}>
-            <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#475569' }}>
+          <div className="py-9 px-5 text-center bg-subtle rounded-[12px] border border-border-soft">
+            <p className="text-[13px] font-medium text-fg">
               Belum ada data log aktivitas admin.
             </p>
-            <p style={{ margin: '6px 0 0 0', fontSize: '11.5px', color: '#94a3b8' }}>
+            <p className="mt-1.5 text-[11.5px] text-fg-subtle">
               Pastikan script <code>supabase_admin_security_hardening.sql</code> telah dieksekusi di Supabase SQL Editor.
             </p>
           </div>
         ) : (
-          <table
-            style={{
-              width: '100%',
-              borderCollapse: 'collapse',
-              fontSize: '12.5px',
-              textAlign: 'left',
-            }}
-          >
+          <table className="w-full border-collapse text-[12.5px] text-left tabular-nums">
             <thead>
-              <tr style={{ borderBottom: '1px solid #e2e8f0', background: '#f8fafc', color: '#64748b' }}>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Waktu</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Administrator</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Aksi</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Keterangan / Target</th>
+              <tr className="border-b border-border-soft text-fg-subtle text-[11px] uppercase tracking-[0.04em]">
+                <th className="px-3.5 py-2.5 font-medium">Waktu</th>
+                <th className="px-3.5 py-2.5 font-medium">Administrator</th>
+                <th className="px-3.5 py-2.5 font-medium">Aksi</th>
+                <th className="px-3.5 py-2.5 font-medium">Keterangan / Target</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border-soft">
               {logs.map((log) => (
-                <tr key={log.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px 14px', color: '#64748b', whiteSpace: 'nowrap', fontFamily: 'monospace' }}>
+                <tr key={log.id} className="hover:bg-raised/50 transition-colors">
+                  <td className="px-3.5 py-3 text-fg-muted whitespace-nowrap font-mono">
                     {formatLogTime(log.created_at)}
                   </td>
-                  <td style={{ padding: '12px 14px', fontWeight: 600, color: '#1e293b' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <User style={{ width: '13px', height: '13px', color: '#94a3b8' }} />
+                  <td className="px-3.5 py-3 font-medium text-fg">
+                    <span className="inline-flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-fg-subtle" />
                       {log.admin_email}
                     </span>
                   </td>
-                  <td style={{ padding: '12px 14px' }}>{getActionBadge(log.action)}</td>
-                  <td style={{ padding: '12px 14px', color: '#475569' }}>
-                    {log.target_info || '-'}
-                  </td>
+                  <td className="px-3.5 py-3">{getActionBadge(log.action)}</td>
+                  <td className="px-3.5 py-3 text-fg-muted">{log.target_info || '-'}</td>
                 </tr>
               ))}
             </tbody>

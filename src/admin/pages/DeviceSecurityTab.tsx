@@ -1,3 +1,4 @@
+import { AlertTriangle, Ban, Check, CheckCircle2, Circle, GraduationCap, IdCard, Infinity, Info, Loader2, RotateCcw, RotateCw, Search, Shield, ShieldCheck, SlidersHorizontal, Smartphone, Unlink, UserCog, UserPlus, X } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   adminService,
@@ -240,14 +241,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
   return (
     <div className="tab-pane fade show active" style={{ minHeight: '80vh' }}>
       {/* 1. Header Page Title & Refresh */}
-      <div className="row mb-4">
-        <div className="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
+        <div className="col-12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2
               style={{
                 fontSize: '22px',
                 fontWeight: 700,
-                color: '#1e293b',
+                color: 'var(--fg)',
                 margin: 0,
                 letterSpacing: '-0.02em',
                 display: 'flex',
@@ -255,10 +256,10 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 gap: '10px',
               }}
             >
-              <i className="fa-solid fa-mobile-screen" style={{ color: '#4272d7' }}></i>
+              <Smartphone className="w-3.5 h-3.5 inline-block shrink-0" style={{ color: 'var(--select-text)' }} />
               Keamanan Perangkat & Analisis Akun Siswa
             </h2>
-            <p style={{ fontSize: '13px', color: '#64748b', margin: '4px 0 0 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--fg-muted)', margin: '4px 0 0 0' }}>
               Kelola batas registrasi akun per HP fisik, deteksi percobaan pembobolan kata sandi, dan
               investigasi perangkat per NIS siswa (SNAPS-63).
             </p>
@@ -279,12 +280,12 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 alignItems: 'center',
                 gap: '8px',
                 borderRadius: '6px',
-                borderColor: '#e2e8f0',
-                background: '#ffffff',
-                color: '#475569',
+                borderColor: 'var(--border)',
+                background: 'var(--surface)',
+                color: 'var(--fg-muted)',
               }}
             >
-              <i className={`fa-solid fa-rotate-right ${isRefreshing ? 'fa-spin' : ''}`}></i>
+              {isRefreshing ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <RotateCw className="w-3.5 h-3.5 inline-block shrink-0" />}
               <span>{isRefreshing ? 'Memperbarui...' : 'Segarkan Data'}</span>
             </button>
           </div>
@@ -298,7 +299,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           alignItems: 'center',
           gap: '8px',
           marginBottom: '20px',
-          borderBottom: '1px solid #edf0f2',
+          borderBottom: '1px solid var(--border)',
           paddingBottom: '8px',
         }}
       >
@@ -311,8 +312,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             fontWeight: 500,
             borderRadius: '4px',
             border: 'none',
-            background: subTab === 'registration_limits' ? '#e9f2ff' : 'transparent',
-            color: subTab === 'registration_limits' ? '#0c66e4' : '#626f86',
+            background: subTab === 'registration_limits' ? 'var(--select-soft)' : 'transparent',
+            color: subTab === 'registration_limits' ? 'var(--select-text)' : 'var(--fg-muted)',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -320,14 +321,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             transition: 'all 0.15s ease',
           }}
         >
-          <i className="fa-solid fa-sliders"></i>
+          <SlidersHorizontal className="w-3.5 h-3.5 inline-block shrink-0" />
           <span>Batas Registrasi HP Fisik</span>
           {data?.devices && (
             <span
               style={{
                 fontSize: '11px',
-                background: subTab === 'registration_limits' ? '#cce0ff' : '#f1f2f4',
-                color: subTab === 'registration_limits' ? '#0c66e4' : '#44546f',
+                background: subTab === 'registration_limits' ? '#cce0ff' : 'var(--raised)',
+                color: subTab === 'registration_limits' ? 'var(--select-text)' : '#44546f',
                 padding: '1px 6px',
                 borderRadius: '3px',
                 fontWeight: 700,
@@ -347,8 +348,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             fontWeight: 500,
             borderRadius: '4px',
             border: 'none',
-            background: subTab === 'nis_investigation' ? '#e9f2ff' : 'transparent',
-            color: subTab === 'nis_investigation' ? '#0c66e4' : '#626f86',
+            background: subTab === 'nis_investigation' ? 'var(--select-soft)' : 'transparent',
+            color: subTab === 'nis_investigation' ? 'var(--select-text)' : 'var(--fg-muted)',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -356,14 +357,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             transition: 'all 0.15s ease',
           }}
         >
-          <i className="fa-solid fa-user-shield"></i>
+          <ShieldCheck className="w-3.5 h-3.5 inline-block shrink-0" />
           <span>Investigasi NIS & Alert Perangkat</span>
           {securityAlerts.length > 0 && (
             <span
               style={{
                 fontSize: '11px',
-                background: '#ef4444',
-                color: '#ffffff',
+                background: 'var(--danger-text)',
+                color: 'var(--surface)',
                 fontWeight: 700,
                 padding: '1px 7px',
                 borderRadius: '10px',
@@ -384,7 +385,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             padding: '12px 18px',
             borderRadius: '8px',
             background: feedbackMsg.type === 'success' ? '#e0f3f1' : '#fce7f3',
-            color: feedbackMsg.type === 'success' ? '#0f766e' : '#be185d',
+            color: feedbackMsg.type === 'success' ? 'var(--success-text)' : '#be185d',
             fontSize: '13px',
             fontWeight: 500,
             display: 'flex',
@@ -393,11 +394,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
           }}
         >
-          <i
-            className={`fa-solid ${
-              feedbackMsg.type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'
-            }`}
-          ></i>
+          <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
           <span style={{ flex: 1 }}>{feedbackMsg.text}</span>
           <button
             type="button"
@@ -410,7 +407,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
               opacity: 0.7,
             }}
           >
-            <i className="fa-solid fa-xmark"></i>
+            <X className="w-3.5 h-3.5 inline-block shrink-0" />
           </button>
         </div>
       )}
@@ -419,11 +416,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
       {subTab === 'registration_limits' && (
         <>
           {/* Top Controls & Settings Cards */}
-          <div className="row mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
             {/* Card 1: Saklar Global Fitur */}
-            <div className="col-12 col-md-6 col-xl-4 mb-3">
+            <div className="xl:col-span-4">
               <div
-                className="m-card"
+                className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
                   padding: '20px',
                   height: '100%',
@@ -441,7 +438,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       marginBottom: '10px',
                     }}
                   >
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748b' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Saklar Global Pembatasan
                     </span>
                     <span
@@ -450,14 +447,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         fontWeight: 700,
                         padding: '3px 8px',
                         borderRadius: '20px',
-                        background: isEnabled ? '#dcfce7' : '#fef9c3',
-                        color: isEnabled ? '#15803d' : '#854d0e',
+                        background: isEnabled ? 'var(--success-soft)' : 'var(--warning-soft)',
+                        color: isEnabled ? 'var(--success-text)' : '#854d0e',
                       }}
                     >
                       {isEnabled ? '● AKTIF' : '○ DINONAKTIFKAN'}
                     </span>
                   </div>
-                  <p style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                  <p style={{ fontSize: '12px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: 0 }}>
                     Jika dimatikan, seluruh siswa dapat mendaftar tanpa batas kuota HP (berguna saat hari
                     pertama MPLS/orientasi siswa baru).
                   </p>
@@ -467,7 +464,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   style={{
                     marginTop: '16px',
                     paddingTop: '14px',
-                    borderTop: '1px solid #f1f5f9',
+                    borderTop: '1px solid var(--border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -477,7 +474,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     style={{
                       fontSize: '13px',
                       fontWeight: 600,
-                      color: '#1e293b',
+                      color: 'var(--fg)',
                       margin: 0,
                       cursor: 'pointer',
                     }}
@@ -501,9 +498,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             </div>
 
             {/* Card 2: Batas Kuota per Perangkat */}
-            <div className="col-12 col-md-6 col-xl-4 mb-3">
+            <div className="xl:col-span-4">
               <div
-                className="m-card"
+                className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
                   padding: '20px',
                   height: '100%',
@@ -521,7 +518,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       marginBottom: '10px',
                     }}
                   >
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748b' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Batas Maksimal Akun
                     </span>
                     <span
@@ -530,14 +527,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: '6px',
-                        background: '#eff6ff',
-                        color: '#2563eb',
+                        background: 'var(--select-soft)',
+                        color: 'var(--select-text)',
                       }}
                     >
                       {maxAccounts} Akun / HP
                     </span>
                   </div>
-                  <p style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                  <p style={{ fontSize: '12px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: 0 }}>
                     Jumlah akun siswa unik yang diizinkan mendaftar dari 1 perangkat HP fisik yang sama.
                   </p>
                 </div>
@@ -546,7 +543,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   style={{
                     marginTop: '16px',
                     paddingTop: '14px',
-                    borderTop: '1px solid #f1f5f9',
+                    borderTop: '1px solid var(--border)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px',
@@ -566,10 +563,10 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         textAlign: 'center',
                         fontWeight: 700,
                         borderRadius: '6px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border)',
                       }}
                     />
-                    <span style={{ fontSize: '12px', color: '#64748b' }}>akun per HP</span>
+                    <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>akun per HP</span>
                   </div>
 
                   {hasSettingsChanged && (
@@ -587,11 +584,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
-                        background: '#2563eb',
-                        borderColor: '#2563eb',
+                        background: 'var(--select-text)',
+                        borderColor: 'var(--select-text)',
                       }}
                     >
-                      <i className={`fa-solid ${isSavingSettings ? 'fa-spinner fa-spin' : 'fa-check'}`}></i>
+                      {isSavingSettings ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <Check className="w-3.5 h-3.5 inline-block shrink-0" />}
                       <span>Simpan</span>
                     </button>
                   )}
@@ -600,9 +597,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             </div>
 
             {/* Card 3: Statistik Total Perangkat */}
-            <div className="col-12 col-md-12 col-xl-4 mb-3">
+            <div className="md:col-span-2 xl:col-span-1">
               <div
-                className="m-card"
+                className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
                   padding: '20px',
                   height: '100%',
@@ -612,7 +609,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 }}
               >
                 <div style={{ marginBottom: '10px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 600, color: '#64748b' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                     Ringkasan Perangkat Terdata
                   </span>
                 </div>
@@ -620,51 +617,51 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                   <div
                     style={{
-                      background: '#f8fafc',
+                      background: 'var(--subtle)',
                       padding: '12px 8px',
                       textAlign: 'center',
                       borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid var(--border)',
                     }}
                   >
-                    <div style={{ fontSize: '20px', fontWeight: 700, color: '#1e293b' }}>
+                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--fg)' }}>
                       {data?.total_devices ?? 0}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Total HP</div>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)', marginTop: '2px' }}>Total HP</div>
                   </div>
 
                   <div
                     style={{
-                      background: '#f0fdf4',
+                      background: 'var(--success-soft)',
                       padding: '12px 8px',
                       textAlign: 'center',
                       borderRadius: '8px',
-                      border: '1px solid #bbf7d0',
+                      border: '1px solid var(--success-soft)',
                     }}
                   >
-                    <div style={{ fontSize: '20px', fontWeight: 700, color: '#15803d' }}>
+                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--success-text)' }}>
                       {data?.whitelisted_count ?? 0}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#15803d', marginTop: '2px' }}>Whitelist</div>
+                    <div style={{ fontSize: '11px', color: 'var(--success-text)', marginTop: '2px' }}>Whitelist</div>
                   </div>
 
                   <div
                     style={{
-                      background: '#fef2f2',
+                      background: 'var(--danger-soft)',
                       padding: '12px 8px',
                       textAlign: 'center',
                       borderRadius: '8px',
-                      border: '1px solid #fee2e2',
+                      border: '1px solid var(--danger-soft)',
                     }}
                   >
-                    <div style={{ fontSize: '20px', fontWeight: 700, color: '#b91c1c' }}>
+                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--danger-text)' }}>
                       {data?.blocked_count ?? 0}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#b91c1c', marginTop: '2px' }}>Diblokir</div>
+                    <div style={{ fontSize: '11px', color: 'var(--danger-text)', marginTop: '2px' }}>Diblokir</div>
                   </div>
                 </div>
 
-                <div style={{ marginTop: '12px', fontSize: '11px', color: '#94a3b8', textAlign: 'center' }}>
+                <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--fg-subtle)', textAlign: 'center' }}>
                   Sinkronisasi otomatis dengan server Supabase
                 </div>
               </div>
@@ -672,9 +669,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           </div>
 
           {/* Table of Registered Devices */}
-          <section className="m-card">
+          <section className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg">
             {/* Filter and Search Bar */}
-            <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border-soft flex flex-wrap items-center justify-between gap-3">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', width: '300px' }}>
                   <input
@@ -687,22 +684,19 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       width: '100%',
                       height: '36px',
                       borderRadius: '6px',
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid var(--border)',
                       padding: '0 12px 0 34px',
                       fontSize: '13px',
                     }}
                   />
-                  <i
-                    className="fa-solid fa-magnifying-glass"
-                    style={{
+                  <Search className="w-3.5 h-3.5 inline-block shrink-0" style={{
                       position: 'absolute',
                       left: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#94a3b8',
+                      color: 'var(--fg-subtle)',
                       fontSize: '12px',
-                    }}
-                  ></i>
+                    }} />
                 </div>
 
                 <select
@@ -711,11 +705,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   style={{
                     height: '36px',
                     borderRadius: '6px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border)',
                     padding: '0 12px',
                     fontSize: '13px',
-                    color: '#475569',
-                    background: '#ffffff',
+                    color: 'var(--fg-muted)',
+                    background: 'var(--surface)',
                   }}
                 >
                   <option value="all">Semua Perangkat</option>
@@ -725,28 +719,28 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 </select>
               </div>
 
-              <div style={{ fontSize: '13px', color: '#64748b' }}>
+              <div style={{ fontSize: '13px', color: 'var(--fg-muted)' }}>
                 Menampilkan <b>{filteredDevices.length}</b> dari {data?.devices?.length ?? 0} perangkat
               </div>
             </header>
 
-            <div className="table-responsive">
-              <table className="table m-table align-middle" style={{ marginBottom: 0 }}>
+            <div className="w-full overflow-x-auto">
+              <table className="table w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft align-middle" style={{ marginBottom: 0 }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                  <tr style={{ background: 'var(--subtle)', borderBottom: '1px solid var(--border)' }}>
+                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Model Perangkat & ID
                     </th>
-                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Akun Siswa Terdaftar
                     </th>
-                    <th style={{ width: '14%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <th style={{ width: '14%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Penggunaan Kuota
                     </th>
-                    <th style={{ width: '12%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <th style={{ width: '12%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                       Status
                     </th>
-                    <th style={{ width: '18%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: '#475569', textAlign: 'right' }}>
+                    <th style={{ width: '18%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)', textAlign: 'right' }}>
                       Aksi Admin
                     </th>
                   </tr>
@@ -754,16 +748,16 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 <tbody>
                   {isLoading ? (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', padding: '48px 16px', color: '#64748b' }}>
-                        <i className="fa-solid fa-spinner fa-spin fa-2x mb-3" style={{ color: '#4272d7' }}></i>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--fg-muted)' }}>
+                        <Loader2 className="w-6 h-6 inline-block shrink-0 animate-spin mb-3" style={{ color: 'var(--select-text)' }} />
                         <p style={{ margin: 0, fontSize: '14px' }}>Memuat data perangkat...</p>
                       </td>
                     </tr>
                   ) : filteredDevices.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', padding: '48px 16px', color: '#94a3b8' }}>
-                        <i className="fa-solid fa-mobile-screen-button fa-3x mb-3" style={{ opacity: 0.4 }}></i>
-                        <p style={{ margin: 0, fontSize: '14px', fontWeight: 500, color: '#64748b' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--fg-subtle)' }}>
+                        <Smartphone className="w-8 h-8 inline-block shrink-0 mb-3" style={{ opacity: 0.4 }} />
+                        <p style={{ margin: 0, fontSize: '14px', fontWeight: 500, color: 'var(--fg-muted)' }}>
                           {search || filterType !== 'all'
                             ? 'Tidak ada perangkat yang sesuai dengan filter pencarian.'
                             : 'Belum ada pendaftaran perangkat yang tercatat.'}
@@ -780,11 +774,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         <tr
                           key={device.device_id}
                           style={{
-                            borderBottom: '1px solid #f1f5f9',
+                            borderBottom: '1px solid var(--border)',
                             background: device.is_blocked
                               ? '#fff5f5'
                               : device.is_whitelisted
-                              ? '#f0fdf4'
+                              ? 'var(--success-soft)'
                               : undefined,
                           }}
                         >
@@ -796,15 +790,15 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   height: '36px',
                                   borderRadius: '8px',
                                   background: device.is_whitelisted
-                                    ? '#dcfce7'
+                                    ? 'var(--success-soft)'
                                     : device.is_blocked
-                                    ? '#fee2e2'
-                                    : '#eff6ff',
+                                    ? 'var(--danger-soft)'
+                                    : 'var(--select-soft)',
                                   color: device.is_whitelisted
-                                    ? '#15803d'
+                                    ? 'var(--success-text)'
                                     : device.is_blocked
-                                    ? '#b91c1c'
-                                    : '#2563eb',
+                                    ? 'var(--danger-text)'
+                                    : 'var(--select-text)',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -812,15 +806,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   flexShrink: 0,
                                 }}
                               >
-                                <i
-                                  className={`fa-solid ${
-                                    device.is_whitelisted
-                                      ? 'fa-shield-halved'
-                                      : device.is_blocked
-                                      ? 'fa-ban'
-                                      : 'fa-mobile-screen'
-                                  }`}
-                                ></i>
+                                <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                               </div>
 
                               <div style={{ minWidth: 0 }}>
@@ -828,7 +814,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   style={{
                                     fontSize: '13px',
                                     fontWeight: 600,
-                                    color: '#1e293b',
+                                    color: 'var(--fg)',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -839,7 +825,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                 <div
                                   style={{
                                     fontSize: '11px',
-                                    color: '#94a3b8',
+                                    color: 'var(--fg-subtle)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '6px',
@@ -866,15 +852,10 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                       border: 'none',
                                       padding: 0,
                                       cursor: 'pointer',
-                                      color: copiedId === device.device_id ? '#10b981' : '#94a3b8',
+                                      color: copiedId === device.device_id ? '#10b981' : 'var(--fg-subtle)',
                                     }}
                                   >
-                                    <i
-                                      className={`fa-solid ${
-                                        copiedId === device.device_id ? 'fa-check' : 'fa-copy'
-                                      }`}
-                                      style={{ fontSize: '10px' }}
-                                    ></i>
+                                    <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                                   </button>
                                 </div>
                               </div>
@@ -891,9 +872,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     fontWeight: 600,
                                     padding: '2px 8px',
                                     borderRadius: '12px',
-                                    background: '#f1f5f9',
-                                    color: '#334155',
-                                    border: '1px solid #e2e8f0',
+                                    background: 'var(--raised)',
+                                    color: 'var(--fg)',
+                                    border: '1px solid var(--border)',
                                   }}
                                 >
                                   @{uname.replace('@', '')}
@@ -908,13 +889,13 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                 style={{
                                   fontSize: '11px',
                                   fontWeight: 700,
-                                  color: '#15803d',
+                                  color: 'var(--success-text)',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
                                 }}
                               >
-                                <i className="fa-solid fa-infinity"></i> Bebas Kuota
+                                <Infinity className="w-3.5 h-3.5 inline-block shrink-0" /> Bebas Kuota
                               </span>
                             ) : (
                               <div>
@@ -923,12 +904,12 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     style={{
                                       fontSize: '13px',
                                       fontWeight: 700,
-                                      color: isExceeded ? '#dc2626' : '#1e293b',
+                                      color: isExceeded ? 'var(--danger-text)' : 'var(--fg)',
                                     }}
                                   >
                                     {device.account_count}
                                   </span>
-                                  <span style={{ fontSize: '11px', color: '#94a3b8' }}>/ {maxLimit} Akun</span>
+                                  <span style={{ fontSize: '11px', color: 'var(--fg-subtle)' }}>/ {maxLimit} Akun</span>
                                 </div>
                                 <div
                                   style={{
@@ -936,7 +917,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     maxWidth: '100px',
                                     height: '5px',
                                     borderRadius: '3px',
-                                    background: '#e2e8f0',
+                                    background: 'var(--border)',
                                     marginTop: '4px',
                                     overflow: 'hidden',
                                   }}
@@ -945,7 +926,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     style={{
                                       height: '100%',
                                       width: `${Math.min(100, (device.account_count / maxLimit) * 100)}%`,
-                                      background: isExceeded ? '#ef4444' : '#3b82f6',
+                                      background: isExceeded ? 'var(--danger-text)' : '#3b82f6',
                                       borderRadius: '3px',
                                     }}
                                   ></div>
@@ -962,8 +943,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   fontWeight: 700,
                                   padding: '3px 8px',
                                   borderRadius: '4px',
-                                  background: '#fee2e2',
-                                  color: '#b91c1c',
+                                  background: 'var(--danger-soft)',
+                                  color: 'var(--danger-text)',
                                 }}
                               >
                                 Diblokir
@@ -975,8 +956,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   fontWeight: 700,
                                   padding: '3px 8px',
                                   borderRadius: '4px',
-                                  background: '#dcfce7',
-                                  color: '#15803d',
+                                  background: 'var(--success-soft)',
+                                  color: 'var(--success-text)',
                                 }}
                               >
                                 Whitelist
@@ -988,8 +969,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   fontWeight: 700,
                                   padding: '3px 8px',
                                   borderRadius: '4px',
-                                  background: '#fef3c7',
-                                  color: '#b45309',
+                                  background: 'var(--warning-soft)',
+                                  color: 'var(--warning-text)',
                                 }}
                               >
                                 Penuh ({device.account_count})
@@ -1001,8 +982,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   fontWeight: 600,
                                   padding: '3px 8px',
                                   borderRadius: '4px',
-                                  background: '#f1f5f9',
-                                  color: '#475569',
+                                  background: 'var(--raised)',
+                                  color: 'var(--fg-muted)',
                                 }}
                               >
                                 Normal
@@ -1028,9 +1009,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     height: '32px',
                                     borderRadius: '6px',
                                     border: '1px solid',
-                                    borderColor: device.is_whitelisted ? '#86efac' : '#cbd5e1',
-                                    background: device.is_whitelisted ? '#dcfce7' : '#ffffff',
-                                    color: device.is_whitelisted ? '#15803d' : '#64748b',
+                                    borderColor: device.is_whitelisted ? '#86efac' : 'var(--border)',
+                                    background: device.is_whitelisted ? 'var(--success-soft)' : 'var(--surface)',
+                                    color: device.is_whitelisted ? 'var(--success-text)' : 'var(--fg-muted)',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -1038,7 +1019,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     fontSize: '13px',
                                   }}
                                 >
-                                  <i className="fa-solid fa-shield-halved"></i>
+                                  <Shield className="w-3.5 h-3.5 inline-block shrink-0" />
                                 </button>
                               </AdminTooltip>
 
@@ -1051,8 +1032,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     width: '32px',
                                     height: '32px',
                                     borderRadius: '6px',
-                                    border: '1px solid #e2e8f0',
-                                    background: '#ffffff',
+                                    border: '1px solid var(--border)',
+                                    background: 'var(--surface)',
                                     color: '#eab308',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
@@ -1061,7 +1042,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     fontSize: '13px',
                                   }}
                                 >
-                                  <i className="fa-solid fa-rotate-left"></i>
+                                  <RotateCcw className="w-3.5 h-3.5 inline-block shrink-0" />
                                 </button>
                               </AdminTooltip>
 
@@ -1077,9 +1058,9 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     height: '32px',
                                     borderRadius: '6px',
                                     border: '1px solid',
-                                    borderColor: device.is_blocked ? '#fca5a5' : '#e2e8f0',
-                                    background: device.is_blocked ? '#fee2e2' : '#ffffff',
-                                    color: device.is_blocked ? '#b91c1c' : '#94a3b8',
+                                    borderColor: device.is_blocked ? 'var(--danger-soft)' : 'var(--border)',
+                                    background: device.is_blocked ? 'var(--danger-soft)' : 'var(--surface)',
+                                    color: device.is_blocked ? 'var(--danger-text)' : 'var(--fg-subtle)',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -1087,7 +1068,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     fontSize: '13px',
                                   }}
                                 >
-                                  <i className="fa-solid fa-ban"></i>
+                                  <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                                 </button>
                               </AdminTooltip>
                             </div>
@@ -1107,14 +1088,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
       {subTab === 'nis_investigation' && (
         <div>
           {/* Security Alert Overview Cards */}
-          <div className="row mb-4">
-            <div className="col-12 col-md-6 col-xl-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
+            <div className="xl:col-span-4">
               <div
-                className="m-card"
+                className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
                   padding: '20px',
-                  background: securityAlerts.length > 0 ? '#fef2f2' : '#f0fdf4',
-                  borderColor: securityAlerts.length > 0 ? '#fecaca' : '#bbf7d0',
+                  background: securityAlerts.length > 0 ? 'var(--danger-soft)' : 'var(--success-soft)',
+                  borderColor: securityAlerts.length > 0 ? 'var(--danger-soft)' : 'var(--success-soft)',
                   height: '100%',
                 }}
               >
@@ -1124,8 +1105,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       width: '44px',
                       height: '44px',
                       borderRadius: '10px',
-                      background: securityAlerts.length > 0 ? '#fee2e2' : '#dcfce7',
-                      color: securityAlerts.length > 0 ? '#dc2626' : '#15803d',
+                      background: securityAlerts.length > 0 ? 'var(--danger-soft)' : 'var(--success-soft)',
+                      color: securityAlerts.length > 0 ? 'var(--danger-text)' : 'var(--success-text)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1133,23 +1114,19 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       flexShrink: 0,
                     }}
                   >
-                    <i
-                      className={`fa-solid ${
-                        securityAlerts.length > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'
-                      }`}
-                    ></i>
+                    <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
                   </div>
                   <div>
                     <div
                       style={{
                         fontSize: '18px',
                         fontWeight: 700,
-                        color: securityAlerts.length > 0 ? '#991b1b' : '#166534',
+                        color: securityAlerts.length > 0 ? 'var(--danger-text)' : 'var(--success-text)',
                       }}
                     >
                       {securityAlerts.length} Peringatan Aktif
                     </div>
-                    <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                       {securityAlerts.length > 0
                         ? 'Terdapat NIS siswa dengan anomali login atau perangkat berlebih.'
                         : 'Seluruh aktivitas login per NIS siswa dalam batas wajar.'}
@@ -1159,22 +1136,22 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
               </div>
             </div>
 
-            <div className="col-12 col-md-6 col-xl-8 mb-3">
-              <div className="m-card" style={{ padding: '18px 20px', height: '100%' }}>
-                <div style={{ fontSize: '13px', fontWeight: 600, color: '#1e293b', marginBottom: '6px' }}>
+            <div className="md:col-span-12 xl:col-span-8">
+              <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg" style={{ padding: '18px 20px', height: '100%' }}>
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg)', marginBottom: '6px' }}>
                   Kebijakan Batas Keamanan Login Siswa (SNAPS-63)
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '12px', color: '#64748b' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '12px', color: 'var(--fg-muted)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <i className="fa-solid fa-mobile-screen" style={{ color: '#3b82f6' }}></i>
+                    <Smartphone className="w-3.5 h-3.5 inline-block shrink-0" style={{ color: '#3b82f6' }} />
                     <span>Maksimal Perangkat Aktif per NIS: <b>{alertsPolicy.max_devices_per_nis} Perangkat</b></span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <i className="fa-solid fa-shield-halved" style={{ color: '#ef4444' }}></i>
+                    <Shield className="w-3.5 h-3.5 inline-block shrink-0" style={{ color: 'var(--danger-text)' }} />
                     <span>Toleransi Percobaan Gagal: <b>Maksimal {alertsPolicy.failed_threshold}x Salah</b> (24 Jam)</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <i className="fa-solid fa-user-gear" style={{ color: '#8b5cf6' }}></i>
+                    <UserCog className="w-3.5 h-3.5 inline-block shrink-0" style={{ color: '#8b5cf6' }} />
                     <span>Pelepasan Perangkat: <b>Manual oleh Admin</b> setelah siswa melapor</span>
                   </div>
                 </div>
@@ -1184,7 +1161,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
 
           {/* Active Security Alerts List (If Any) */}
           {securityAlerts.length > 0 && (
-            <div className="m-card mb-4" style={{ borderLeft: '4px solid #ef4444' }}>
+            <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg mb-4" style={{ borderLeft: '4px solid var(--danger-text)' }}>
               <div
                 style={{
                   padding: '14px 20px',
@@ -1195,7 +1172,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   justifyContent: 'space-between',
                 }}
               >
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#9f1239' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--danger-text)' }}>
                   Daftar Peringatan Keamanan Yang Membutuhkan Tindakan
                 </div>
                 <span
@@ -1205,7 +1182,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     padding: '2px 8px',
                     borderRadius: '12px',
                     background: '#fecdd3',
-                    color: '#9f1239',
+                    color: 'var(--danger-text)',
                   }}
                 >
                   LIVE ALERT
@@ -1220,8 +1197,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       style={{
                         padding: '12px 16px',
                         borderRadius: '8px',
-                        background: '#ffffff',
-                        border: '1px solid #fecaca',
+                        background: 'var(--surface)',
+                        border: '1px solid var(--danger-soft)',
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -1235,8 +1212,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                             width: '32px',
                             height: '32px',
                             borderRadius: '6px',
-                            background: alert.alert_type === 'excess_devices' ? '#fef3c7' : '#fee2e2',
-                            color: alert.alert_type === 'excess_devices' ? '#b45309' : '#dc2626',
+                            background: alert.alert_type === 'excess_devices' ? 'var(--warning-soft)' : 'var(--danger-soft)',
+                            color: alert.alert_type === 'excess_devices' ? 'var(--warning-text)' : 'var(--danger-text)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1244,25 +1221,19 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                             marginTop: '2px',
                           }}
                         >
-                          <i
-                            className={`fa-solid ${
-                              alert.alert_type === 'excess_devices'
-                                ? 'fa-mobile-screen-button'
-                                : 'fa-triangle-exclamation'
-                            }`}
-                          ></i>
+                          <Smartphone className="w-3.5 h-3.5 inline-block shrink-0" />
                         </div>
                         <div>
-                          <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>
+                          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--fg)' }}>
                             {alert.alert_type === 'excess_devices'
                               ? `NIS ${alert.nis}: Terhubung Lebih dari ${alertsPolicy.max_devices_per_nis} Perangkat (${alert.count} HP)`
                               : `NIS ${alert.nis}: Terdeteksi ${alert.count}x Salah Password dalam 24 Jam`}
                           </div>
-                          <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                             {alert.message}
                           </div>
                           {alert.device_models && alert.device_models.length > 0 && (
-                            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
+                            <div style={{ fontSize: '11px', color: 'var(--fg-subtle)', marginTop: '4px' }}>
                               Model perangkat: {alert.device_models.join(', ')}
                             </div>
                           )}
@@ -1287,7 +1258,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                           gap: '6px',
                         }}
                       >
-                        <i className="fa-solid fa-magnifying-glass"></i>
+                        <Search className="w-3.5 h-3.5 inline-block shrink-0" />
                         <span>Investigasi NIS Ini</span>
                       </button>
                     </div>
@@ -1298,11 +1269,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           )}
 
           {/* Search Box per NIS Siswa */}
-          <div className="m-card mb-4" style={{ padding: '20px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
+          <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg mb-4" style={{ padding: '20px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--fg)', marginBottom: '4px' }}>
               Pencarian & Investigasi Perangkat per NIS Siswa
             </div>
-            <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '14px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--fg-muted)', marginBottom: '14px' }}>
               Masukkan nomor induk siswa (NIS) untuk melihat daftar HP fisik yang terhubung, riwayat percobaan
               login, atau melakukan pemutusan perangkat (*Unlink Device*) ketika siswa melapor ganti HP / hilang.
             </p>
@@ -1325,22 +1296,19 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     width: '100%',
                     height: '38px',
                     borderRadius: '6px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--border)',
                     padding: '0 12px 0 34px',
                     fontSize: '13px',
                   }}
                 />
-                <i
-                  className="fa-solid fa-id-card"
-                  style={{
+                <IdCard className="w-3.5 h-3.5 inline-block shrink-0" style={{
                     position: 'absolute',
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#94a3b8',
+                    color: 'var(--fg-subtle)',
                     fontSize: '13px',
-                  }}
-                ></i>
+                  }} />
               </div>
 
               <button
@@ -1356,11 +1324,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: '#2563eb',
-                  borderColor: '#2563eb',
+                  background: 'var(--select-text)',
+                  borderColor: 'var(--select-text)',
                 }}
               >
-                <i className={`fa-solid ${isSearchingNis ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'}`}></i>
+                {isSearchingNis ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <Search className="w-3.5 h-3.5 inline-block shrink-0" />}
                 <span>{isSearchingNis ? 'Mencari...' : 'Cari NIS'}</span>
               </button>
             </form>
@@ -1368,18 +1336,18 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
 
           {/* Searched NIS Results View */}
           {currentNisData && (
-            <div className="row">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Student Info Card */}
-              <div className="col-12 col-lg-4 mb-4">
-                <div className="m-card" style={{ padding: '20px', height: '100%' }}>
+              <div className="lg:col-span-4">
+                <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg" style={{ padding: '20px', height: '100%' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
                     <div
                       style={{
                         width: '50px',
                         height: '50px',
                         borderRadius: '12px',
-                        background: '#eff6ff',
-                        color: '#2563eb',
+                        background: 'var(--select-soft)',
+                        color: 'var(--select-text)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1387,13 +1355,13 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         fontWeight: 700,
                       }}
                     >
-                      <i className="fa-solid fa-graduation-cap"></i>
+                      <GraduationCap className="w-3.5 h-3.5 inline-block shrink-0" />
                     </div>
                     <div>
-                      <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#1e293b', margin: 0 }}>
+                      <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--fg)', margin: 0 }}>
                         {currentNisData.student?.full_name || `Siswa NIS ${activeSearchedNis}`}
                       </h4>
-                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                         {currentNisData.student?.username
                           ? `@${currentNisData.student.username}`
                           : 'Belum membuat username'}
@@ -1401,23 +1369,23 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     </div>
                   </div>
 
-                  <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
+                  <div style={{ borderTop: '1px solid var(--border)', paddingTop: '14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '12.5px' }}>
-                      <span style={{ color: '#64748b' }}>Nomor Induk (NIS):</span>
-                      <b style={{ color: '#1e293b' }}>{activeSearchedNis}</b>
+                      <span style={{ color: 'var(--fg-muted)' }}>Nomor Induk (NIS):</span>
+                      <b style={{ color: 'var(--fg)' }}>{activeSearchedNis}</b>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '12.5px' }}>
-                      <span style={{ color: '#64748b' }}>Kelas:</span>
-                      <b style={{ color: '#1e293b' }}>{currentNisData.student?.class_group || '-'}</b>
+                      <span style={{ color: 'var(--fg-muted)' }}>Kelas:</span>
+                      <b style={{ color: 'var(--fg)' }}>{currentNisData.student?.class_group || '-'}</b>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '12.5px' }}>
-                      <span style={{ color: '#64748b' }}>Perangkat Aktif:</span>
+                      <span style={{ color: 'var(--fg-muted)' }}>Perangkat Aktif:</span>
                       <b
                         style={{
                           color:
                             currentNisData.devices.filter((d) => !d.is_unlinked).length > alertsPolicy.max_devices_per_nis
-                              ? '#dc2626'
-                              : '#15803d',
+                              ? 'var(--danger-text)'
+                              : 'var(--success-text)',
                         }}
                       >
                         {currentNisData.devices.filter((d) => !d.is_unlinked).length} / {alertsPolicy.max_devices_per_nis} HP
@@ -1432,16 +1400,16 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         style={{
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: '#fef2f2',
-                          border: '1px solid #fecaca',
-                          color: '#b91c1c',
+                          background: 'var(--danger-soft)',
+                          border: '1px solid var(--danger-soft)',
+                          color: 'var(--danger-text)',
                           fontSize: '12px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '8px',
                         }}
                       >
-                        <i className="fa-solid fa-triangle-exclamation"></i>
+                        <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" />
                         <span><b>Peringatan:</b> Perangkat terhubung melebihi batas default 3 HP.</span>
                       </div>
                     ) : (
@@ -1449,16 +1417,16 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                         style={{
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: '#f0fdf4',
-                          border: '1px solid #bbf7d0',
-                          color: '#15803d',
+                          background: 'var(--success-soft)',
+                          border: '1px solid var(--success-soft)',
+                          color: 'var(--success-text)',
                           fontSize: '12px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '8px',
                         }}
                       >
-                        <i className="fa-solid fa-circle-check"></i>
+                        <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0" />
                         <span>Jumlah perangkat aktif terpantau wajar.</span>
                       </div>
                     )}
@@ -1467,8 +1435,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
               </div>
 
               {/* Devices Bound Table & Unlink Actions */}
-              <div className="col-12 col-lg-8 mb-4">
-                <div className="m-card" style={{ padding: '20px' }}>
+              <div className="lg:col-span-8">
+                <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg" style={{ padding: '20px' }}>
                   <div
                     style={{
                       display: 'flex',
@@ -1478,32 +1446,32 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--fg)' }}>
                         Daftar Perangkat Terhubung ({currentNisData.devices.length} HP)
                       </div>
-                      <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                      <div style={{ fontSize: '11.5px', color: 'var(--fg-muted)' }}>
                         Tekan tombol "Putuskan (Unlink)" jika siswa melapor ganti handphone baru atau HP lama hilang.
                       </div>
                     </div>
                   </div>
 
-                  <div className="table-responsive">
-                    <table className="table m-table align-middle" style={{ marginBottom: 0 }}>
+                  <div className="w-full overflow-x-auto">
+                    <table className="table w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft align-middle" style={{ marginBottom: 0 }}>
                       <thead>
-                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                        <tr style={{ background: 'var(--subtle)', borderBottom: '1px solid var(--border)' }}>
+                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Model HP
                           </th>
-                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Device ID
                           </th>
-                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Terakhir Dipakai
                           </th>
-                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Status
                           </th>
-                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: '#475569', textAlign: 'right' }}>
+                          <th style={{ padding: '10px 12px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)', textAlign: 'right' }}>
                             Aksi
                           </th>
                         </tr>
@@ -1511,7 +1479,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       <tbody>
                         {currentNisData.devices.length === 0 ? (
                           <tr>
-                            <td colSpan={5} style={{ textAlign: 'center', padding: '28px 12px', color: '#94a3b8' }}>
+                            <td colSpan={5} style={{ textAlign: 'center', padding: '28px 12px', color: 'var(--fg-subtle)' }}>
                               <p style={{ margin: 0, fontSize: '13px' }}>Belum ada perangkat yang terikat ke NIS ini.</p>
                             </td>
                           </tr>
@@ -1520,13 +1488,13 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                             <tr
                               key={dev.device_id}
                               style={{
-                                borderBottom: '1px solid #f1f5f9',
-                                background: dev.is_unlinked ? '#fafafa' : '#ffffff',
+                                borderBottom: '1px solid var(--border)',
+                                background: dev.is_unlinked ? '#fafafa' : 'var(--surface)',
                                 opacity: dev.is_unlinked ? 0.7 : 1,
                               }}
                             >
                               <td style={{ padding: '12px' }}>
-                                <div style={{ fontWeight: 600, fontSize: '13px', color: '#1e293b' }}>
+                                <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--fg)' }}>
                                   {dev.device_model || 'Unknown Device'}
                                 </div>
                               </td>
@@ -1537,7 +1505,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     style={{
                                       fontFamily: 'monospace',
                                       fontSize: '11px',
-                                      color: '#64748b',
+                                      color: 'var(--fg-muted)',
                                       maxWidth: '120px',
                                       overflow: 'hidden',
                                       textOverflow: 'ellipsis',
@@ -1549,20 +1517,15 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                   <button
                                     type="button"
                                     onClick={() => handleCopyDeviceId(dev.device_id)}
-                                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#94a3b8' }}
+                                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--fg-subtle)' }}
                                     title="Salin ID"
                                   >
-                                    <i
-                                      className={`fa-solid ${
-                                        copiedId === dev.device_id ? 'fa-check text-success' : 'fa-copy'
-                                      }`}
-                                      style={{ fontSize: '10px' }}
-                                    ></i>
+                                    <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                                   </button>
                                 </div>
                               </td>
 
-                              <td style={{ padding: '12px', fontSize: '11.5px', color: '#64748b' }}>
+                              <td style={{ padding: '12px', fontSize: '11.5px', color: 'var(--fg-muted)' }}>
                                 {dev.last_used_at
                                   ? new Date(dev.last_used_at).toLocaleDateString('id-ID', {
                                       day: 'numeric',
@@ -1582,8 +1545,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                       fontWeight: 600,
                                       padding: '2px 6px',
                                       borderRadius: '4px',
-                                      background: '#f1f5f9',
-                                      color: '#64748b',
+                                      background: 'var(--raised)',
+                                      color: 'var(--fg-muted)',
                                     }}
                                   >
                                     Diputuskan
@@ -1595,8 +1558,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                       fontWeight: 700,
                                       padding: '2px 6px',
                                       borderRadius: '4px',
-                                      background: '#dcfce7',
-                                      color: '#15803d',
+                                      background: 'var(--success-soft)',
+                                      color: 'var(--success-text)',
                                     }}
                                   >
                                     Aktif
@@ -1626,7 +1589,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                       gap: '4px',
                                     }}
                                   >
-                                    <i className="fa-solid fa-link-slash"></i>
+                                    <Unlink className="w-3.5 h-3.5 inline-block shrink-0" />
                                     <span>Putuskan</span>
                                   </button>
                                 )}
@@ -1642,28 +1605,28 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
 
               {/* Recent Authentication Logs Trail (20 Entries) */}
               <div className="col-12 mb-4">
-                <div className="m-card" style={{ padding: '20px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
+                <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg" style={{ padding: '20px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--fg)', marginBottom: '4px' }}>
                     Riwayat Percobaan & Aktivitas Autentikasi NIS (20 Terakhir)
                   </div>
-                  <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '14px' }}>
+                  <p style={{ fontSize: '12px', color: 'var(--fg-muted)', marginBottom: '14px' }}>
                     Mendeteksi riwayat masuk sukses, pendaftaran, dan percobaan salah kata sandi pada NIS ini.
                   </p>
 
-                  <div className="table-responsive">
-                    <table className="table m-table align-middle" style={{ marginBottom: 0 }}>
+                  <div className="w-full overflow-x-auto">
+                    <table className="table w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft align-middle" style={{ marginBottom: 0 }}>
                       <thead>
-                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                        <tr style={{ background: 'var(--subtle)', borderBottom: '1px solid var(--border)' }}>
+                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Waktu Kejadian
                           </th>
-                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Aktivitas
                           </th>
-                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Model Perangkat
                           </th>
-                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                          <th style={{ padding: '10px 14px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
                             Device Identifier
                           </th>
                         </tr>
@@ -1671,7 +1634,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       <tbody>
                         {currentNisData.recent_logs.length === 0 ? (
                           <tr>
-                            <td colSpan={4} style={{ textAlign: 'center', padding: '32px 14px', color: '#94a3b8' }}>
+                            <td colSpan={4} style={{ textAlign: 'center', padding: '32px 14px', color: 'var(--fg-subtle)' }}>
                               Belum ada catatan aktivitas login/register untuk NIS ini.
                             </td>
                           </tr>
@@ -1685,11 +1648,11 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                               <tr
                                 key={log.id}
                                 style={{
-                                  borderBottom: '1px solid #f1f5f9',
+                                  borderBottom: '1px solid var(--border)',
                                   background: isFailed ? '#fff5f5' : undefined,
                                 }}
                               >
-                                <td style={{ padding: '12px 14px', fontSize: '12px', color: '#475569' }}>
+                                <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--fg-muted)' }}>
                                   {new Date(log.created_at).toLocaleString('id-ID', {
                                     day: 'numeric',
                                     month: 'short',
@@ -1708,14 +1671,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                         fontWeight: 700,
                                         padding: '3px 8px',
                                         borderRadius: '4px',
-                                        background: '#dcfce7',
-                                        color: '#15803d',
+                                        background: 'var(--success-soft)',
+                                        color: 'var(--success-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
                                       }}
                                     >
-                                      <i className="fa-solid fa-circle-check"></i> Login Sukses
+                                      <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0" /> Login Sukses
                                     </span>
                                   )}
                                   {isFailed && (
@@ -1725,14 +1688,14 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                         fontWeight: 700,
                                         padding: '3px 8px',
                                         borderRadius: '4px',
-                                        background: '#fee2e2',
-                                        color: '#b91c1c',
+                                        background: 'var(--danger-soft)',
+                                        color: 'var(--danger-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
                                       }}
                                     >
-                                      <i className="fa-solid fa-triangle-exclamation"></i> Gagal (Salah Sandi)
+                                      <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" /> Gagal (Salah Sandi)
                                     </span>
                                   )}
                                   {isRegister && (
@@ -1742,19 +1705,19 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                         fontWeight: 700,
                                         padding: '3px 8px',
                                         borderRadius: '4px',
-                                        background: '#e0f2fe',
-                                        color: '#0369a1',
+                                        background: 'var(--select-soft)',
+                                        color: 'var(--select-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
                                       }}
                                     >
-                                      <i className="fa-solid fa-user-plus"></i> Pendaftaran Akun
+                                      <UserPlus className="w-3.5 h-3.5 inline-block shrink-0" /> Pendaftaran Akun
                                     </span>
                                   )}
                                 </td>
 
-                                <td style={{ padding: '12px 14px', fontSize: '12.5px', fontWeight: 600, color: '#1e293b' }}>
+                                <td style={{ padding: '12px 14px', fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                                   {log.device_model || '-'}
                                 </td>
 
@@ -1763,7 +1726,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                                     style={{
                                       fontFamily: 'monospace',
                                       fontSize: '11px',
-                                      color: '#64748b',
+                                      color: 'var(--fg-muted)',
                                       maxWidth: '220px',
                                       display: 'inline-block',
                                       overflow: 'hidden',
@@ -1810,7 +1773,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           >
             <div
               style={{
-                background: '#ffffff',
+                background: 'var(--surface)',
                 borderRadius: '12px',
                 width: '100%',
                 maxWidth: '460px',
@@ -1824,7 +1787,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     width: '48px',
                     height: '48px',
                     borderRadius: '12px',
-                    background: '#fef9c3',
+                    background: 'var(--warning-soft)',
                     color: '#ca8a04',
                     display: 'flex',
                     alignItems: 'center',
@@ -1833,31 +1796,31 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     marginBottom: '16px',
                   }}
                 >
-                  <i className="fa-solid fa-rotate-left"></i>
+                  <RotateCcw className="w-3.5 h-3.5 inline-block shrink-0" />
                 </div>
 
-                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#1e293b', margin: '0 0 8px 0' }}>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fg)', margin: '0 0 8px 0' }}>
                   Reset Kuota Pendaftaran Perangkat?
                 </h3>
-                <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: 0 }}>
                   Tindakan ini akan menghapus riwayat pendaftaran dari perangkat{' '}
-                  <b style={{ color: '#1e293b' }}>{resetTarget.device_model}</b>. Perangkat ini akan
+                  <b style={{ color: 'var(--fg)' }}>{resetTarget.device_model}</b>. Perangkat ini akan
                   dapat mendaftarkan hingga {data?.settings?.max_accounts || 3} akun baru lagi dari angka 0.
                 </p>
 
                 <div
                   style={{
-                    background: '#f8fafc',
+                    background: 'var(--subtle)',
                     padding: '12px 14px',
                     borderRadius: '8px',
                     marginTop: '16px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border)',
                   }}
                 >
-                  <div style={{ fontSize: '12px', color: '#475569' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                     <b>Akun yang tercatat sebelumnya:</b>
                   </div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '4px' }}>
                     {resetTarget.accounts.map((a) => `@${a.replace('@', '')}`).join(', ')}
                   </div>
                 </div>
@@ -1882,7 +1845,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       fontSize: '13px',
                       fontWeight: 600,
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border)',
                     }}
                   >
                     Batal
@@ -1903,10 +1866,10 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       gap: '8px',
                       background: '#eab308',
                       borderColor: '#eab308',
-                      color: '#ffffff',
+                      color: 'var(--surface)',
                     }}
                   >
-                    <i className={`fa-solid ${isResetting ? 'fa-spinner fa-spin' : 'fa-check'}`}></i>
+                    {isResetting ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <Check className="w-3.5 h-3.5 inline-block shrink-0" />}
                     <span>{isResetting ? 'Mereset...' : 'Ya, Reset Kuota'}</span>
                   </button>
                 </div>
@@ -1937,7 +1900,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           >
             <div
               style={{
-                background: '#ffffff',
+                background: 'var(--surface)',
                 borderRadius: '12px',
                 width: '100%',
                 maxWidth: '460px',
@@ -1951,8 +1914,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     width: '48px',
                     height: '48px',
                     borderRadius: '12px',
-                    background: '#fee2e2',
-                    color: '#dc2626',
+                    background: 'var(--danger-soft)',
+                    color: 'var(--danger-text)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1960,31 +1923,31 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                     marginBottom: '16px',
                   }}
                 >
-                  <i className="fa-solid fa-link-slash"></i>
+                  <Unlink className="w-3.5 h-3.5 inline-block shrink-0" />
                 </div>
 
-                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#1e293b', margin: '0 0 8px 0' }}>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fg)', margin: '0 0 8px 0' }}>
                   Putuskan Tautan Perangkat (Unlink)?
                 </h3>
-                <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: 0 }}>
                   Apakah Anda yakin ingin memutuskan tautan perangkat{' '}
-                  <b style={{ color: '#1e293b' }}>{unlinkTarget.model}</b> dari NIS{' '}
-                  <b style={{ color: '#1e293b' }}>{unlinkTarget.nis}</b>?
+                  <b style={{ color: 'var(--fg)' }}>{unlinkTarget.model}</b> dari NIS{' '}
+                  <b style={{ color: 'var(--fg)' }}>{unlinkTarget.nis}</b>?
                 </p>
 
                 <div
                   style={{
-                    background: '#f8fafc',
+                    background: 'var(--subtle)',
                     padding: '12px 14px',
                     borderRadius: '8px',
                     marginTop: '16px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border)',
                     fontSize: '12px',
-                    color: '#475569',
+                    color: 'var(--fg-muted)',
                     lineHeight: 1.5,
                   }}
                 >
-                  <i className="fa-solid fa-circle-info me-1" style={{ color: '#3b82f6' }}></i>
+                  <Info className="w-3.5 h-3.5 inline-block shrink-0 mr-1" style={{ color: '#3b82f6' }} />
                   Gunakan tindakan ini jika siswa melapor ganti HP baru atau perangkat lamanya hilang.
                   Setelah diputuskan, kuota perangkat aktif siswa akan berkurang sehingga siswa dapat login
                   di perangkat barunya.
@@ -2010,7 +1973,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       fontSize: '13px',
                       fontWeight: 600,
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border)',
                     }}
                   >
                     Batal
@@ -2029,12 +1992,12 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      background: '#dc2626',
-                      borderColor: '#dc2626',
-                      color: '#ffffff',
+                      background: 'var(--danger-text)',
+                      borderColor: 'var(--danger-text)',
+                      color: 'var(--surface)',
                     }}
                   >
-                    <i className={`fa-solid ${isUnlinking ? 'fa-spinner fa-spin' : 'fa-check'}`}></i>
+                    {isUnlinking ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <Check className="w-3.5 h-3.5 inline-block shrink-0" />}
                     <span>{isUnlinking ? 'Memutuskan...' : 'Ya, Putuskan Perangkat'}</span>
                   </button>
                 </div>

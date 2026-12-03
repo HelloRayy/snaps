@@ -40,16 +40,16 @@ export function UptimeServiceRow({
       ? '#10b981'
       : currentStatus === 'degraded'
       ? '#f59e0b'
-      : '#ef4444';
+      : 'var(--danger-text)';
 
   const getBarColor = (status: DayBarData['status']) => {
     switch (status) {
       case 'empty':
-        return '#cbd5e1';
+        return 'var(--border)';
       case 'degraded':
         return '#f59e0b';
       case 'down':
-        return '#ef4444';
+        return 'var(--danger-text)';
       case 'up':
       default:
         return '#10b981';
@@ -60,7 +60,7 @@ export function UptimeServiceRow({
     <div
       style={{
         padding: '18px 0',
-        borderBottom: '1px solid #f1f5f9',
+        borderBottom: '1px solid var(--border)',
       }}
     >
       {/* Top Header: Service Name & Current Status */}
@@ -72,32 +72,15 @@ export function UptimeServiceRow({
           marginBottom: '10px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="flex items-center gap-2">
           {hasExpandIcon && (
-            <i
-              className="fa-regular fa-square-plus"
-              style={{ color: '#94a3b8', fontSize: '13px', cursor: 'pointer' }}
-            ></i>
+            <span className="text-fg-subtle text-[13px] cursor-pointer">+</span>
           )}
-          <span style={{ fontSize: '14.5px', fontWeight: 600, color: '#1e293b' }}>
-            {name}
-          </span>
+          <span className="text-[14px] font-medium text-fg">{name}</span>
           {tooltipText && (
             <span
               title={tooltipText}
-              style={{
-                fontSize: '11px',
-                color: '#94a3b8',
-                cursor: 'help',
-                background: '#f1f5f9',
-                borderRadius: '50%',
-                width: '16px',
-                height: '16px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 600,
-              }}
+              className="text-[11px] text-fg-muted cursor-help bg-raised rounded-full w-4 h-4 inline-flex items-center justify-center font-medium"
             >
               ?
             </span>
@@ -151,20 +134,9 @@ export function UptimeServiceRow({
         {hoveredBar && (
           <div
             style={{
-              position: 'absolute',
-              top: '-36px',
               left: `${Math.min(85, Math.max(15, (hoveredBar.dayIndex / bars.length) * 100))}%`,
-              transform: 'translateX(-50%)',
-              background: '#0f172a',
-              color: '#ffffff',
-              padding: '4px 8px',
-              borderRadius: '4px',
-              fontSize: '11px',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
-              zIndex: 10,
-              pointerEvents: 'none',
             }}
+            className="absolute -top-9 -translate-x-1/2 bg-raised text-fg border border-border px-2 py-1 rounded-[8px] text-[11px] whitespace-nowrap shadow-[var(--shadow-overlay)] z-10 pointer-events-none tabular-nums"
           >
             {hoveredBar.dateStr}: {hoveredBar.uptimePercent}% Uptime (
             {hoveredBar.status === 'up'
@@ -185,7 +157,7 @@ export function UptimeServiceRow({
           display: 'flex',
           alignItems: 'center',
           fontSize: '11.5px',
-          color: '#64748b',
+          color: 'var(--fg-muted)',
           marginTop: '8px',
         }}
       >
@@ -194,18 +166,18 @@ export function UptimeServiceRow({
           style={{
             flex: 1,
             height: '1px',
-            background: '#e2e8f0',
+            background: 'var(--border)',
             margin: '0 12px',
           }}
         />
-        <span style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap' }}>
+        <span style={{ fontWeight: 600, color: 'var(--fg)', whiteSpace: 'nowrap' }}>
           {uptimePercentage.toFixed(2)} % uptime
         </span>
         <div
           style={{
             flex: 1,
             height: '1px',
-            background: '#e2e8f0',
+            background: 'var(--border)',
             margin: '0 12px',
           }}
         />

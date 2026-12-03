@@ -461,8 +461,7 @@ export const adminService = {
       query = query.eq('post_type', postType as 'thread' | 'product');
     }
 
-    const orderCol = sortBy === 'last_app_version' ? 'last_app_version' : 'created_at';
-    query = query.order(orderCol, { ascending: false, nullsFirst: false }).range(offset, offset + limit - 1);
+    query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
 
     const { data, error, count } = await query;
     if (error) throw error;

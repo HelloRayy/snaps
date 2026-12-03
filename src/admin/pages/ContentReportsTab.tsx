@@ -1,3 +1,4 @@
+import { AlertCircle, AlertTriangle, Check, ChevronLeft, ChevronRight, Circle, Copy, ExternalLink, Eye, Image, Loader2, RefreshCw, Search, Shield, ShieldAlert, Trash2, X } from 'lucide-react';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { adminService, type MarketPostRow, type ProfileRow } from '../services/adminService';
 import { UserAvatar } from '../components/UserAvatar';
@@ -69,40 +70,40 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
     if (r.includes('ketentuan') || r.includes('sekolah') || r.includes('aturan')) {
       return {
         label: 'Aturan Sekolah',
-        icon: 'fa-shield-halved',
-        bg: '#fef3c7',
-        color: '#92400e', // Contrast ratio > 5.5:1 (WCAG AA pass)
+        Icon: Shield,
+        bg: 'var(--warning-soft)',
+        color: 'var(--warning-text)',
       };
     }
     if (r.includes('kasar') || r.includes('pantas') || r.includes('ujaran') || r.includes('provokatif')) {
       return {
         label: 'Ujaran Kasar',
-        icon: 'fa-triangle-exclamation',
-        bg: '#fee2e2',
-        color: '#b91c1c', // Contrast ratio > 5.8:1 (WCAG AA pass)
+        Icon: AlertTriangle,
+        bg: 'var(--danger-soft)',
+        color: 'var(--danger-text)',
       };
     }
     if (r.includes('penipuan') || r.includes('palsu') || r.includes('fiktif')) {
       return {
         label: 'Dugaan Penipuan',
-        icon: 'fa-handcuffs',
-        bg: '#fee2e2',
-        color: '#991b1b', // Contrast ratio > 7.1:1 (WCAG AAA pass)
+        Icon: ShieldAlert,
+        bg: 'var(--danger-soft)',
+        color: 'var(--danger-text)',
       };
     }
     if (r.includes('spam') || r.includes('duplikasi')) {
       return {
         label: 'Spam / Duplikasi',
-        icon: 'fa-clone',
-        bg: '#f3e8ff',
-        color: '#6b21a8', // Contrast ratio > 6.2:1 (WCAG AA pass)
+        Icon: Copy,
+        bg: 'var(--raised)',
+        color: 'var(--fg-muted)',
       };
     }
     return {
       label: 'Pelanggaran Konten',
-      icon: 'fa-circle-exclamation',
-      bg: '#e0e7ff',
-      color: '#1d4ed8', // Contrast ratio > 6.0:1 (WCAG AA pass)
+      Icon: AlertCircle,
+      bg: 'var(--select-soft)',
+      color: 'var(--select-text)',
     };
   };
 
@@ -323,7 +324,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
         .reports-tab-switch {
           display: inline-flex;
           align-items: center;
-          background: #f1f3f5;
+          background: var(--raised);
           padding: 3px;
           border-radius: var(--m-radius-sm, 6px);
           gap: 2px;
@@ -344,12 +345,12 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
           transition: all 120ms ease;
         }
         .reports-tab-item:hover {
-          color: var(--ads-text, #172b4d);
-          background: var(--ads-surface-hovered, #f1f2f4);
+          color: var(--ads-text, var(--fg));
+          background: var(--ads-surface-hovered, var(--subtle));
         }
         .reports-tab-item.active {
-          background: #ffffff;
-          color: var(--ads-brand, #0c66e4);
+          background: var(--surface);
+          color: var(--ads-brand, var(--select-text));
           font-weight: 600;
           box-shadow: 0 1px 2px rgba(9, 30, 66, 0.08);
         }
@@ -363,29 +364,29 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
           border-radius: 3px;
           font-size: 11px;
           font-weight: 700;
-          background: #f1f2f4;
+          background: var(--subtle);
           color: #44546f;
           line-height: 1;
         }
         .reports-tab-item.active .reports-tab-badge {
-          background: #e9f2ff;
-          color: #0c66e4;
+          background: var(--select-soft);
+          color: var(--select-text);
         }
 
         /* CoolAdmin Native Table Data Feature & Row Alignments */
-        body.app .m-table th {
+        body.app .w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft th {
           padding: 10px 14px;
         }
-        body.app .m-table td {
+        body.app .w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft td {
           padding: 12px 14px;
         }
       `}</style>
 
       {/* 1. Page Header (CoolAdmin Pattern) */}
-      <div className="page-header d-flex flex-wrap align-items-center justify-content-between mb-4">
-        <div className="page-header__title">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 [&_h1]:text-[22px] [&_h1]:font-medium [&_h1]:tracking-[-0.02em] [&_h1]:text-fg [&_.subtitle]:text-[13px] [&_.subtitle]:text-fg-muted [&_.subtitle]:mt-0.5 flex flex-wrap items-center justify-between mb-4">
+        <div className="text-[22px] font-medium tracking-[-0.02em] text-fg">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--m-text, #1f2937)', margin: 0 }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--m-text, var(--fg))', margin: 0 }}>
               Laporan Konten
             </h2>
             {pendingCount > 0 && (
@@ -398,8 +399,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   borderRadius: '999px',
                   fontSize: '11px',
                   fontWeight: 600,
-                  background: '#fef3c7',
-                  color: '#92400e', // Contrast ratio > 5.5:1 (WCAG AA pass)
+                  background: 'var(--warning-soft)',
+                  color: 'var(--warning-text)', // Contrast ratio > 5.5:1 (WCAG AA pass)
                   border: '1px solid #fde68a',
                   lineHeight: 1,
                 }}
@@ -408,14 +409,14 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
               </span>
             )}
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748b' }}>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--fg-muted)' }}>
             Tinjau aduan pelanggaran konten, teks, atau postingan mencurigakan dari siswa SMKN 8
           </p>
         </div>
-        <div className="page-header__actions">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="m-btn m-btn--ghost"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
             onClick={fetchReports}
             disabled={isLoading}
             style={{
@@ -428,7 +429,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
               gap: '6px',
             }}
           >
-            <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`}></i>
+            <RefreshCw className={`w-3.5 h-3.5 inline-block shrink-0 ${isLoading ? "animate-spin" : ""}`} />
             Segarkan
           </button>
         </div>
@@ -441,9 +442,9 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             marginBottom: '16px',
             padding: '10px 14px',
             borderRadius: 'var(--m-radius-sm, 6px)',
-            background: feedbackMsg.type === 'success' ? 'var(--m-success-soft, #ecfdf5)' : 'var(--m-danger-soft, #fef2f2)',
-            color: feedbackMsg.type === 'success' ? 'var(--m-success, #10b981)' : 'var(--m-danger, #ef4444)',
-            border: `1px solid ${feedbackMsg.type === 'success' ? '#a7f3d0' : '#fecdd3'}`,
+            background: feedbackMsg.type === 'success' ? 'var(--m-success-soft, var(--success-soft))' : 'var(--m-danger-soft, var(--danger-soft))',
+            color: feedbackMsg.type === 'success' ? 'var(--m-success, #10b981)' : 'var(--m-danger, var(--danger-text))',
+            border: `1px solid ${feedbackMsg.type === 'success' ? 'var(--success-soft)' : '#fecdd3'}`,
             fontSize: '12.5px',
             fontWeight: 500,
             display: 'flex',
@@ -451,19 +452,15 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             gap: '8px',
           }}
         >
-          <i
-            className={`fa-solid ${
-              feedbackMsg.type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'
-            }`}
-          ></i>
+          <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
           <span>{feedbackMsg.text}</span>
         </div>
       )}
 
-      {/* 2. Main Data Card (CoolAdmin m-card) */}
-      <section className="m-card">
+      {/* 2. Main Data Card (CoolAdmin rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg) */}
+      <section className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg">
         {/* Header Toolbar */}
-        <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
+        <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border-soft flex flex-wrap items-center justify-between">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {/* Search Input */}
             <div style={{ position: 'relative', width: '260px' }}>
@@ -477,24 +474,21 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   width: '100%',
                   height: '36px',
                   borderRadius: 'var(--m-radius-sm, 6px)',
-                  border: '1px solid var(--m-border, #e4e7ec)',
+                  border: '1px solid var(--m-border, var(--border))',
                   padding: '0 28px 0 32px',
                   fontSize: '12.5px',
-                  color: 'var(--m-text, #1f2937)',
-                  background: '#ffffff',
+                  color: 'var(--m-text, var(--fg))',
+                  background: 'var(--surface)',
                 }}
               />
-              <i
-                className="fa-solid fa-magnifying-glass"
-                style={{
+              <Search className="w-3.5 h-3.5 inline-block shrink-0" style={{
                   position: 'absolute',
                   left: '11px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   fontSize: '12px',
-                }}
-              ></i>
+                }} />
               {search && (
                 <button
                   type="button"
@@ -506,14 +500,14 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                     transform: 'translateY(-50%)',
                     background: 'transparent',
                     border: 0,
-                    color: '#64748b',
+                    color: 'var(--fg-muted)',
                     cursor: 'pointer',
                     fontSize: '11px',
                     padding: '2px',
                   }}
                   title="Hapus pencarian"
                 >
-                  <i className="fa-solid fa-xmark"></i>
+                  <X className="w-3.5 h-3.5 inline-block shrink-0" />
                 </button>
               )}
             </div>
@@ -555,14 +549,14 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             </div>
           </div>
 
-          <div style={{ fontSize: '12px', color: '#64748b' }}>
+          <div style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
             Total: <b>{filteredReports.length}</b> dari {totalCount} aduan
           </div>
         </header>
 
-        {/* Data Table (CoolAdmin m-table) */}
-        <div className="table-responsive">
-          <table className="m-table">
+        {/* Data Table (CoolAdmin w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft) */}
+        <div className="w-full overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
             <thead>
               <tr>
                 <th style={{ width: '60px' }}>Tiket</th>
@@ -576,18 +570,18 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '36px 0', color: '#64748b' }}>
-                    <i className="fa-solid fa-arrows-rotate fa-spin" style={{ marginRight: '8px' }}></i>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '36px 0', color: 'var(--fg-muted)' }}>
+                    <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
                     Memuat data aduan...
                   </td>
                 </tr>
               ) : filteredReports.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-                    <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--m-text, #1f2937)' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '40px 0', color: 'var(--fg-muted)' }}>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--m-text, var(--fg))' }}>
                       Tidak Ada Laporan Ditemukan
                     </div>
-                    <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '4px' }}>
+                    <div style={{ fontSize: '12.5px', color: 'var(--fg-muted)', marginTop: '4px' }}>
                       {search
                         ? `Tidak ada laporan yang cocok dengan kata kunci "${search}"`
                         : 'Semua konten aman pada filter ini.'}
@@ -615,14 +609,14 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                             type="button"
                             onClick={(e) => handleCopyTicket(report.id, e)}
                             style={{
-                              background: 'var(--m-surface-2, #f8fafc)',
-                              border: '1px solid var(--m-border, #e4e7ec)',
+                              background: 'var(--m-surface-2, var(--subtle))',
+                              border: '1px solid var(--m-border, var(--border))',
                               borderRadius: '4px',
                               padding: '1px 6px',
                               fontSize: '11px',
                               fontWeight: 600,
                               fontFamily: 'monospace',
-                              color: 'var(--m-text, #1f2937)',
+                              color: 'var(--m-text, var(--fg))',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -630,18 +624,10 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                             }}
                           >
                             <span>#{ticketNumber}</span>
-                            <i
-                              className={`fa-solid ${
-                                copiedId === report.id ? 'fa-check' : 'fa-copy'
-                              }`}
-                              style={{
-                                fontSize: '9px',
-                                color: copiedId === report.id ? '#059669' : '#64748b',
-                              }}
-                            ></i>
+                            <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                           </button>
                         </AdminTooltip>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                           {formatRelativeTime(report.createdAt)}
                         </div>
                       </td>
@@ -655,8 +641,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                                 width: '38px',
                                 height: '38px',
                                 borderRadius: '6px',
-                                background: 'var(--m-surface-2, #f8fafc)',
-                                border: '1px solid var(--m-border, #e4e7ec)',
+                                background: 'var(--m-surface-2, var(--subtle))',
+                                border: '1px solid var(--m-border, var(--border))',
                                 overflow: 'hidden',
                                 flexShrink: 0,
                                 display: 'flex',
@@ -674,7 +660,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                                   onError={(e) => (e.currentTarget.style.display = 'none')}
                                 />
                               ) : (
-                                <i className="fa-solid fa-image" style={{ color: '#64748b', fontSize: '14px' }}></i>
+                                <Image className="w-3.5 h-3.5 inline-block shrink-0" style={{ color: 'var(--fg-muted)', fontSize: '14px' }} />
                               )}
                             </div>
                             <div style={{ minWidth: 0 }}>
@@ -682,7 +668,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                                 style={{
                                   fontSize: '13px',
                                   fontWeight: 600,
-                                  color: 'var(--m-text, #1f2937)',
+                                  color: 'var(--m-text, var(--fg))',
                                   whiteSpace: 'nowrap',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
@@ -692,13 +678,13 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                               >
                                 {report.post.title || 'Postingan Tanpa Judul'}
                               </div>
-                              <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '1px' }}>
+                              <div style={{ fontSize: '11.5px', color: 'var(--fg-muted)', marginTop: '1px' }}>
                                 Seller: @{report.post.seller?.username || 'user'}
                               </div>
                             </div>
                           </div>
                         ) : (
-                          <div style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--fg-muted)', fontStyle: 'italic' }}>
                             Konten sudah dihapus
                           </div>
                         )}
@@ -722,13 +708,13 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                               lineHeight: 1.2,
                             }}
                           >
-                            <i className={`fa-solid ${categoryBadge.icon}`} style={{ fontSize: '10px' }}></i>
+                            <categoryBadge.Icon className="w-3 h-3 shrink-0" />
                             {categoryBadge.label}
                           </span>
                           <div
                             style={{
                               fontSize: '12px',
-                              color: 'var(--m-text-muted, #475569)',
+                              color: 'var(--m-text-muted, var(--fg-muted))',
                               lineHeight: 1.35,
                               display: '-webkit-box',
                               WebkitLineClamp: 2,
@@ -752,13 +738,13 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                             role={report.reporters[0]?.role}
                           />
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--m-text, #1f2937)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--m-text, var(--fg))', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {report.reporters[0]?.fullName}
                             </div>
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>
+                            <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                               @{report.reporters[0]?.username}
                               {report.reporterCount > 1 && (
-                                <span style={{ marginLeft: '4px', color: '#92400e', fontWeight: 600 }}>
+                                <span style={{ marginLeft: '4px', color: 'var(--warning-text)', fontWeight: 600 }}>
                                   (+{report.reporterCount - 1})
                                 </span>
                               )}
@@ -770,15 +756,15 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                       {/* Col 5: Status (Atlassian Lozenges) */}
                       <td>
                         {report.status === 'pending' ? (
-                          <span className="ads-lozenge ads-lozenge-warning">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning-soft text-warning-text">
                             Perlu Tindakan
                           </span>
                         ) : report.status === 'resolved' ? (
-                          <span className="ads-lozenge ads-lozenge-success">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-soft text-success-text">
                             Selesai
                           </span>
                         ) : (
-                          <span className="ads-lozenge ads-lozenge-default">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-raised text-fg-muted">
                             Diabaikan
                           </span>
                         )}
@@ -794,7 +780,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                               className="item"
                               onClick={() => setSelectedReport(report)}
                             >
-                              <i className="fa-solid fa-eye"></i>
+                              <Eye className="w-3.5 h-3.5 inline-block shrink-0" />
                             </button>
                           </AdminTooltip>
 
@@ -807,7 +793,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                                 onClick={(e) => handleResolve(report.id, e)}
                                 style={{ color: 'var(--m-success, #10b981)' }}
                               >
-                                <i className="fa-solid fa-check"></i>
+                                <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                               </button>
                             </AdminTooltip>
                           )}
@@ -819,9 +805,9 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                                 type="button"
                                 className="item"
                                 onClick={() => setConfirmTakedownTarget(report)}
-                                style={{ color: 'var(--m-danger, #ef4444)' }}
+                                style={{ color: 'var(--m-danger, var(--danger-text))' }}
                               >
-                                <i className="fa-solid fa-trash-can"></i>
+                                <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                               </button>
                             </AdminTooltip>
                           )}
@@ -844,12 +830,12 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
               justifyContent: 'space-between',
               paddingTop: '16px',
               marginTop: '8px',
-              borderTop: '1px solid #f1f3f5',
+              borderTop: '1px solid var(--raised)',
               flexWrap: 'wrap',
               gap: '10px',
             }}
           >
-            <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+            <div style={{ fontSize: '12.5px', color: 'var(--fg-muted)' }}>
               Halaman {page} dari {totalPages} &bull; Menampilkan{' '}
               <b>
                 {paginatedReports.length > 0 ? (page - 1) * pageSize + 1 : 0} -{' '}
@@ -860,23 +846,23 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
               >
-                <i className="fa-solid fa-chevron-left" style={{ marginRight: '6px' }}></i>
+                <ChevronLeft className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginRight: '6px' }} />
                 Sebelumnya
               </button>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
               >
                 Selanjutnya
-                <i className="fa-solid fa-chevron-right" style={{ marginLeft: '6px' }}></i>
+                <ChevronRight className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginLeft: '6px' }} />
               </button>
             </div>
           </div>
@@ -888,7 +874,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
         {selectedReport && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: 'var(--m-radius, 10px)',
               padding: '22px',
               maxWidth: '600px',
@@ -904,23 +890,23 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderBottom: '1px solid var(--m-divider, #f1f3f5)',
+                borderBottom: '1px solid var(--m-divider, var(--raised))',
                 paddingBottom: '12px',
                 marginBottom: '16px',
               }}
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--m-text, #1f2937)' }}>
+                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--m-text, var(--fg))' }}>
                     Tinjau Laporan Konten
                   </h3>
                   <span
-                    className={`ads-lozenge ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${
                       selectedReport.status === 'pending'
-                        ? 'ads-lozenge-warning'
+                        ? 'bg-warning-soft text-warning-text'
                         : selectedReport.status === 'resolved'
-                        ? 'ads-lozenge-success'
-                        : 'ads-lozenge-default'
+                        ? 'bg-success-soft text-success-text'
+                        : 'bg-raised text-fg-muted'
                     }`}
                   >
                     {selectedReport.status === 'pending'
@@ -930,7 +916,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                       : 'Diabaikan'}
                   </span>
                 </div>
-                <span style={{ fontSize: '11.5px', color: '#64748b', marginTop: '2px', display: 'block' }}>
+                <span style={{ fontSize: '11.5px', color: 'var(--fg-muted)', marginTop: '2px', display: 'block' }}>
                   ID Tiket: <code>{selectedReport.id}</code> &bull; Total {selectedReport.reporterCount} siswa melapor
                 </span>
               </div>
@@ -941,19 +927,19 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   background: 'transparent',
                   border: 0,
                   fontSize: '16px',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   cursor: 'pointer',
                   padding: '4px',
                 }}
               >
-                <i className="fa-solid fa-xmark"></i>
+                <X className="w-3.5 h-3.5 inline-block shrink-0" />
               </button>
             </div>
 
             {/* Informasi Alasan Aduan */}
             <div
               style={{
-                background: 'var(--m-danger-soft, #fef2f2)',
+                background: 'var(--m-danger-soft, var(--danger-soft))',
                 border: '1px solid #fecdd3',
                 borderRadius: '6px',
                 padding: '12px',
@@ -964,13 +950,13 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                 style={{
                   fontSize: '13px',
                   fontWeight: 600,
-                  color: '#991b1b',
+                  color: 'var(--danger-text)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
                 }}
               >
-                <i className="fa-solid fa-triangle-exclamation"></i>
+                <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" />
                 {selectedReport.reason}
               </div>
               <div style={{ fontSize: '12px', color: '#7f1d1d', marginTop: '4px', lineHeight: 1.45 }}>
@@ -982,8 +968,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
             {selectedReport.post && (
               <div
                 style={{
-                  background: 'var(--m-surface-2, #f8fafc)',
-                  border: '1px solid var(--m-border, #e4e7ec)',
+                  background: 'var(--m-surface-2, var(--subtle))',
+                  border: '1px solid var(--m-border, var(--border))',
                   borderRadius: '6px',
                   padding: '12px',
                   marginBottom: '16px',
@@ -994,7 +980,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                     fontSize: '11px',
                     fontWeight: 600,
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'var(--fg-muted)',
                     marginBottom: '6px',
                   }}
                 >
@@ -1002,21 +988,21 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--m-text, #1f2937)' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--m-text, var(--fg))' }}>
                       {selectedReport.post.title || 'Postingan Tanpa Judul'}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--m-text-muted, #475569)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '11.5px', color: 'var(--m-text-muted, var(--fg-muted))', marginTop: '2px' }}>
                       Seller: @{selectedReport.post.seller?.username || 'user'} &bull; Kategori:{' '}
                       {selectedReport.post.category || 'Umum'}
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="m-btn m-btn--ghost"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                     onClick={() => setInspectingPost(selectedReport.post!)}
                     style={{ height: '30px', fontSize: '11.5px', padding: '0 10px', flexShrink: 0 }}
                   >
-                    <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '10px', marginRight: '4px' }}></i>
+                    <ExternalLink className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '10px', marginRight: '4px' }} />
                     Preview
                   </button>
                 </div>
@@ -1030,7 +1016,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   fontSize: '11px',
                   fontWeight: 600,
                   textTransform: 'uppercase',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                   letterSpacing: '0.04em',
                 }}
@@ -1042,8 +1028,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   <div
                     key={rep.id}
                     style={{
-                      background: '#ffffff',
-                      border: '1px solid var(--m-border, #e4e7ec)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--m-border, var(--border))',
                       borderRadius: '6px',
                       padding: '10px 12px',
                     }}
@@ -1068,7 +1054,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                             style={{
                               fontSize: '12.5px',
                               fontWeight: 600,
-                              color: 'var(--m-text, #1f2937)',
+                              color: 'var(--m-text, var(--fg))',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '6px',
@@ -1079,8 +1065,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                               <span
                                 style={{
                                   fontSize: '10px',
-                                  color: '#1d4ed8',
-                                  background: '#e0e7ff',
+                                  color: 'var(--select-text)',
+                                  background: 'var(--select-soft)',
                                   padding: '1px 5px',
                                   borderRadius: '3px',
                                   fontWeight: 600,
@@ -1090,18 +1076,18 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                               </span>
                             )}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#64748b' }}>
+                          <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                             @{rep.username}
                           </div>
                         </div>
                       </div>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>{rep.reportedAt}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>{rep.reportedAt}</span>
                     </div>
                     <div
                       style={{
                         fontSize: '11.5px',
-                        color: 'var(--m-text-muted, #475569)',
-                        background: 'var(--m-surface-2, #f8fafc)',
+                        color: 'var(--m-text-muted, var(--fg-muted))',
+                        background: 'var(--m-surface-2, var(--subtle))',
                         padding: '6px 8px',
                         borderRadius: '4px',
                         marginTop: '4px',
@@ -1120,7 +1106,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderTop: '1px solid var(--m-divider, #f1f3f5)',
+                borderTop: '1px solid var(--m-divider, var(--raised))',
                 paddingTop: '14px',
                 flexWrap: 'wrap',
                 gap: '8px',
@@ -1130,7 +1116,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                 {selectedReport.status === 'pending' && (
                   <button
                     type="button"
-                    className="m-btn m-btn--ghost"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                     onClick={() => handleDismiss(selectedReport.id)}
                     style={{ height: '34px', fontSize: '12px' }}
                   >
@@ -1147,7 +1133,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                       fontSize: '12px',
                       fontWeight: 600,
                       background: 'var(--m-success, #10b981)',
-                      color: '#ffffff',
+                      color: 'var(--surface)',
                       border: 0,
                       borderRadius: 'var(--m-radius-sm, 6px)',
                       cursor: 'pointer',
@@ -1156,7 +1142,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                       gap: '5px',
                     }}
                   >
-                    <i className="fa-solid fa-check"></i>
+                    <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                     Tandai Selesai
                   </button>
                 )}
@@ -1171,8 +1157,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                     padding: '0 14px',
                     fontSize: '12px',
                     fontWeight: 600,
-                    background: 'var(--m-danger, #ef4444)',
-                    color: '#ffffff',
+                    background: 'var(--m-danger, var(--danger-text))',
+                    color: 'var(--surface)',
                     border: 0,
                     borderRadius: 'var(--m-radius-sm, 6px)',
                     cursor: 'pointer',
@@ -1181,7 +1167,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                     gap: '5px',
                   }}
                 >
-                  <i className="fa-solid fa-trash-can"></i>
+                  <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                   Takedown Konten
                 </button>
               )}
@@ -1214,7 +1200,7 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
         {confirmTakedownTarget && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: 'var(--m-radius, 10px)',
               padding: '22px',
               maxWidth: '460px',
@@ -1228,8 +1214,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   width: '40px',
                   height: '40px',
                   borderRadius: '50%',
-                  background: 'var(--m-danger-soft, #fef2f2)',
-                  color: 'var(--m-danger, #ef4444)',
+                  background: 'var(--m-danger-soft, var(--danger-soft))',
+                  color: 'var(--m-danger, var(--danger-text))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1237,13 +1223,13 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   flexShrink: 0,
                 }}
               >
-                <i className="fa-solid fa-triangle-exclamation"></i>
+                <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--m-text, #1f2937)' }}>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--m-text, var(--fg))' }}>
                   Konfirmasi Takedown Konten
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Aksi penghapusan postingan permanen dari feed
                 </span>
               </div>
@@ -1251,31 +1237,31 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
 
             <div
               style={{
-                background: 'var(--m-surface-2, #f8fafc)',
-                border: '1px solid var(--m-border, #e4e7ec)',
+                background: 'var(--m-surface-2, var(--subtle))',
+                border: '1px solid var(--m-border, var(--border))',
                 borderRadius: '6px',
                 padding: '10px 12px',
                 marginBottom: '14px',
               }}
             >
-              <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--m-text, #1f2937)' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--m-text, var(--fg))' }}>
                 {confirmTakedownTarget.post?.title || 'Postingan Tanpa Judul'}
               </div>
-              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--fg-muted)', marginTop: '2px' }}>
                 Seller: @{confirmTakedownTarget.post?.seller?.username || 'user'}
               </div>
             </div>
 
-            <p style={{ fontSize: '12.5px', color: 'var(--m-text-muted, #475569)', lineHeight: 1.45, margin: '0 0 18px' }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--m-text-muted, var(--fg-muted))', lineHeight: 1.45, margin: '0 0 18px' }}>
               Apakah Anda yakin ingin menghapus postingan ini? Postingan akan{' '}
-              <strong style={{ color: '#b91c1c' }}>dihapus permanen</strong> dan tiket laporan
+              <strong style={{ color: 'var(--danger-text)' }}>dihapus permanen</strong> dan tiket laporan
               akan ditandai selesai.
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setConfirmTakedownTarget(null)}
                 disabled={isProcessing}
                 style={{ height: '34px', fontSize: '12px' }}
@@ -1291,8 +1277,8 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
                   padding: '0 14px',
                   fontSize: '12px',
                   fontWeight: 600,
-                  background: 'var(--m-danger, #ef4444)',
-                  color: '#ffffff',
+                  background: 'var(--m-danger, var(--danger-text))',
+                  color: 'var(--surface)',
                   border: 0,
                   borderRadius: 'var(--m-radius-sm, 6px)',
                   cursor: isProcessing ? 'not-allowed' : 'pointer',
@@ -1303,12 +1289,12 @@ export function ContentReportsTab({ isActive = true }: ContentReportsTabProps) {
               >
                 {isProcessing ? (
                   <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                     Memproses...
                   </>
                 ) : (
                   <>
-                    <i className="fa-solid fa-trash-can"></i>
+                    <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                     Ya, Hapus Postingan
                   </>
                 )}
