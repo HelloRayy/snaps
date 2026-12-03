@@ -263,63 +263,43 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
               <thead>
                 <tr>
+                  <th style={{ width: '240px' }}>Penulis</th>
                   <th>Konten / Postingan</th>
-                  <th>Penulis</th>
-                  <th className="num">Aksi</th>
+                  <th style={{ width: '130px' }}>Waktu</th>
+                  <th className="num" style={{ width: '96px' }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={3} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
+                    <td colSpan={4} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                       <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
                       Memuat postingan feed...
                     </td>
                   </tr>
                 ) : posts.length === 0 ? (
                   <tr>
-                    <td colSpan={3} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
+                    <td colSpan={4} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                       Tidak ada postingan yang sesuai filter.
                     </td>
                   </tr>
                 ) : (
                   posts.map((post) => {
-                    const mainText = post.title || post.caption || post.description || 'Tanpa teks';
-                    const subText =
-                      post.title && (post.caption || post.description)
-                        ? post.caption || post.description
-                        : null;
+                    const mainText = (post.title || post.caption || post.description || 'Tanpa teks').trim();
+                    const rawSub = (post.caption || post.description || '').trim();
+                    const subText = rawSub && rawSub !== mainText ? rawSub : null;
                     const thumbUrl = post.images && post.images.length > 0 ? post.images[0] : null;
+                    const timeLabel = post.created_at
+                      ? new Date(post.created_at).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '-';
 
                     return (
                     <tr key={post.id} className="hover:bg-raised/40 transition-colors">
-                      <td>
-                        <div className="flex items-start gap-3">
-                          {thumbUrl && (
-                            <img
-                              src={thumbUrl}
-                              alt=""
-                              loading="lazy"
-                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-border-soft bg-raised"
-                            />
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <div className="font-semibold text-fg line-clamp-2">
-                              {mainText}
-                            </div>
-                            {subText && (
-                              <div className="text-[12px] text-fg-muted line-clamp-1 mt-0.5">
-                                {subText}
-                              </div>
-                            )}
-                            {post.price != null && post.price > 0 && (
-                              <div className="text-[11.5px] font-medium text-fg-muted mt-0.5 tabular-nums">
-                                {formatPrice(post.price)}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
                       <td>
                         <div className="flex items-center gap-2.5">
                           <UserAvatar
@@ -338,6 +318,36 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                             </div>
                           </div>
                         </div>
+                      </td>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          {thumbUrl && (
+                            <img
+                              src={thumbUrl}
+                              alt=""
+                              loading="lazy"
+                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-border-soft bg-raised"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-fg line-clamp-2">
+                              {mainText}
+                            </div>
+                            {subText && (
+                              <div className="text-[12px] text-fg-muted line-clamp-1 mt-0.5">
+                                {subText}
+                              </div>
+                            )}
+                            {post.price != null && post.price > 0 && (
+                              <div className="text-[11.5px] font-medium text-fg-muted mt-0.5 tabular-nums">
+                                {formatPrice(post.price)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="text-[12px] text-fg-muted whitespace-nowrap">
+                        {timeLabel}
                       </td>
                       <td className="num">
                         <div className="table-data-feature">
