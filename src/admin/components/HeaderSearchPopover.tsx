@@ -80,9 +80,12 @@ export function HeaderSearchPopover({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="text-[13px] font-medium text-fg truncate">
-                        {user.full_name || 'Tanpa Nama'}
+                        {(user as ProfileRow & { official_name?: string }).official_name || user.full_name || 'Tanpa Nama'}
                       </div>
                       <div className="text-[11px] text-fg-muted truncate">
+                        {(user as ProfileRow & { official_name?: string }).official_name && user.full_name
+                          ? `${user.full_name} · `
+                          : ''}
                         @{user.username || 'user'}
                         {user.nis ? ` · NIS ${user.nis}` : ''}
                         {user.class_group ? ` · ${user.class_group}` : ''}

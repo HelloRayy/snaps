@@ -696,11 +696,17 @@ export const adminService = {
     }
 
     try {
-      const [usersRes, postsRes, spotsRes] = await Promise.all([
+      const [usersRes, registryRes, postsRes, spotsRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, full_name, username, nis, avatar_url, role, class_group, created_at')
           .or(`full_name.ilike.%${cleanQuery}%,username.ilike.%${cleanQuery}%,nis.ilike.%${cleanQuery}%,class_group.ilike.%${cleanQuery}%`)
+          .limit(6),
+        (supabase as any)
+          .from('student_registry')
+          .select('nis, full_name, class_group, claimed_profile:profiles!claimed_by(id, full_name, username, nis, avatar_url, role, class_group, created_at)')
+          .or(`full_name.ilike.%${cleanQuery}%,nis.ilike.%${cleanQuery}%`)
+          .not('claimed_by', 'is', null)
           .limit(6),
         supabase
           .from('market_posts')
@@ -730,8 +736,25 @@ export const adminService = {
           .limit(4),
       ]);
 
+      const userMap = new Map<string, ProfileRow & { official_name?: string }>();
+      for (const u of (usersRes.data as ProfileRow[]) || []) {
+        userMap.set(u.id, u);
+      }
+      for (const reg of (registryRes.data as any[]) || []) {
+        const cp = reg.claimed_profile as ProfileRow | null;
+        if (cp && cp.id) {
+          const existing = userMap.get(cp.id);
+          userMap.set(cp.id, {
+            ...(existing || cp),
+            nis: cp.nis || reg.nis,
+            class_group: cp.class_group || reg.class_group,
+            official_name: reg.full_name,
+          });
+        }
+      }
+
       return {
-        users: (usersRes.data as ProfileRow[]) || [],
+        users: Array.from(userMap.values()).slice(0, 6),
         posts: (postsRes.data as (MarketPostRow & { seller?: ProfileRow | null })[]) || [],
         spots: (spotsRes.data as SchoolMeetingPointRow[]) || [],
       };
