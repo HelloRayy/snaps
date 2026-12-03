@@ -349,7 +349,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
           {/* Top Controls & Settings Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
             {/* Card 1: Saklar Global Fitur */}
-            <div className="xl:col-span-4">
+            <div>
               <div
                 className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
@@ -413,23 +413,28 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                   >
                     Proteksi 1 HP Dibatasi
                   </label>
-                  <div className="form-check form-switch" style={{ margin: 0, paddingLeft: '2.8em' }}>
-                    <input
-                      id="global-limit-switch"
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      checked={isEnabled}
-                      onChange={(e) => setIsEnabled(e.target.checked)}
-                      style={{ cursor: 'pointer', width: '2.5em', height: '1.25em' }}
+                  <button
+                    id="global-limit-switch"
+                    type="button"
+                    role="switch"
+                    aria-checked={isEnabled}
+                    onClick={() => setIsEnabled(!isEnabled)}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                      isEnabled ? 'bg-[#3D38F5]' : 'bg-raised border-border-soft'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                        isEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
                     />
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>
 
             {/* Card 2: Batas Kuota per Perangkat */}
-            <div className="xl:col-span-4">
+            <div>
               <div
                 className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
                 style={{
