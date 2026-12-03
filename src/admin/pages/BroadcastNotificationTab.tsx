@@ -282,26 +282,20 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 <label className="block font-semibold text-fg mb-1.5" style={{ fontSize: '13px', color: 'var(--fg)' }}>
                   Target Penerima Notifikasi
                 </label>
-                <div className="flex gap-2">
+                <div className="inline-flex p-1 rounded-xl bg-raised border border-border-soft gap-1">
                   <button
                     type="button"
                     onClick={() => {
                       setTargetType('all');
                       setSelectedUser(null);
                     }}
-                    className={`btn btn-sm ${
-                      targetType === 'all' ? 'btn-primary' : 'btn-outline-secondary'
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-all cursor-pointer ${
+                      targetType === 'all'
+                        ? 'bg-surface text-fg shadow-sm border border-border'
+                        : 'text-fg-muted hover:text-fg border border-transparent'
                     }`}
-                    style={{
-                      borderRadius: '8px',
-                      padding: '6px 14px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      backgroundColor: targetType === 'all' ? 'var(--select-text)' : 'transparent',
-                      borderColor: targetType === 'all' ? 'var(--select-text)' : 'var(--border)',
-                    }}
                   >
-                    <Users className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> Semua Siswa
+                    <Users className="w-3.5 h-3.5 shrink-0" /> Semua Siswa
                   </button>
 
                   <button
@@ -310,37 +304,25 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                       setTargetType('specific_class');
                       setSelectedUser(null);
                     }}
-                    className={`btn btn-sm ${
-                      targetType === 'specific_class' ? 'btn-primary' : 'btn-outline-secondary'
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-all cursor-pointer ${
+                      targetType === 'specific_class'
+                        ? 'bg-surface text-fg shadow-sm border border-border'
+                        : 'text-fg-muted hover:text-fg border border-transparent'
                     }`}
-                    style={{
-                      borderRadius: '8px',
-                      padding: '6px 14px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      backgroundColor: targetType === 'specific_class' ? 'var(--select-text)' : 'transparent',
-                      borderColor: targetType === 'specific_class' ? 'var(--select-text)' : 'var(--border)',
-                    }}
                   >
-                    <Filter className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> Kelas Spesifik
+                    <Filter className="w-3.5 h-3.5 shrink-0" /> Kelas Spesifik
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setTargetType('single_user')}
-                    className={`btn btn-sm ${
-                      targetType === 'single_user' ? 'btn-primary' : 'btn-outline-secondary'
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-all cursor-pointer ${
+                      targetType === 'single_user'
+                        ? 'bg-surface text-fg shadow-sm border border-border'
+                        : 'text-fg-muted hover:text-fg border border-transparent'
                     }`}
-                    style={{
-                      borderRadius: '8px',
-                      padding: '6px 14px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      backgroundColor: targetType === 'single_user' ? 'var(--select-text)' : 'transparent',
-                      borderColor: targetType === 'single_user' ? 'var(--select-text)' : 'var(--border)',
-                    }}
                   >
-                    <User className="w-3.5 h-3.5 inline-block shrink-0 mr-1.5" /> 1 Pengguna
+                    <User className="w-3.5 h-3.5 shrink-0" /> 1 Pengguna
                   </button>
                 </div>
 
@@ -613,18 +595,11 @@ export function BroadcastNotificationTab({ adminProfile }: BroadcastNotification
                 </div>
               </div>
               )}
-              <div className="flex justify-content-end gap-2">
+              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn btn-primary px-4 py-2"
-                  style={{
-                    backgroundColor: 'var(--select-text)',
-                    borderColor: 'var(--select-text)',
-                    borderRadius: '8px',
-                    fontWeight: 600,
-                    fontSize: '13.5px',
-                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#3D38F5] hover:bg-[#312BD9] text-white text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
