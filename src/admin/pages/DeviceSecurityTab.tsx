@@ -265,27 +265,18 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              className="btn btn-outline-secondary"
               onClick={() => loadData(true)}
               disabled={isRefreshing}
-              style={{
-                height: '36px',
-                padding: '0 14px',
-                fontSize: '13px',
-                fontWeight: 500,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                borderRadius: '6px',
-                borderColor: 'var(--border)',
-                background: 'var(--surface)',
-                color: 'var(--fg-muted)',
-              }}
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-surface border border-border-soft text-[13px] font-medium text-fg hover:bg-raised transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isRefreshing ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <RotateCw className="w-3.5 h-3.5 inline-block shrink-0" />}
+              {isRefreshing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <RotateCw className="w-3.5 h-3.5 shrink-0" />
+              )}
               <span>{isRefreshing ? 'Memperbarui...' : 'Segarkan Data'}</span>
             </button>
           </div>
@@ -293,47 +284,20 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
       </div>
 
       {/* Sub-Navigation Tabs */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          marginBottom: '20px',
-          borderBottom: '1px solid var(--border)',
-          paddingBottom: '8px',
-        }}
-      >
+      <div className="inline-flex flex-wrap p-1 rounded-xl bg-raised border border-border-soft gap-1 mb-5">
         <button
           type="button"
           onClick={() => setSubTab('registration_limits')}
-          style={{
-            padding: '6px 12px',
-            fontSize: '13px',
-            fontWeight: 500,
-            borderRadius: '4px',
-            border: 'none',
-            background: subTab === 'registration_limits' ? 'var(--select-soft)' : 'transparent',
-            color: subTab === 'registration_limits' ? 'var(--select-text)' : 'var(--fg-muted)',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.15s ease',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
+            subTab === 'registration_limits'
+              ? 'bg-surface text-fg shadow-sm border border-border'
+              : 'text-fg-muted hover:text-fg border border-transparent'
+          }`}
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 inline-block shrink-0" />
+          <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
           <span>Batas Registrasi HP Fisik</span>
           {data?.devices && (
-            <span
-              style={{
-                fontSize: '11px',
-                background: subTab === 'registration_limits' ? '#cce0ff' : 'var(--raised)',
-                color: subTab === 'registration_limits' ? 'var(--select-text)' : '#44546f',
-                padding: '1px 6px',
-                borderRadius: '3px',
-                fontWeight: 700,
-              }}
-            >
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-raised text-fg-muted tabular-nums">
               {data.devices.length}
             </span>
           )}
@@ -342,35 +306,16 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
         <button
           type="button"
           onClick={() => setSubTab('nis_investigation')}
-          style={{
-            padding: '6px 12px',
-            fontSize: '13px',
-            fontWeight: 500,
-            borderRadius: '4px',
-            border: 'none',
-            background: subTab === 'nis_investigation' ? 'var(--select-soft)' : 'transparent',
-            color: subTab === 'nis_investigation' ? 'var(--select-text)' : 'var(--fg-muted)',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.15s ease',
-          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
+            subTab === 'nis_investigation'
+              ? 'bg-surface text-fg shadow-sm border border-border'
+              : 'text-fg-muted hover:text-fg border border-transparent'
+          }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5 inline-block shrink-0" />
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
           <span>Investigasi NIS & Alert Perangkat</span>
           {securityAlerts.length > 0 && (
-            <span
-              style={{
-                fontSize: '11px',
-                background: 'var(--danger-text)',
-                color: 'var(--surface)',
-                fontWeight: 700,
-                padding: '1px 7px',
-                borderRadius: '10px',
-                boxShadow: '0 1px 3px rgba(239, 68, 68, 0.4)',
-              }}
-            >
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-danger/20 text-danger tabular-nums">
               {securityAlerts.length} Peringatan
             </span>
           )}
@@ -380,34 +325,20 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
       {/* Feedback Alert Banner */}
       {feedbackMsg && (
         <div
-          style={{
-            marginBottom: '20px',
-            padding: '12px 18px',
-            borderRadius: '8px',
-            background: feedbackMsg.type === 'success' ? '#e0f3f1' : '#fce7f3',
-            color: feedbackMsg.type === 'success' ? 'var(--success-text)' : '#be185d',
-            fontSize: '13px',
-            fontWeight: 500,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-          }}
+          className={`mb-5 px-4 py-3 rounded-xl text-[13px] font-medium flex items-center gap-2.5 border ${
+            feedbackMsg.type === 'success'
+              ? 'bg-success/10 text-success border-success/25'
+              : 'bg-danger/10 text-danger border-danger/25'
+          }`}
         >
-          <Circle className="w-3.5 h-3.5 inline-block shrink-0" />
-          <span style={{ flex: 1 }}>{feedbackMsg.text}</span>
+          <Circle className="w-3.5 h-3.5 shrink-0" />
+          <span className="flex-1">{feedbackMsg.text}</span>
           <button
             type="button"
             onClick={() => setFeedbackMsg(null)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'inherit',
-              cursor: 'pointer',
-              opacity: 0.7,
-            }}
+            className="opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
           >
-            <X className="w-3.5 h-3.5 inline-block shrink-0" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
