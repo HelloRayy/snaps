@@ -20,7 +20,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
   const [postTypeFilter, setPostTypeFilter] = useState('all');
   const [page, setPage] = useState(1);
   const pageSize = 12;
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
 
   // Deletion / Takedown State
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -386,111 +386,119 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
           </div>
         ) : (
           /* View Mode 2: Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-2">
             {isLoading ? (
-              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: 'var(--fg-subtle)' }}>
-                <RefreshCw className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" style={{ marginRight: '8px' }} />
-                Memuat galeri feed...
-              </div>
+              Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={`grid-skeleton-${idx}`}
+                  className="rounded-xl bg-surface border border-border-soft overflow-hidden animate-pulse"
+                >
+                  <div className="h-44 bg-raised" />
+                  <div className="p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <div className="h-7 w-7 rounded-full bg-raised" />
+                      <div className="h-3 w-28 rounded bg-raised" />
+                    </div>
+                    <div className="h-3.5 w-full rounded bg-raised" />
+                    <div className="h-3 w-2/3 rounded bg-raised/70" />
+                  </div>
+                </div>
+              ))
             ) : posts.length === 0 ? (
-              <div style={{ width: '100%', textAlign: 'center', padding: '40px 0', color: 'var(--fg-subtle)' }}>
+              <div className="col-span-full text-center py-10 text-fg-subtle">
                 Tidak ada postingan yang ditemukan.
               </div>
             ) : (
               posts.map((post) => {
-                const img = Array.isArray(post.images) && post.images.length > 0 ? post.images[0] : null;
-                return (
-                  <div key={post.id}>
-                    <div
-                      style={{
-                        background: 'var(--surface)',
-                        border: '1px solid var(--border)',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: '140px',
-                          background: 'var(--subtle)',
-                          position: 'relative',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {img ? (
-                          <img
-                            src={img}
-                            alt=""
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <Image className="w-3.5 h-3.5 inline-block shrink-0" style={{ fontSize: '32px', color: 'var(--border)' }} />
-                        )}
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '8px',
-                            right: '8px',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            fontSize: '10.5px',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            background: post.post_type === 'product' ? 'var(--select-text)' : '#f97316',
-                            color: 'var(--surface)',
-                          }}
-                        >
-                          {post.post_type || 'product'}
-                        </span>
-                      </div>
-                      <div style={{ padding: '14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--fg)' }}>
-                          {post.title || 'Karya Siswa'}
-                        </div>
-                        <div style={{ fontSize: '12px', color: 'var(--fg-muted)', marginTop: '4px', flex: 1 }}>
-                          {post.caption || post.description ? `${(post.caption || post.description || '').slice(0, 60)}...` : '-'}
-                        </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            marginTop: '12px',
-                            paddingTop: '10px',
-                            borderTop: '1px solid var(--border)',
-                          }}
-                        >
-                          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--select-text)' }}>
-                            {formatPrice(post.price)}
-                          </span>
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <AdminTooltip content="Tinjau detail" placement="top">
-                              <button
-                                type="button"
-                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
-                                onClick={() => handleInspectPost(post)}
-                                style={{ height: '28px', padding: '0 8px', fontSize: '11px' }}
-                              >
-                                <Eye className="w-3.5 h-3.5 inline-block shrink-0" />
-                              </button>
-                            </AdminTooltip>
+                const images = Array.isArray(post.images) ? post.images : [];
+                const img = images.length > 0 ? images[0] : null;
+                const extraCount = images.length > 1 ? images.length - 1 : 0;
+                const mainText = (post.title || post.caption || post.description || 'Tanpa teks').trim();
+                const timeLabel = post.created_at
+                  ? new Date(post.created_at).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                    })
+                  : '';
 
-                            <AdminTooltip content="Takedown postingan" placement="top" variant="danger">
-                              <button
-                                type="button"
-                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
-                                onClick={() => setTargetPostForDelete(post)}
-                                style={{ height: '28px', padding: '0 8px', fontSize: '11px', color: 'var(--danger-text)' }}
-                              >
-                                <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
-                              </button>
-                            </AdminTooltip>
+                return (
+                  <div
+                    key={post.id}
+                    className="group rounded-xl bg-surface border border-border-soft overflow-hidden flex flex-col hover:border-border transition-colors"
+                  >
+                    <div
+                      onClick={() => handleInspectPost(post)}
+                      className="h-44 bg-raised relative flex items-center justify-center overflow-hidden cursor-pointer"
+                    >
+                      {img ? (
+                        <img
+                          src={img}
+                          alt=""
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                        />
+                      ) : (
+                        <Image className="w-7 h-7 text-fg-subtle/40" />
+                      )}
+                      {extraCount > 0 && (
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/75 text-white backdrop-blur-sm tabular-nums">
+                          +{extraCount}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-3.5 flex-1 flex flex-col gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <UserAvatar
+                          avatarUrl={post.seller?.avatar_url}
+                          name={post.seller?.real_name || post.seller?.full_name}
+                          size={28}
+                          role={post.seller?.role}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[12.5px] font-semibold text-fg truncate">
+                            {post.seller?.real_name || post.seller?.full_name || 'Siswa'}
                           </div>
+                          <div className="text-[11px] text-fg-muted truncate">
+                            @{post.seller?.username || 'user'}
+                            {post.seller?.class_group ? ` · ${post.seller.class_group}` : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-[13px] text-fg line-clamp-2 flex-1">
+                        {mainText}
+                      </div>
+
+                      {post.price != null && post.price > 0 && (
+                        <div className="text-[12px] font-semibold text-fg tabular-nums">
+                          {formatPrice(post.price)}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between pt-2.5 border-t border-border-soft">
+                        <span className="text-[11px] text-fg-subtle">{timeLabel}</span>
+                        <div className="flex items-center gap-1.5">
+                          <AdminTooltip content="Tinjau detail" placement="top">
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-raised text-fg border border-border-soft hover:bg-track transition-colors cursor-pointer"
+                              onClick={() => handleInspectPost(post)}
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+                          </AdminTooltip>
+
+                          <AdminTooltip content="Takedown postingan" placement="top" variant="danger">
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-raised border border-border-soft hover:bg-danger/15 transition-colors cursor-pointer"
+                              style={{ color: 'var(--danger-text)' }}
+                              onClick={() => setTargetPostForDelete(post)}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </AdminTooltip>
                         </div>
                       </div>
                     </div>
