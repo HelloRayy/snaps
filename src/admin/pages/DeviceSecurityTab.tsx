@@ -241,8 +241,8 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
   return (
     <div className="tab-pane fade show active" style={{ minHeight: '80vh' }}>
       {/* 1. Header Page Title & Refresh */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
-        <div className="col-12 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2
               style={{
@@ -1079,35 +1079,17 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
 
           {/* Active Security Alerts List (If Any) */}
           {securityAlerts.length > 0 && (
-            <div className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg mb-4" style={{ borderLeft: '4px solid var(--danger-text)' }}>
-              <div
-                style={{
-                  padding: '14px 20px',
-                  background: '#fff1f2',
-                  borderBottom: '1px solid #ffe4e6',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--danger-text)' }}>
+            <div className="rounded-[var(--r-card,20px)] bg-surface border border-danger/30 overflow-hidden text-fg mb-4">
+              <div className="px-5 py-3.5 bg-danger/10 border-b border-danger/20 flex items-center justify-between">
+                <div className="text-[13px] font-semibold text-danger">
                   Daftar Peringatan Keamanan Yang Membutuhkan Tindakan
                 </div>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    background: '#fecdd3',
-                    color: 'var(--danger-text)',
-                  }}
-                >
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-danger/20 text-danger">
                   LIVE ALERT
                 </span>
               </div>
 
-              <div style={{ padding: '12px 20px' }}>
+              <div className="p-4">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {securityAlerts.map((alert) => (
                     <div
@@ -1233,18 +1215,7 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSearchingNis || !searchNisInput.trim()}
-                style={{
-                  height: '38px',
-                  padding: '0 18px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  borderRadius: '6px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: 'var(--select-text)',
-                  borderColor: 'var(--select-text)',
-                }}
+                className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-[#3D38F5] hover:bg-[#312BD9] text-white text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isSearchingNis ? <Loader2 className="w-3.5 h-3.5 animate-spin inline-block shrink-0" /> : <Search className="w-3.5 h-3.5 inline-block shrink-0" />}
                 <span>{isSearchingNis ? 'Mencari...' : 'Cari NIS'}</span>
