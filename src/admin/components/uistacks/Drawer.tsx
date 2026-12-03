@@ -45,7 +45,7 @@ export function Drawer({
     <AnimatePresence>
       {open && (
         <div
-          className="admin-uistacks dark fixed inset-0 z-[9980] flex justify-end"
+          className="admin-uistacks dark !bg-transparent fixed inset-0 z-[9980] flex justify-end"
           role="dialog"
           aria-modal="true"
         >
