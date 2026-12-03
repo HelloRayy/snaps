@@ -385,8 +385,8 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
             </table>
           </div>
         ) : (
-          /* View Mode 2: Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-2">
+          /* View Mode 2: Masonry Grid (Pinterest-style) */
+          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4 mt-2">
             {isLoading ? (
               Array.from({ length: 8 }).map((_, idx) => (
                 <div
@@ -424,7 +424,7 @@ export function ContentModerationTab({ isActive = true }: ContentModerationTabPr
                 return (
                   <div
                     key={post.id}
-                    className="group rounded-xl bg-surface border border-border-soft overflow-hidden flex flex-col hover:border-border transition-colors"
+                    className="break-inside-avoid group rounded-xl bg-surface border border-border-soft overflow-hidden flex flex-col hover:border-border transition-colors"
                   >
                     <div
                       onClick={() => handleInspectPost(post)}
