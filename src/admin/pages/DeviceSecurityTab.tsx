@@ -663,22 +663,12 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
             <div className="w-full overflow-x-auto">
               <table className="table w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft align-middle" style={{ marginBottom: 0 }}>
                 <thead>
-                  <tr style={{ background: 'var(--subtle)', borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
-                      Model Perangkat & ID
-                    </th>
-                    <th style={{ width: '28%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
-                      Akun Siswa Terdaftar
-                    </th>
-                    <th style={{ width: '14%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
-                      Penggunaan Kuota
-                    </th>
-                    <th style={{ width: '12%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)' }}>
-                      Status
-                    </th>
-                    <th style={{ width: '18%', padding: '12px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--fg-muted)', textAlign: 'right' }}>
-                      Aksi Admin
-                    </th>
+                  <tr>
+                    <th style={{ width: '28%' }}>Model Perangkat & ID</th>
+                    <th style={{ width: '28%' }}>Akun Siswa Terdaftar</th>
+                    <th style={{ width: '14%' }}>Penggunaan Kuota</th>
+                    <th style={{ width: '12%' }}>Status</th>
+                    <th style={{ width: '18%', textAlign: 'right' }}>Aksi Admin</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -709,40 +699,32 @@ export function DeviceSecurityTab({ isActive = true }: DeviceSecurityTabProps) {
                       return (
                         <tr
                           key={device.device_id}
-                          style={{
-                            borderBottom: '1px solid var(--border)',
-                            background: device.is_blocked
-                              ? '#fff5f5'
+                          className={`transition-colors ${
+                            device.is_blocked
+                              ? 'bg-danger/10'
                               : device.is_whitelisted
-                              ? 'var(--success-soft)'
-                              : undefined,
-                          }}
+                                ? 'bg-success/10'
+                                : 'hover:bg-raised/40'
+                          }`}
                         >
                           <td style={{ padding: '14px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                               <div
-                                style={{
-                                  width: '36px',
-                                  height: '36px',
-                                  borderRadius: '8px',
-                                  background: device.is_whitelisted
-                                    ? 'var(--success-soft)'
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                                  device.is_whitelisted
+                                    ? 'bg-success/15 text-success border-success/25'
                                     : device.is_blocked
-                                    ? 'var(--danger-soft)'
-                                    : 'var(--select-soft)',
-                                  color: device.is_whitelisted
-                                    ? 'var(--success-text)'
-                                    : device.is_blocked
-                                    ? 'var(--danger-text)'
-                                    : 'var(--select-text)',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '15px',
-                                  flexShrink: 0,
-                                }}
+                                      ? 'bg-danger/15 text-danger border-danger/25'
+                                      : 'bg-raised text-fg-muted border-border-soft'
+                                }`}
                               >
-                                <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
+                                {device.is_blocked ? (
+                                  <Ban className="w-4 h-4 shrink-0" />
+                                ) : device.is_whitelisted ? (
+                                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                                ) : (
+                                  <Smartphone className="w-4 h-4 shrink-0" />
+                                )}
                               </div>
 
                               <div style={{ minWidth: 0 }}>
