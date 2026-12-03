@@ -166,10 +166,14 @@ export const adminService = {
         .select(`
           id,
           title,
+          caption,
+          description,
+          post_type,
           price,
           images,
           category,
           created_at,
+          seller_id,
           seller:seller_id (
             id,
             full_name,
@@ -179,7 +183,7 @@ export const adminService = {
           )
         `)
         .order('created_at', { ascending: false })
-        .limit(5),
+        .limit(8),
     ]);
 
     return {

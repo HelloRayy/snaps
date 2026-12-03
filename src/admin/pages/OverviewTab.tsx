@@ -12,13 +12,17 @@ import { ServerStatusCard } from '../components/ServerStatusCard';
 import { ServerStatusGaugeCard } from '../components/ServerStatusGaugeCard';
 import { ActionTriageStrip } from '../components/ActionTriageStrip';
 import { AppAdoptionCard } from '../components/AppAdoptionCard';
+import { RecentPostsCard } from '../components/RecentPostsCard';
+import { PostDetailModal } from '../components/PostDetailModal';
 import { UserAvatar } from '../components/UserAvatar';
 import { AppVersionBadge } from '../components/AppVersionBadge';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
 import {
   adminService,
   type AdminStats,
+  type MarketPostRow,
   type OverviewInsights,
+  type ProfileRow,
 } from '../services/adminService';
 import type { AdminTab } from '../components/AdminSidebar';
 import {
@@ -61,6 +65,7 @@ export function OverviewTab({
   const [isExporting, setIsExporting] = useState(false);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
   const [insights, setInsights] = useState<OverviewInsights | null>(null);
+  const [selectedPost, setSelectedPost] = useState<(MarketPostRow & { seller?: ProfileRow | null }) | null>(null);
 
   const effectiveLatestVersion = getEffectiveLatestVersion(
     latestAppVersion,
@@ -588,87 +593,13 @@ export function OverviewTab({
             )}
           </Card>
 
-          <Card padding="none">
-            <div className="p-5 pb-3">
-              <CardHeader
-                title="Postingan & Karya Terbaru"
-                description={`Aktivitas feed marketplace dan etalase karya (${dateRangeConfig.periodNote}).`}
-                action={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => onNavigateTab('moderation')}
-                  >
-                    Buka Moderasi
-                  </Button>
-                }
-                className="mb-0"
-              />
-            </div>
-
-            {dateRangeConfig.recentPostsFiltered.length === 0 ? (
-              <div className="px-5 pb-6">
-                <EmptyState
-                  title="Belum ada postingan di periode ini"
-                  description="Ubah filter waktu ke Total Kumulatif atau periksa tab Moderasi."
-                />
-              </div>
-            ) : (
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableHeaderCell>Konten / Produk</TableHeaderCell>
-                    <TableHeaderCell>Penjual</TableHeaderCell>
-                    <TableHeaderCell>Tipe</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Status</TableHeaderCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {dateRangeConfig.recentPostsFiltered.map((post) => (
-                    <TableRow
-                      key={post.id}
-                      onClick={() => onNavigateTab('moderation')}
-                      className="cursor-pointer"
-                    >
-                      <TableCell>
-                        <div className="font-medium text-fg max-w-[240px] truncate">
-                          {post.title || post.caption || post.description || 'Karya Siswa'}
-                        </div>
-                        <div className="text-[11.5px] text-fg-muted tabular-nums">
-                          {post.price ? `Rp ${post.price.toLocaleString('id-ID')}` : 'Diskusi'}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <UserAvatar
-                            avatarUrl={post.seller?.avatar_url}
-                            name={post.seller?.full_name}
-                            size={24}
-                            role={post.seller?.role}
-                          />
-                          <span className="text-[12.5px] text-fg-muted truncate max-w-[120px]">
-                            {post.seller?.full_name || 'Siswa'}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge tone="neutral" variant="outline" size="sm">
-                          {post.post_type || 'product'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <span className="inline-flex items-center gap-1.5 text-[12px] text-success font-medium">
-                          <span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />
-                          Aktif
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </Card>
+          <RecentPostsCard
+            posts={dateRangeConfig.recentPostsFiltered}
+            periodNote={dateRangeConfig.periodNote}
+            formatTime={formatTime}
+            onSelectPost={(post) => setSelectedPost(post)}
+            onOpenModeration={() => onNavigateTab('moderation')}
+          />
         </div>
 
         {/* Right Column */}
@@ -685,6 +616,22 @@ export function OverviewTab({
           <ServerStatusCard onNavigateDetails={() => onNavigateTab('server')} />
         </div>
       </div>
+
+      <PostDetailModal
+        post={selectedPost}
+        isOpen={Boolean(selectedPost)}
+        onClose={() => setSelectedPost(null)}
+        onRequestTakedown={async (post) => {
+          try {
+            await adminService.deleteMarketPost(post.id);
+            setSelectedPost(null);
+            onRefresh?.();
+            loadInsights(effectiveLatestVersion);
+          } catch (err) {
+            console.error('Takedown post failed:', err);
+          }
+        }}
+      />
     </div>
   );
 }
