@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Clock,
   Info,
@@ -411,8 +412,16 @@ export function PasswordResetTab({
                     {/* Perangkat */}
                     <TableCell>
                       <div className="flex items-center gap-1.5">
-                        <Badge tone={req.isKnownDevice ? 'success' : 'warning'} size="sm">
-                          {req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Baru'}
+                        <Badge
+                          tone={req.isKnownDevice ? 'success' : 'warning'}
+                          size="sm"
+                          icon={
+                            req.isKnownDevice ? undefined : (
+                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                            )
+                          }
+                        >
+                          {req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Berbeda'}
                         </Badge>
                         <Popover
                           trigger={
@@ -593,8 +602,16 @@ export function PasswordResetTab({
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-fg-muted">Perangkat</span>
-                <Badge tone={confirmModal.req.isKnownDevice ? 'success' : 'warning'} size="sm">
-                  {confirmModal.req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Baru'}
+                <Badge
+                  tone={confirmModal.req.isKnownDevice ? 'success' : 'warning'}
+                  size="sm"
+                  icon={
+                    confirmModal.req.isKnownDevice ? undefined : (
+                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                    )
+                  }
+                >
+                  {confirmModal.req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Berbeda'}
                 </Badge>
               </div>
               {confirmModal.req.device_name && (
@@ -604,6 +621,15 @@ export function PasswordResetTab({
                 </div>
               )}
             </div>
+
+            {!confirmModal.req.isKnownDevice && (
+              <AlertBanner
+                variant="warning"
+                title="Perangkat berbeda dari riwayat login"
+              >
+                Pastikan identitas siswa sudah diverifikasi langsung sebelum menyetujui reset sandi.
+              </AlertBanner>
+            )}
 
             <div className="space-y-1.5">
               <label className="block text-[12.5px] font-medium text-fg">
