@@ -150,39 +150,33 @@ const List<String> kPresetEmojis = [
   '💻'
 ];
 
-class PresetGif {
+class SnapsSticker {
   final String id;
-  final String title;
-  final String url;
+  final String label;
+  final String category;
+  final String assetPath;
 
-  const PresetGif({
+  const SnapsSticker({
     required this.id,
-    required this.title,
-    required this.url,
+    required this.label,
+    required this.category,
+    required this.assetPath,
   });
 }
 
-const List<PresetGif> kPresetGifs = [
-  PresetGif(
-    id: 'g1',
-    title: 'Coding Cat',
-    url: 'https://images.unsplash.com/photo-1534972195531-a756b1146245?w=400&q=80',
-  ),
-  PresetGif(
-    id: 'g2',
-    title: 'Let\'s Go',
-    url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&q=80',
-  ),
-  PresetGif(
-    id: 'g3',
-    title: 'Yummy Food',
-    url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80',
-  ),
-  PresetGif(
-    id: 'g4',
-    title: 'Deal Success',
-    url: 'https://images.unsplash.com/photo-1556742049-0a67e55722c6?w=400&q=80',
-  ),
+const List<SnapsSticker> kSnapsStickers = [
+  SnapsSticker(id: 'cat_delighted', label: 'Senang', category: 'Kucing', assetPath: 'assets/mascots/cat/delighted.webp'),
+  SnapsSticker(id: 'cat_heart', label: 'Suka', category: 'Kucing', assetPath: 'assets/mascots/cat/heart.webp'),
+  SnapsSticker(id: 'cat_wink', label: 'Kedip', category: 'Kucing', assetPath: 'assets/mascots/cat/wink.webp'),
+  SnapsSticker(id: 'cat_sparkle', label: 'Keren', category: 'Kucing', assetPath: 'assets/mascots/cat/sparkle.webp'),
+  SnapsSticker(id: 'cat_surprised', label: 'Kaget', category: 'Kucing', assetPath: 'assets/mascots/cat/surprised.webp'),
+  SnapsSticker(id: 'cat_sleepy', label: 'Ngantuk', category: 'Kucing', assetPath: 'assets/mascots/cat/sleepy.webp'),
+  SnapsSticker(id: 'bear_delighted', label: 'Mantap', category: 'Beruang', assetPath: 'assets/mascots/bear/delighted.webp'),
+  SnapsSticker(id: 'bear_heart', label: 'Cinta', category: 'Beruang', assetPath: 'assets/mascots/bear/heart.webp'),
+  SnapsSticker(id: 'bunny_sparkle', label: 'Semangat', category: 'Kelinci', assetPath: 'assets/mascots/bunny/sparkle.webp'),
+  SnapsSticker(id: 'bunny_bashful', label: 'Malu', category: 'Kelinci', assetPath: 'assets/mascots/bunny/bashful.webp'),
+  SnapsSticker(id: 'dino_delighted', label: 'Gas', category: 'Dino', assetPath: 'assets/mascots/dino/delighted.webp'),
+  SnapsSticker(id: 'dino_reactions', label: 'Seru', category: 'Dino', assetPath: 'assets/mascots/dino/reactions.webp'),
 ];
 
 class SubThreadItem {

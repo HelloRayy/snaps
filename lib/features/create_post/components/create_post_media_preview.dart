@@ -161,63 +161,56 @@ class CreatePostImagesPreview extends StatelessWidget {
   }
 }
 
-class CreatePostGifPreview extends StatelessWidget {
-  final PresetGif gif;
+class CreatePostStickerPreview extends StatelessWidget {
+  final SnapsSticker sticker;
   final VoidCallback onRemove;
 
-  const CreatePostGifPreview({super.key, required this.gif, required this.onRemove});
+  const CreatePostStickerPreview({
+    super.key,
+    required this.sticker,
+    required this.onRemove,
+  });
+
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-
-    return SizedBox(
-      height: 150.0,
-      child: Transform.translate(
-        offset: const Offset(-64.0, 0),
-        child: OverflowBox(
-          minWidth: screenWidth,
-          maxWidth: screenWidth,
-          minHeight: 150.0,
-          maxHeight: 150.0,
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: screenWidth,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 64.0, right: 16.0),
-              child: Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16.0),
-                    child: Image.network(
-                      gif.url,
-                      height: 150.0,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        height: 150.0,
-                        width: double.infinity,
-                        color: const Color(0xFFF1F5F9),
-                        child: const Icon(LucideIcons.image, size: 30.0, color: AppColors.muted),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 6.0,
-                    right: 6.0,
-                    child: GestureDetector(
-                      onTap: onRemove,
-                      child: Container(
-                        padding: const EdgeInsets.all(5.0),
-                        decoration: const BoxDecoration(color: Color(0xB3000000), shape: BoxShape.circle),
-                        child: const Icon(CupertinoIcons.xmark, size: 12.0, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 124.0,
+            height: 124.0,
+            padding: const EdgeInsets.all(6.0),
+            decoration: BoxDecoration(
+              color: AppColors.adaptiveSurface(context),
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: Image.asset(
+              sticker.assetPath,
+              fit: BoxFit.contain,
+            ),
+          ),
+          Positioned(
+            top: -6.0,
+            right: -6.0,
+            child: GestureDetector(
+              onTap: onRemove,
+              child: Container(
+                padding: const EdgeInsets.all(5.0),
+                decoration: const BoxDecoration(
+                  color: Color(0xB3000000),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  CupertinoIcons.xmark,
+                  size: 12.0,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

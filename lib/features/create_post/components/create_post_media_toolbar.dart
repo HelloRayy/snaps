@@ -10,7 +10,7 @@ class CreatePostMediaToolbar extends StatelessWidget {
   final bool showEmojiBar;
   final bool showPollBuilder;
   final VoidCallback onPickImage;
-  final VoidCallback onPickGif;
+  final VoidCallback onPickSticker;
   final VoidCallback onToggleEmoji;
   final ValueChanged<String> onInsertEmoji;
   final VoidCallback onTogglePoll;
@@ -23,7 +23,7 @@ class CreatePostMediaToolbar extends StatelessWidget {
     this.showEmojiBar = false,
     this.showPollBuilder = false,
     required this.onPickImage,
-    required this.onPickGif,
+    required this.onPickSticker,
     required this.onToggleEmoji,
     required this.onInsertEmoji,
     required this.onTogglePoll,
@@ -94,29 +94,11 @@ class CreatePostMediaToolbar extends StatelessWidget {
             ),
             const SizedBox(width: 8.0),
 
-            // 2. GIF
+            // 2. Sticker ala WhatsApp
             _MediaIconButton(
-              tooltip: 'GIF',
-              customWidget: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 2.0),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: const Color(0xFF64748B),
-                    width: 1.4,
-                  ),
-                  borderRadius: BorderRadius.circular(6.0),
-                ),
-                child: const Text(
-                  'GIF',
-                  style: TextStyle(
-                     fontSize: 9.5,
-                     fontWeight: FontWeight.w800,
-                     letterSpacing: 0.3,
-                     color: Color(0xFF64748B),
-                  ),
-                ),
-              ),
-              onTap: onPickGif,
+              icon: LucideIcons.sticker,
+              tooltip: 'Stiker',
+              onTap: onPickSticker,
             ),
             const SizedBox(width: 8.0),
 

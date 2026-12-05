@@ -20,14 +20,14 @@ class CreatePostMainInputBlock extends StatelessWidget {
   final String currentUserAvatar;
   final TextEditingController captionController;
   final List<String> images;
-  final PresetGif? selectedGif;
+  final SnapsSticker? selectedSticker;
   final bool showPoll;
   final bool showEmojiBar;
   final List<TextEditingController> pollOptionControllers;
   final TopicOption? selectedTopic;
   final GlobalKey topicTriggerKey;
   final VoidCallback onPickImage;
-  final ValueChanged<PresetGif?> onGifSelected;
+  final ValueChanged<SnapsSticker?> onStickerSelected;
   final VoidCallback onToggleEmoji;
   final VoidCallback onTogglePoll;
   final ValueChanged<TopicOption?> onTopicSelected;
@@ -56,14 +56,14 @@ class CreatePostMainInputBlock extends StatelessWidget {
     required this.currentUserAvatar,
     required this.captionController,
     required this.images,
-    required this.selectedGif,
+    required this.selectedSticker,
     required this.showPoll,
     required this.showEmojiBar,
     required this.pollOptionControllers,
     required this.selectedTopic,
     required this.topicTriggerKey,
     required this.onPickImage,
-    required this.onGifSelected,
+    required this.onStickerSelected,
     required this.onToggleEmoji,
     required this.onTogglePoll,
     required this.onTopicSelected,
@@ -192,9 +192,9 @@ class CreatePostMainInputBlock extends StatelessWidget {
                       onReorderImage: onReorderImage,
                     ),
                   ],
-                  if (selectedGif != null) ...[
+                  if (selectedSticker != null) ...[
                     const SizedBox(height: 10.0),
-                    CreatePostGifPreview(gif: selectedGif!, onRemove: () => onGifSelected(null)),
+                    CreatePostStickerPreview(sticker: selectedSticker!, onRemove: () => onStickerSelected(null)),
                   ],
                   if (showPoll && postMode == PostMode.thread) ...[
                     CreatePostPollBuilder(
@@ -213,9 +213,9 @@ class CreatePostMainInputBlock extends StatelessWidget {
                     showEmojiBar: showEmojiBar,
                     showPollBuilder: showPoll,
                     onPickImage: onPickImage,
-                    onPickGif: () => CreatePostBottomSheets.showGifPickerBottomSheet(
+                    onPickSticker: () => CreatePostBottomSheets.showStickerPickerBottomSheet(
                       context: context,
-                      onGifSelected: onGifSelected,
+                      onStickerSelected: onStickerSelected,
                     ),
                     onToggleEmoji: onToggleEmoji,
                     onInsertEmoji: (e) => captionController.text += e,

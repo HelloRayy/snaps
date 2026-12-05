@@ -124,52 +124,66 @@ class CreatePostBottomSheets {
     );
   }
 
-  /// GIF Picker Bottom Sheet
-  static void showGifPickerBottomSheet({
+  /// Sticker Picker Bottom Sheet (WhatsApp-style 4-column grid)
+  static void showStickerPickerBottomSheet({
     required BuildContext context,
-    required ValueChanged<PresetGif> onGifSelected,
+    required ValueChanged<SnapsSticker> onStickerSelected,
   }) {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.adaptiveSurfaceElevated(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18.0)),
       ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Pilih GIF Populer',
-              style: TextStyle(
-                fontSize: 15.0,
-                fontWeight: FontWeight.w700,
-                color: AppColors.adaptiveText(context),
-              ),
-            ),
-            const SizedBox(height: 10.0),
-            GridView.builder(
-              shrinkWrap: true,
-              itemCount: kPresetGifs.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 1.5,
-              ),
-              itemBuilder: (context, idx) => GestureDetector(
-                onTap: () {
-                  onGifSelected(kPresetGifs[idx]);
-                  Navigator.of(context).pop();
-                },
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8.0),
-                  child: Image.network(kPresetGifs[idx].url, fit: BoxFit.cover),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 20.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Pilih Stiker',
+                style: TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.adaptiveText(context),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12.0),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: kSnapsStickers.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.0,
+                ),
+                itemBuilder: (context, idx) {
+                  final sticker = kSnapsStickers[idx];
+                  return GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onStickerSelected(sticker);
+                      Navigator.of(context).pop();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(6.0),
+                      decoration: BoxDecoration(
+                        color: AppColors.adaptiveSurface(context),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      child: Image.asset(
+                        sticker.assetPath,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
