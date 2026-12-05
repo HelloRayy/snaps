@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/services/snaps_asset_picker.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
+import 'package:snapan_market/features/messages/models/chat_message_model.dart';
 
 /// ChatComposerBar - Modern Unified Pill (Instagram & Threads style)
 ///
@@ -21,6 +23,9 @@ class ChatComposerBar extends StatefulWidget {
   final VoidCallback? onTap;
   final FocusNode? focusNode;
   final String? initialText;
+  final ChatMessageModel? replyingTo;
+  final String? replyingToSenderName;
+  final VoidCallback? onCancelReply;
 
   const ChatComposerBar({
     super.key,
@@ -31,6 +36,9 @@ class ChatComposerBar extends StatefulWidget {
     this.onTap,
     this.focusNode,
     this.initialText,
+    this.replyingTo,
+    this.replyingToSenderName,
+    this.onCancelReply,
   });
 
   @override
@@ -58,6 +66,14 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
       _internalFocusNode = true;
     }
     _focusNode.addListener(_handleFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatComposerBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.replyingTo != null && widget.replyingTo?.id != oldWidget.replyingTo?.id) {
+      _focusNode.requestFocus();
+    }
   }
 
   void _handleFocusChanged() {
@@ -147,6 +163,95 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 0. REPLY PREVIEW BANNER (Gaya CommentInputBar)
+          if (widget.replyingTo != null) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 6.0),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                  width: 0.8,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16.0),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.0),
+                      color: isDark
+                          ? AppColors.darkSurfaceElevated.withValues(alpha: 0.85)
+                          : Colors.white.withValues(alpha: 0.85),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.white.withValues(alpha: 0.90),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 2.5,
+                          height: 26.0,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(2.0),
+                          ),
+                        ),
+                        const SizedBox(width: 8.0),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Membalas ${widget.replyingTo!.isMe ? 'Anda' : (widget.replyingToSenderName ?? 'Pengguna')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              Text(
+                                widget.replyingTo!.text.isNotEmpty
+                                    ? widget.replyingTo!.text
+                                    : (widget.replyingTo!.images.isNotEmpty ? 'Foto' : 'Pesan'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.0,
+                                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: widget.onCancelReply,
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: const EdgeInsets.all(6.0),
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 16.0,
+                              color: iconColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+
           // 1. ATTACHED IMAGES PREVIEW STRIP
           if (_attachedImages.isNotEmpty) ...[
             Container(

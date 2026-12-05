@@ -10,6 +10,10 @@ class ChatMessageModel {
   final bool isMe;
   final MessageStatus status;
   final String? productId;
+  final String? replyToMessageId;
+  final String? replyToText;
+  final String? replyToSenderName;
+  final bool isEdited;
 
   const ChatMessageModel({
     required this.id,
@@ -20,6 +24,10 @@ class ChatMessageModel {
     required this.isMe,
     this.status = MessageStatus.read,
     this.productId,
+    this.replyToMessageId,
+    this.replyToText,
+    this.replyToSenderName,
+    this.isEdited = false,
   });
 
   ChatMessageModel copyWith({
@@ -30,6 +38,11 @@ class ChatMessageModel {
     String? timestamp,
     bool? isMe,
     MessageStatus? status,
+    String? productId,
+    String? replyToMessageId,
+    String? replyToText,
+    String? replyToSenderName,
+    bool? isEdited,
   }) {
     return ChatMessageModel(
       id: id ?? this.id,
@@ -39,6 +52,11 @@ class ChatMessageModel {
       timestamp: timestamp ?? this.timestamp,
       isMe: isMe ?? this.isMe,
       status: status ?? this.status,
+      productId: productId ?? this.productId,
+      replyToMessageId: replyToMessageId ?? this.replyToMessageId,
+      replyToText: replyToText ?? this.replyToText,
+      replyToSenderName: replyToSenderName ?? this.replyToSenderName,
+      isEdited: isEdited ?? this.isEdited,
     );
   }
 
@@ -64,6 +82,8 @@ class ChatMessageModel {
       isMe: senderId == currentUserId,
       status: json['is_read'] == true ? MessageStatus.read : MessageStatus.sent,
       productId: json['product_id'] as String?,
+      replyToMessageId: json['reply_to_message_id'] as String?,
+      isEdited: json['edited_at'] != null,
     );
   }
 }

@@ -423,6 +423,7 @@ class DirectMessagesService extends ChangeNotifier {
     bool includeProductId = true,
     List<String> mediaUrls = const [],
     String? existingTempId,
+    String? replyToMessageId,
   }) async {
     final currentUser = SupabaseService.instance.currentUser;
     final now = DateTime.now();
@@ -439,6 +440,7 @@ class DirectMessagesService extends ChangeNotifier {
         timestamp: timeStr,
         isMe: true,
         status: MessageStatus.sending,
+        replyToMessageId: replyToMessageId,
       );
       addMessage(conversationId, tempMsg, conversation: conversation);
     } else {
@@ -473,6 +475,7 @@ class DirectMessagesService extends ChangeNotifier {
           text: text,
           productId: includeProductId ? conversation?.productId : null,
           mediaUrls: mediaUrls,
+          replyToMessageId: replyToMessageId,
         );
         if (inserted != null) {
           final serverMsg = ChatMessageModel.fromJson(inserted, currentUser.id);

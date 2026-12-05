@@ -9,11 +9,15 @@ import 'package:snapan_market/features/messages/models/chat_message_model.dart';
 class ChatMessageBubble extends StatelessWidget {
   final ChatMessageModel message;
   final VoidCallback? onLongPress;
+  final ChatMessageModel? repliedMessage;
+  final String? repliedSenderName;
 
   const ChatMessageBubble({
     super.key,
     required this.message,
     this.onLongPress,
+    this.repliedMessage,
+    this.repliedSenderName,
   });
 
   bool _isImageUrl(String text) {
@@ -25,6 +29,61 @@ class ChatMessageBubble extends StatelessWidget {
             clean.endsWith('.webp') ||
             clean.contains('/market-media/') ||
             clean.contains('/avatars/'));
+  }
+
+  Widget _buildQuotedReply(BuildContext context, bool isMe) {
+    final target = repliedMessage;
+    final previewText = target != null
+        ? (target.text.isNotEmpty ? target.text : (target.images.isNotEmpty ? 'Foto' : 'Pesan'))
+        : (message.replyToText ?? 'Pesan yang dibalas');
+    final senderLabel = target != null
+        ? (target.isMe ? 'Anda' : (repliedSenderName ?? 'Pengguna'))
+        : (message.replyToSenderName ?? 'Pengguna');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6.0),
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+      decoration: BoxDecoration(
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.16)
+            : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(10.0),
+        border: Border(
+          left: BorderSide(
+            color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
+            width: 3.0,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            senderLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
+            ),
+          ),
+          const SizedBox(height: 1.0),
+          Text(
+            previewText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.0,
+              color: isMe
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : const Color(0xFF475569),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildMediaContent(BuildContext context, List<String> images) {
@@ -120,6 +179,8 @@ class ChatMessageBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (repliedMessage != null || message.replyToText != null)
+                    _buildQuotedReply(context, true),
                   if (hasImages) ...[
                     _buildMediaContent(context, effectiveImages),
                     if (showText) const SizedBox(height: 6.0),
@@ -146,7 +207,7 @@ class ChatMessageBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        message.timestamp,
+                        message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
                         style: TextStyle(
                           fontSize: 11.0,
                           color: Colors.white.withValues(alpha: 0.85),
@@ -204,6 +265,8 @@ class ChatMessageBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (repliedMessage != null || message.replyToText != null)
+                    _buildQuotedReply(context, false),
                   if (hasImages) ...[
                     _buildMediaContent(context, effectiveImages),
                     if (showText) const SizedBox(height: 6.0),
@@ -234,7 +297,7 @@ class ChatMessageBubble extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 1.0),
                         child: Text(
-                          message.timestamp,
+                          message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
                           style: const TextStyle(
                             fontFamily: 'SFPro',
                             fontSize: 10.5,
