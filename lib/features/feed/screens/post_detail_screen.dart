@@ -284,7 +284,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               right: 0,
               bottom: 0,
               child: PostDetailBottomBar(
-                isProductMode: false,
+                isProductMode: _isProductMode,
                 isCommentingActive: _controller.isCommentingActive,
                 post: post,
                 replyToUser: _controller.replyToUser,
