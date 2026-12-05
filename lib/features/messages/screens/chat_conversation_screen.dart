@@ -291,6 +291,9 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       return;
     }
 
+    final shouldSendProduct = !_hasSentProductCard;
+    _hasSentProductCard = true;
+
     final now = DateTime.now();
     final timeStr =
         "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
@@ -304,7 +307,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       status: MessageStatus.sending,
     );
     DirectMessagesService.instance
-        .addMessage(_activeConvId, tempMsg, conversation: widget.conversation);
+        .addMessage(_activeConvId, tempMsg, conversation: _currentConversation);
     _scrollToBottom();
 
     try {
@@ -325,17 +328,30 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         }
       }
 
-      final payloadText = text.isNotEmpty
-          ? text
-          : (uploadedUrls.isNotEmpty ? uploadedUrls.first : '');
+      if (uploadedUrls.isEmpty && text.trim().isEmpty) {
+        DirectMessagesService.instance.removeMessage(_activeConvId, tempMsg.id);
+        if (mounted) {
+          SnapsToast.error(context, 'Gagal mengunggah gambar. Coba lagi.');
+        }
+        return;
+      }
 
       DirectMessagesService.instance.sendMessage(
         conversationId: _activeConvId,
-        text: payloadText,
-        conversation: widget.conversation,
+        text: text,
+        mediaUrls: uploadedUrls,
+        existingTempId: tempMsg.id,
+        conversation: _currentConversation,
+        includeProductId: shouldSendProduct,
       );
     } catch (e) {
       debugPrint('Error uploading chat media: $e');
+      if (text.trim().isEmpty) {
+        DirectMessagesService.instance.removeMessage(_activeConvId, tempMsg.id);
+        if (mounted) {
+          SnapsToast.error(context, 'Gagal mengunggah gambar. Coba lagi.');
+        }
+      }
     }
   }
 

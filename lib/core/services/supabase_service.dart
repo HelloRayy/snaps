@@ -311,11 +311,13 @@ class SupabaseService {
     required String conversationId,
     required String text,
     String? productId,
+    List<String> mediaUrls = const [],
   }) =>
       chat.sendDirectMessage(
         conversationId: conversationId,
         text: text,
         productId: productId,
+        mediaUrls: mediaUrls,
       );
 
   Future<void> markMessagesAsRead(String conversationId) =>

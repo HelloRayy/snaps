@@ -194,6 +194,7 @@ class SupabaseChatService {
     required String conversationId,
     required String text,
     String? productId,
+    List<String> mediaUrls = const [],
   }) async {
     final user = _currentUser;
     if (user == null) return null;
@@ -203,12 +204,22 @@ class SupabaseChatService {
         'conversation_id': conversationId,
         'sender_id': user.id,
         'message_text': text,
+        'media_urls': mediaUrls,
         'is_read': false,
-        if (productId != null && productId.isNotEmpty) 'product_id': productId,
       }).select('*, sender:profiles!direct_messages_sender_id_fkey(*)').single();
 
       // Update conversation snapshot (defense in depth alongside DB trigger)
-      final previewText = text.length > 100 ? '${text.substring(0, 100)}…' : text;
+      String previewText;
+      if (text.trim().isNotEmpty) {
+        previewText = text.length > 100 ? '${text.substring(0, 100)}…' : text;
+      } else if (mediaUrls.isNotEmpty) {
+        previewText = mediaUrls.length > 1
+            ? 'Mengirim ${mediaUrls.length} foto'
+            : 'Mengirim foto';
+      } else {
+        previewText = '';
+      }
+
       await _client.from('conversations').update({
         'last_message': previewText,
         'last_message_at': DateTime.now().toUtc().toIso8601String(),
