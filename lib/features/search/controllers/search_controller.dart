@@ -179,6 +179,13 @@ class AppSearchController extends ChangeNotifier {
     SupabaseService.instance.togglePostLike(post.id, isLiked);
   }
 
+  void toggleLikeFromDetail(MarketPost updated) {
+    final wasLiked = !updated.isLiked;
+    liveMatchingPosts = liveMatchingPosts.map((p) => p.id == updated.id ? updated : p).toList();
+    notifyListeners();
+    SupabaseService.instance.togglePostLike(updated.id, wasLiked);
+  }
+
   void toggleBookmark(MarketPost post) {
     final isSaved = post.isSaved;
     final updated = post.copyWith(isSaved: !isSaved);

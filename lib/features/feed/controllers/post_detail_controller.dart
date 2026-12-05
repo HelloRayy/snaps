@@ -395,7 +395,6 @@ class PostDetailController extends ChangeNotifier {
             : post.copyWith(stock: 1, clearSoldTo: true);
         post = updated;
         notifyListeners();
-        onBookmarkToggle?.call(updated);
         try {
           await SupabaseService.instance.updatePostStock(
             post.id,

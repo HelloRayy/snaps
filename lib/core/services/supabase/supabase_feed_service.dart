@@ -292,17 +292,17 @@ class SupabaseFeedService {
     try {
       final convs = await _client
           .from('conversations')
-          .select('buyer_id, seller_id')
-          .or('buyer_id.eq.${user.id},seller_id.eq.${user.id}')
-          .order('updated_at', ascending: false)
+          .select('participant_one, participant_two')
+          .or('participant_one.eq.${user.id},participant_two.eq.${user.id}')
+          .order('last_message_at', ascending: false)
           .limit(20);
 
       final otherIds = <String>{};
       for (final row in (convs as List<dynamic>)) {
-        final b = row['buyer_id']?.toString();
-        final s = row['seller_id']?.toString();
-        if (b != null && b != user.id) otherIds.add(b);
-        if (s != null && s != user.id) otherIds.add(s);
+        final p1 = row['participant_one']?.toString();
+        final p2 = row['participant_two']?.toString();
+        if (p1 != null && p1 != user.id) otherIds.add(p1);
+        if (p2 != null && p2 != user.id) otherIds.add(p2);
       }
       if (otherIds.isEmpty) return [];
 

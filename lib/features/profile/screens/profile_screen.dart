@@ -102,7 +102,7 @@ class ProfileScreenState extends State<ProfileScreen> {
         builder: (_) => PostDetailScreen(
           post: item,
           onLikeToggle: _controller.toggleLike,
-          onBookmarkToggle: _controller.toggleBookmark,
+          onBookmarkToggle: _controller.updatePost,
           onRepostToggle: _controller.toggleRepost,
           onDeletePost: _controller.deletePost,
         ),

@@ -36,13 +36,14 @@ class BroadcastDetailModal extends StatelessWidget {
     final actionUrl = notification.actionUrl ?? '';
 
     if (actionType == 'update_app') {
+      final rootContext = Navigator.of(context, rootNavigator: true).context;
       Navigator.pop(context);
       try {
         final update = await AppUpdateService.instance.checkForUpdate(isManual: true);
-        if (update != null && context.mounted) {
+        if (update != null && rootContext.mounted) {
           final info = await AppUpdateService.instance.getPackageInfo();
-          if (context.mounted) {
-            UpdateInfoBottomSheet.show(context, update: update, currentVersionName: info.version);
+          if (rootContext.mounted) {
+            UpdateInfoBottomSheet.show(rootContext, update: update, currentVersionName: info.version);
           }
         }
       } catch (e) {
@@ -54,12 +55,13 @@ class BroadcastDetailModal extends StatelessWidget {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
     } else if (actionType == 'post_link' && actionUrl.isNotEmpty) {
+      final rootContext = Navigator.of(context, rootNavigator: true).context;
       Navigator.pop(context);
       try {
         final post = await SupabaseService.instance.fetchPostById(actionUrl);
-        if (post != null && context.mounted) {
+        if (post != null && rootContext.mounted) {
           Navigator.push(
-            context,
+            rootContext,
             AppSlidePageRoute(
               builder: (_) => PostDetailScreen(post: post),
             ),
