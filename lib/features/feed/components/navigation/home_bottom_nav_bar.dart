@@ -121,10 +121,12 @@ class HomeBottomNavBar extends StatelessWidget {
               ],
             ),
             child: LiquidGlassLens(
-              shape: RoundedRectangleShape(cornerRadius: 30.0),
-              distortion: 0.22,
-              distortionWidth: 32.0,
-              magnification: 1.04,
+              style: LiquidGlassStyle(
+                shape: RoundedRectangleShape(cornerRadius: 30.0),
+                distortion: 0.22,
+                distortionWidth: 32.0,
+                magnification: 1.04,
+              ),
               child: Container(
                 height: 60.0,
                 padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),

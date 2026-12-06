@@ -319,6 +319,8 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
               onLogout: widget.onLogout,
             ),
           ),
+          child: Stack(
+            children: [
           if (_currentNavTab == HomeNavTab.home && _feedController.pendingNewPostsCount > 0)
             Positioned(
               top: 0,
