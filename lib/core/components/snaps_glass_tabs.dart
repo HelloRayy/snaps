@@ -319,11 +319,14 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
       child: SizedBox(
         height: _itemHeight,
         child: Padding(
-          padding: _itemPadding,
+          padding: expand ? const EdgeInsets.symmetric(horizontal: 6.0) : _itemPadding,
           child: Center(
-            child: _buildLabelContent(
-              option,
-              isSelected ? activeTextColor : inactiveTextColor,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _buildLabelContent(
+                option,
+                isSelected ? activeTextColor : inactiveTextColor,
+              ),
             ),
           ),
         ),
