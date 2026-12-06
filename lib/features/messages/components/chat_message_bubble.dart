@@ -86,53 +86,197 @@ class ChatMessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildMediaContent(BuildContext context, List<String> images) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (int i = 0; i < images.length; i++) ...[
-          GestureDetector(
-            onTap: () {
-              MediaLightboxDialog.show(
-                context: context,
-                images: images,
-                initialIndex: i,
+  Widget _buildSingleImageTile(
+    BuildContext context,
+    List<String> images,
+    int index, {
+    double? height,
+    int? extraCount,
+  }) {
+    final url = images[index];
+    final imageWidget = url.startsWith('http')
+        ? Image.network(
+            url,
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            loadingBuilder: (_, child, progress) {
+              if (progress == null) return child;
+              return Container(
+                height: height ?? 180.0,
+                color: const Color(0x14000000),
+                child: const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2.0),
+                ),
               );
             },
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12.0),
-              child: images[i].startsWith('http')
-                  ? Image.network(
-                      images[i],
-                      fit: BoxFit.cover,
-                      loadingBuilder: (_, child, progress) {
-                        if (progress == null) return child;
-                        return Container(
-                          height: 160.0,
-                          color: const Color(0x10000000),
-                          child: const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2.0),
-                          ),
-                        );
-                      },
-                      errorBuilder: (_, _, _) => Container(
-                        height: 120.0,
-                        color: const Color(0x10000000),
-                        child: const Center(
-                          child: Icon(LucideIcons.imageOff, color: Colors.grey),
-                        ),
-                      ),
-                    )
-                  : Image.file(
-                      File(images[i]),
-                      fit: BoxFit.cover,
-                    ),
+            errorBuilder: (_, _, _) => Container(
+              height: height ?? 140.0,
+              color: const Color(0x14000000),
+              child: const Center(
+                child: Icon(LucideIcons.imageOff, color: Colors.grey),
+              ),
+            ),
+          )
+        : Image.file(
+            File(url),
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          );
+
+    return GestureDetector(
+      onTap: () {
+        MediaLightboxDialog.show(
+          context: context,
+          images: images,
+          initialIndex: index,
+        );
+      },
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          imageWidget,
+          if (extraCount != null && extraCount > 0)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.52),
+                alignment: Alignment.center,
+                child: Text(
+                  '+$extraCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMediaContent(
+    BuildContext context,
+    List<String> images, {
+    Widget? timestampOverlay,
+  }) {
+    const double gap = 3.0;
+    Widget grid;
+
+    if (images.length == 1) {
+      grid = ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 260.0),
+        child: _buildSingleImageTile(context, images, 0),
+      );
+    } else if (images.length == 2) {
+      grid = Row(
+        children: [
+          Expanded(child: _buildSingleImageTile(context, images, 0, height: 165.0)),
+          const SizedBox(width: gap),
+          Expanded(child: _buildSingleImageTile(context, images, 1, height: 165.0)),
+        ],
+      );
+    } else if (images.length == 3) {
+      grid = Row(
+        children: [
+          Expanded(child: _buildSingleImageTile(context, images, 0, height: 213.0)),
+          const SizedBox(width: gap),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSingleImageTile(context, images, 1, height: 105.0),
+                const SizedBox(height: gap),
+                _buildSingleImageTile(context, images, 2, height: 105.0),
+              ],
             ),
           ),
-          if (i < images.length - 1) const SizedBox(height: 6.0),
         ],
-      ],
+      );
+    } else {
+      final extra = images.length > 4 ? images.length - 4 : 0;
+      grid = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _buildSingleImageTile(context, images, 0, height: 112.0)),
+              const SizedBox(width: gap),
+              Expanded(child: _buildSingleImageTile(context, images, 1, height: 112.0)),
+            ],
+          ),
+          const SizedBox(height: gap),
+          Row(
+            children: [
+              Expanded(child: _buildSingleImageTile(context, images, 2, height: 112.0)),
+              const SizedBox(width: gap),
+              Expanded(
+                child: _buildSingleImageTile(
+                  context,
+                  images,
+                  3,
+                  height: 112.0,
+                  extraCount: extra > 0 ? extra : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14.0),
+      child: Stack(
+        children: [
+          grid,
+          if (timestampOverlay != null)
+            Positioned(
+              right: 8.0,
+              bottom: 8.0,
+              child: timestampOverlay,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverlayTimestamp(bool isMe) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 3.0),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(10.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            message.timestamp,
+            style: const TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+          if (isMe) ...[
+            const SizedBox(width: 4.0),
+            Icon(
+              message.status == MessageStatus.sending
+                  ? LucideIcons.clock
+                  : (message.status == MessageStatus.read
+                      ? LucideIcons.checkCheck
+                      : LucideIcons.check),
+              size: 12.0,
+              color: message.status == MessageStatus.read
+                  ? const Color(0xFF93C5FD)
+                  : Colors.white,
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -143,6 +287,33 @@ class ChatMessageBubble extends StatelessWidget {
         : (_isImageUrl(message.text) ? [message.text.trim()] : []);
     final bool hasImages = effectiveImages.isNotEmpty;
     final bool showText = message.text.isNotEmpty && !_isImageUrl(message.text);
+    final bool isMediaOnly = hasImages &&
+        !showText &&
+        repliedMessage == null &&
+        message.replyToText == null;
+
+    if (isMediaOnly) {
+      return GestureDetector(
+        onLongPress: onLongPress,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Align(
+            alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.72,
+              ),
+              child: _buildMediaContent(
+                context,
+                effectiveImages,
+                timestampOverlay: _buildOverlayTimestamp(message.isMe),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     if (message.isMe) {
       // Outgoing message (Me) - Kumo Blue #1D64EC
