@@ -91,7 +91,7 @@ class _SwipeToReplyWrapperState extends State<SwipeToReplyWrapper>
                       size: 15.0,
                       color: progress >= 1.0
                           ? Colors.white
-                          : AppColors.adaptiveTextSecondary(context),
+                          : AppColors.adaptiveMuted(context),
                     ),
                   ),
                 ),

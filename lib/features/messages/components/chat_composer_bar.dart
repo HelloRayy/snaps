@@ -226,7 +226,7 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12.0,
-                                  color: AppColors.adaptiveTextMuted(context),
+                                  color: AppColors.adaptiveMuted(context),
                                 ),
                               ),
                             ],
