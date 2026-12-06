@@ -148,127 +148,90 @@ class _CreatePostModalState extends State<CreatePostModal> {
       return;
     }
 
-    final action = await showModalBottomSheet<String>(
+    final action = await showDialog<String>(
       context: context,
-      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final bgColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-        final cardColor = isDark ? const Color(0xFF262626) : const Color(0xFFF3F4F6);
-        final textColor = isDark ? Colors.white : const Color(0xFF111827);
-        final mutedColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-        final dividerColor = isDark ? const Color(0xFF333333) : const Color(0xFFE5E7EB);
+        final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+        final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+        final dividerColor = isDark ? const Color(0xFF2E2E2E) : const Color(0xFFF1F5F9);
 
-        return Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            16.0,
-            10.0,
-            16.0,
-            MediaQuery.of(ctx).padding.bottom + 16.0,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36.0,
-                height: 4.0,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF404040) : const Color(0xFFD1D5DB),
-                  borderRadius: BorderRadius.circular(2.0),
-                ),
-              ),
-              const SizedBox(height: 16.0),
-              Text(
-                'Simpan sebagai draf?',
-                style: TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                ),
-              ),
-              const SizedBox(height: 4.0),
-              Text(
-                'Postingan yang belum dikirim bisa dilanjutkan nanti.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.0, color: mutedColor),
-              ),
-              const SizedBox(height: 16.0),
-              Container(
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(16.0),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.of(ctx).pop('save'),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(16.0)),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 50.0,
-                        child: Center(
-                          child: Text(
-                            'Simpan Draf',
-                            style: TextStyle(
-                              fontSize: 15.0,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Divider(height: 1.0, thickness: 1.0, color: dividerColor),
-                    InkWell(
-                      onTap: () => Navigator.of(ctx).pop('discard'),
-                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16.0)),
-                      child: const SizedBox(
-                        width: double.infinity,
-                        height: 50.0,
-                        child: Center(
-                          child: Text(
-                            'Buang',
-                            style: TextStyle(
-                              fontSize: 15.0,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFEF4444),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10.0),
-              InkWell(
-                onTap: () => Navigator.of(ctx).pop('cancel'),
-                borderRadius: BorderRadius.circular(16.0),
-                child: Container(
-                  width: double.infinity,
-                  height: 50.0,
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: BorderRadius.circular(16.0),
-                  ),
-                  child: Center(
+        Widget buildItem({
+          required IconData icon,
+          required String label,
+          required String value,
+          Color? color,
+          BorderRadius? radius,
+        }) {
+          final itemColor = color ?? textColor;
+          return InkWell(
+            onTap: () => Navigator.of(ctx).pop(value),
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
+              child: Row(
+                children: [
+                  Icon(icon, size: 18.0, color: itemColor),
+                  const SizedBox(width: 12.0),
+                  Expanded(
                     child: Text(
-                      'Batal',
+                      label,
                       style: TextStyle(
-                        fontSize: 15.0,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                        color: itemColor,
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
+          );
+        }
+
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 240.0,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(18.0),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 24.0,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  buildItem(
+                    icon: LucideIcons.bookmark,
+                    label: 'Simpan Draf',
+                    value: 'save',
+                    radius: const BorderRadius.vertical(top: Radius.circular(18.0)),
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                  buildItem(
+                    icon: LucideIcons.trash2,
+                    label: 'Buang Postingan',
+                    value: 'discard',
+                    color: const Color(0xFFEF4444),
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                  buildItem(
+                    icon: LucideIcons.x,
+                    label: 'Batal',
+                    value: 'cancel',
+                    radius: const BorderRadius.vertical(bottom: Radius.circular(18.0)),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
