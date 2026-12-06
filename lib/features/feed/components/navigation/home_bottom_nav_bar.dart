@@ -123,9 +123,10 @@ class HomeBottomNavBar extends StatelessWidget {
             child: LiquidGlassLens(
               style: LiquidGlassStyle(
                 shape: RoundedRectangleShape(cornerRadius: 30.0),
-                distortion: 0.22,
-                distortionWidth: 32.0,
+                refractionIndex: 1.15,
+                refractionWidth: 16.0,
                 magnification: 1.04,
+                blur: 14.0,
               ),
               child: Container(
                 height: 60.0,
@@ -268,7 +269,6 @@ class HomeBottomNavBar extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }
