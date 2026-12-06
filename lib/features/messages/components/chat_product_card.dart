@@ -247,7 +247,7 @@ class ChatProductCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  "Cek Lokasi di Peta",
+                  "Saya bertanya produk ini",
                   style: TextStyle(
                     fontSize: 13.0,
                     fontWeight: FontWeight.w600,
