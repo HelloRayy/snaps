@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:snapan_market/core/components/snaps_glass_button.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 import 'package:snapan_market/features/messages/models/conversation_model.dart';
 import 'package:snapan_market/features/messages/services/direct_messages_service.dart';
@@ -50,66 +51,53 @@ class DirectMessagesFilterTabs extends StatelessWidget {
           final tab = tabs[index];
           final isActive = activeFilter == tab.key;
 
-          return GestureDetector(
-            onTap: () {
-              onSelectFilter(tab.key);
-            },
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              height: 36.0,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              decoration: BoxDecoration(
-                color: isActive ? activeBg : inactiveBg,
-                borderRadius: BorderRadius.circular(18.0),
-                border: Border.all(
-                  color: isActive ? activeBg : inactiveBorder,
-                  width: 1.0,
+          return SnapsGlassButton(
+            size: SnapsGlassSize.sm,
+            material: isActive ? SnapsGlassMaterial.tinted : SnapsGlassMaterial.clear,
+            tintColor: activeBg,
+            foregroundColor: isActive ? activeText : inactiveText,
+            onPressed: () => onSelectFilter(tab.key),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  tab.label,
+                  style: TextStyle(
+                    fontFamily: 'SF Pro',
+                    fontSize: 13.5,
+                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    color: isActive ? activeText : inactiveText,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    tab.label,
-                    style: TextStyle(
-                      fontFamily: 'SF Pro',
-                      fontSize: 14.0,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                      color: isActive ? activeText : inactiveText,
-                      letterSpacing: -0.2,
+                if (tab.count != null && tab.count! > 0) ...[
+                  const SizedBox(width: 6.0),
+                  Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 18.0,
+                      minHeight: 18.0,
+                    ),
+                    height: 18.0,
+                    padding: tab.count! > 9 ? const EdgeInsets.symmetric(horizontal: 4.0) : EdgeInsets.zero,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF008BFF),
+                      borderRadius: BorderRadius.circular(9.0),
+                    ),
+                    child: Text(
+                      tab.count! > 99 ? '99+' : tab.count.toString(),
+                      style: const TextStyle(
+                        fontFamily: 'SF Pro',
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                      ),
                     ),
                   ),
-                  if (tab.count != null && tab.count! > 0) ...[
-                    const SizedBox(width: 6.0),
-                    Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 18.0,
-                        minHeight: 18.0,
-                      ),
-                      height: 18.0,
-                      padding: tab.count! > 9 ? const EdgeInsets.symmetric(horizontal: 4.0) : EdgeInsets.zero,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF008BFF),
-                        borderRadius: BorderRadius.circular(9.0),
-                      ),
-                      child: Text(
-                        tab.count! > 99 ? '99+' : tab.count.toString(),
-                        style: const TextStyle(
-                          fontFamily: 'SF Pro',
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
           );
         },
