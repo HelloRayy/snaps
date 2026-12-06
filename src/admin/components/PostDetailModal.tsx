@@ -1,3 +1,4 @@
+import { Trash2, X } from 'lucide-react';
 import type { MarketPostRow, ProfileRow } from '../services/adminService';
 import { UserAvatar } from './UserAvatar';
 import { AdminModalPortal } from './AdminModalPortal';
@@ -37,9 +38,9 @@ export function PostDetailModal({
         style={{
           width: '100%',
           maxWidth: '740px',
-          background: '#ffffff',
+          background: 'var(--surface)',
           borderRadius: '8px',
-          border: '1px solid #e4e7ec',
+          border: '1px solid var(--border)',
           boxShadow: '0 8px 16px -4px rgba(9, 30, 66, 0.16), 0 0 1px 1px rgba(9, 30, 66, 0.10)',
           overflow: 'hidden',
           display: 'flex',
@@ -51,18 +52,18 @@ export function PostDetailModal({
         <div
           style={{
             padding: '16px 24px',
-            borderBottom: '1px solid #edf0f2',
+            borderBottom: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: '#ffffff',
+            background: 'var(--surface)',
           }}
         >
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1f2937' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
               Inspeksi Konten Feed
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+            <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--fg-muted)' }}>
               ID: {post.id.slice(0, 8)}... • Diterbitkan{' '}
               {new Date(post.created_at).toLocaleDateString('id-ID', {
                 day: 'numeric',
@@ -80,9 +81,9 @@ export function PostDetailModal({
                 width: '32px',
                 height: '32px',
                 borderRadius: '6px',
-                background: '#f8fafc',
-                border: '1px solid #e4e7ec',
-                color: '#64748b',
+                background: 'var(--subtle)',
+                border: '1px solid var(--border)',
+                color: 'var(--fg-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -90,7 +91,7 @@ export function PostDetailModal({
                 fontSize: '14px',
               }}
             >
-              <i className="fa-solid fa-xmark"></i>
+              <X className="w-3.5 h-3.5 inline-block shrink-0" />
             </button>
           </AdminTooltip>
         </div>
@@ -114,7 +115,7 @@ export function PostDetailModal({
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  color: '#64748b',
+                  color: 'var(--fg-muted)',
                   marginBottom: '8px',
                 }}
               >
@@ -131,8 +132,8 @@ export function PostDetailModal({
                       aspectRatio: '16/9',
                       borderRadius: '8px',
                       overflow: 'hidden',
-                      background: '#f1f5f9',
-                      border: '1px solid #e4e7ec',
+                      background: 'var(--raised)',
+                      border: '1px solid var(--border)',
                       display: 'block',
                       position: 'relative',
                     }}
@@ -153,8 +154,8 @@ export function PostDetailModal({
             style={{
               padding: '16px',
               borderRadius: '8px',
-              background: '#f8fafc',
-              border: '1px solid #e4e7ec',
+              background: 'var(--subtle)',
+              border: '1px solid var(--border)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -165,23 +166,23 @@ export function PostDetailModal({
                   fontSize: '11px',
                   fontWeight: 700,
                   textTransform: 'uppercase',
-                  background: post.post_type === 'product' ? '#eaf0fc' : '#fff1e6',
-                  color: post.post_type === 'product' ? '#4272d7' : '#f97316',
-                  border: `1px solid ${post.post_type === 'product' ? '#d4e2fa' : '#fed7aa'}`,
+                  background: post.post_type === 'product' ? 'var(--select-soft)' : 'var(--warning-soft)',
+                  color: post.post_type === 'product' ? 'var(--select-text)' : '#f97316',
+                  border: `1px solid ${post.post_type === 'product' ? 'var(--select-line)' : 'var(--warning-soft)'}`,
                 }}
               >
                 {post.post_type}
               </span>
-              <span style={{ fontSize: '15px', fontWeight: 700, color: '#4272d7', fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--select-text)', fontVariantNumeric: 'tabular-nums' }}>
                 {formatPrice(post.price)}
               </span>
             </div>
 
-            <h4 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700, color: '#1f2937' }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700, color: 'var(--fg)' }}>
               {post.title || 'Postingan Tanpa Judul'}
             </h4>
 
-            <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--fg-muted)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
               {post.caption || post.description || 'Tidak ada deskripsi tambahan.'}
             </p>
           </div>
@@ -194,7 +195,7 @@ export function PostDetailModal({
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.06em',
-                color: '#64748b',
+                color: 'var(--fg-muted)',
                 marginBottom: '8px',
               }}
             >
@@ -208,8 +209,8 @@ export function PostDetailModal({
                 gap: '12px',
                 padding: '12px 16px',
                 borderRadius: '8px',
-                background: '#ffffff',
-                border: '1px solid #e4e7ec',
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
               }}
             >
               <UserAvatar
@@ -219,10 +220,10 @@ export function PostDetailModal({
                 role={post.seller?.role}
               />
               <div>
-                <div style={{ fontWeight: 600, fontSize: '13.5px', color: '#1f2937' }}>
+                <div style={{ fontWeight: 600, fontSize: '13.5px', color: 'var(--fg)' }}>
                   {post.seller?.full_name || 'Siswa SMKN 8'}
                 </div>
-                <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--fg-muted)' }}>
                   @{post.seller?.username || 'user'} • {post.seller?.class_group || 'Umum'}
                 </div>
               </div>
@@ -234,8 +235,8 @@ export function PostDetailModal({
         <div
           style={{
             padding: '16px 24px',
-            borderTop: '1px solid #f1f3f5',
-            background: '#f8fafc',
+            borderTop: '1px solid var(--raised)',
+            background: 'var(--subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -244,16 +245,16 @@ export function PostDetailModal({
         >
           <button
             type="button"
-            className="m-btn m-btn--ghost"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
             onClick={onClose}
             style={{
               height: '38px',
               padding: '0 16px',
               fontSize: '13px',
               fontWeight: 500,
-              background: '#ffffff',
-              border: '1px solid #e4e7ec',
-              color: '#475569',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              color: 'var(--fg-muted)',
               borderRadius: '6px',
             }}
           >
@@ -273,13 +274,13 @@ export function PostDetailModal({
               alignItems: 'center',
               gap: '8px',
               cursor: 'pointer',
-              border: '1px solid #dc3545',
-              background: '#dc3545',
-              color: '#ffffff',
+              border: '1px solid var(--danger-text)',
+              background: 'var(--danger-text)',
+              color: 'var(--surface)',
               boxShadow: '0 2px 6px rgba(220, 53, 69, 0.35)',
             }}
           >
-            <i className="fa-solid fa-trash-can"></i>
+            <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
             <span>Takedown Postingan</span>
           </button>
         </div>

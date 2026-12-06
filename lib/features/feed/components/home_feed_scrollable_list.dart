@@ -33,6 +33,7 @@ class HomeFeedScrollableList extends StatefulWidget {
   final ValueChanged<String> onUserClick;
   final void Function(MarketPostModel, int) onImageClick;
   final ValueChanged<MarketPostModel> onDeletePost;
+  final ValueChanged<MarketPostModel>? onPostUpdated;
   final void Function(MarketPostModel, List<String>)? onVotePoll;
   final ValueChanged<MarketPostModel>? onBuyNowClick;
   final VoidCallback? onLogout;
@@ -61,6 +62,7 @@ class HomeFeedScrollableList extends StatefulWidget {
     required this.onUserClick,
     required this.onImageClick,
     required this.onDeletePost,
+    this.onPostUpdated,
     this.onVotePoll,
     this.onBuyNowClick,
     this.onLogout,
@@ -189,6 +191,7 @@ class HomeFeedScrollableListState extends State<HomeFeedScrollableList> {
                       onUserClick: widget.onUserClick,
                       onImageClick: widget.onImageClick,
                       onDeletePost: widget.onDeletePost,
+                      onPostUpdated: widget.onPostUpdated,
                       onVotePoll: widget.onVotePoll,
                       onBuyNowClick: widget.onBuyNowClick,
                     ),

@@ -287,11 +287,10 @@ class ProfileController extends ChangeNotifier {
   }
 
   void toggleLike(MarketPostModel item) {
-    final isLiked = item.isLiked;
-    final updated = item.copyWith(isLiked: !isLiked, likesCount: isLiked ? (item.likesCount - 1) : (item.likesCount + 1));
-    allUserPosts = allUserPosts.map((p) => p.id == item.id ? updated : p).toList();
+    final wasLiked = !item.isLiked;
+    allUserPosts = allUserPosts.map((p) => p.id == item.id ? item : p).toList();
     notifyListeners();
-    SupabaseService.instance.togglePostLike(item.id, !item.isLiked);
+    SupabaseService.instance.togglePostLike(item.id, wasLiked);
   }
 
   void toggleBookmark(MarketPostModel item) {
@@ -299,13 +298,11 @@ class ProfileController extends ChangeNotifier {
     final updated = item.copyWith(isSaved: !isSaved);
     allUserPosts = allUserPosts.map((p) => p.id == item.id ? updated : p).toList();
     notifyListeners();
-    SupabaseService.instance.togglePostBookmark(item.id, !isSaved);
+    SupabaseService.instance.togglePostBookmark(item.id, isSaved);
   }
 
   void toggleRepost(MarketPostModel item) {
-    final isReposted = item.isReposted;
-    final updated = item.copyWith(isReposted: !isReposted, repostsCount: isReposted ? (item.repostsCount - 1) : (item.repostsCount + 1));
-    allUserPosts = allUserPosts.map((p) => p.id == item.id ? updated : p).toList();
+    allUserPosts = allUserPosts.map((p) => p.id == item.id ? item : p).toList();
     notifyListeners();
   }
 

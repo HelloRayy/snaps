@@ -1,12 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
-import { BadgeCheck } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { AlertTriangle, Ban, Check, CheckCircle2, ChevronLeft, ChevronRight, FileUp, Info, Loader2, LockOpen, RefreshCw, Search, Shield, Trash2, UserPlus, UserX } from 'lucide-react';
 import { supabase } from '../../services/api/supabase';
 import { adminService, type ProfileRow } from '../services/adminService';
 import { UserDetailModal } from '../components/UserDetailModal';
+import { UserTableRow } from '../components/UserTableRow';
+import { UsersBulkActionBar } from '../components/UsersBulkActionBar';
 import { UserAvatar } from '../components/UserAvatar';
 import { AdminModalPortal } from '../components/AdminModalPortal';
-import { AdminTooltip } from '../components/AdminTooltip';
-import { AppVersionBadge } from '../components/AppVersionBadge';
+import { AlertBanner, Checkbox } from '../components/uistacks';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
 
 // Daftar pilihan standar SMKN 8 Semarang
@@ -23,13 +24,18 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [classFilter, setClassFilter] = useState('all');
   const [verifFilter, setVerifFilter] = useState<'all' | 'verified' | 'unverified'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
   const [sortBy, setSortBy] = useState<'created_at' | 'last_app_version'>('created_at');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const requestIdRef = useRef(0);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
 
@@ -70,12 +76,26 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   const [bulkText, setBulkText] = useState('');
   const [isSubmittingBulk, setIsSubmittingBulk] = useState(false);
 
+  // Debounce HANYA untuk input search (klik filter & pagination jalan 0ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Auto-reset checkbox saat halaman atau filter berubah
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [page, debouncedSearch, classFilter, verifFilter, statusFilter, sortBy, pageSize]);
+
   const fetchUsers = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setIsLoading(true);
     try {
       const offset = (page - 1) * pageSize;
       const res = await adminService.getProfiles({
-        search,
+        search: debouncedSearch,
         classFilter,
         verification: verifFilter,
         status: statusFilter,
@@ -83,27 +103,23 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         limit: pageSize,
         offset,
       });
+      if (reqId !== requestIdRef.current) return;
       setUsers(res.data.map((u) => ({ ...u, can_use_mascot: u.can_use_mascot ?? true })));
       setTotalCount(res.count);
-    } catch (e: any) {
-      setFeedbackMsg({ type: 'error', text: `Gagal memuat siswa: ${e?.message || e}` });
+    } catch (e: unknown) {
+      if (reqId !== requestIdRef.current) return;
+      const msg = e instanceof Error ? e.message : String(e);
+      setFeedbackMsg({ type: 'error', text: `Gagal memuat siswa: ${msg}` });
     } finally {
-      setIsLoading(false);
+      if (reqId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [search, classFilter, verifFilter, statusFilter, sortBy, page, pageSize]);
+  }, [debouncedSearch, classFilter, verifFilter, statusFilter, sortBy, page, pageSize]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchUsers();
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [fetchUsers]);
-
-  // Re-fetch saat tab pengguna dibuka
-  useEffect(() => {
-    if (isActive) {
-      fetchUsers();
-    }
+    if (!isActive) return;
+    fetchUsers();
   }, [isActive, fetchUsers]);
 
   // Muat versi rilis aplikasi aktif dari database Supabase
@@ -130,10 +146,34 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
     users.map((u) => u.last_app_version)
   );
 
-  const handleRowClick = (user: ProfileRow) => {
+  const handleRowClick = useCallback((user: ProfileRow) => {
     setSelectedStudent(user);
     setIsModalOpen(true);
-  };
+  }, []);
+
+  const handleToggleSelect = useCallback((userId: string, checked: boolean) => {
+    setSelectedIds((prev) => (checked ? [...prev, userId] : prev.filter((id) => id !== userId)));
+  }, []);
+
+  const handleRequestVerify = useCallback((user: ProfileRow, newStatus: boolean) => {
+    setPendingVerifyTarget({ user, newStatus });
+  }, []);
+
+  const handleRequestSuspend = useCallback((user: ProfileRow) => {
+    setPendingSuspendTarget(user);
+  }, []);
+
+  const handleRequestUnsuspend = useCallback((user: ProfileRow) => {
+    setPendingUnsuspendTarget(user);
+  }, []);
+
+  const handleRequestDelete = useCallback((user: ProfileRow) => {
+    setPendingDeleteTarget(user);
+  }, []);
+
+  const selectedIndex = selectedStudent
+    ? users.findIndex((u) => u.id === selectedStudent.id)
+    : -1;
 
   const handleToggleVerify = async (userId: string, currentStatus: boolean) => {
     setUpdatingId(userId);
@@ -142,6 +182,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, is_verified: !currentStatus } : u))
       );
+      setHighlightedId(userId);
+      setTimeout(() => setHighlightedId((prev) => (prev === userId ? null : prev)), 900);
       if (selectedStudent?.id === userId) {
         setSelectedStudent((prev) => (prev ? { ...prev, is_verified: !currentStatus } : null));
       }
@@ -289,7 +331,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
     setUpdatingId(target.id);
     try {
       await adminService.deleteUser(target.id);
-      setUsers((prev) => prev.filter((u) => u.id !== target.id));
+      setRemovingId(target.id);
+      setTimeout(() => {
+        setUsers((prev) => prev.filter((u) => u.id !== target.id));
+        setRemovingId((prev) => (prev === target.id ? null : prev));
+      }, 220);
       setTotalCount((prev) => Math.max(0, prev - 1));
       if (selectedStudent?.id === target.id) {
         setSelectedStudent(null);
@@ -341,35 +387,35 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
   return (
     <>
       {/* 1. Page Header (CoolAdmin Source of Truth) */}
-      <div className="page-header">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 [&_h1]:text-[22px] [&_h1]:font-medium [&_h1]:tracking-[-0.02em] [&_h1]:text-fg [&_.subtitle]:text-[13px] [&_.subtitle]:text-fg-muted [&_.subtitle]:mt-0.5">
         <div>
           <h1>Direktori Siswa & Otorisasi</h1>
           <p className="subtitle">
             Kelola data siswa SMKN 8 Semarang, status verifikasi NIS, dan otorisasi hak akses.
           </p>
         </div>
-        <div className="page-header__actions d-flex align-items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 flex items-center gap-2">
           <button
             type="button"
-            className="m-btn m-btn--ghost"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
             onClick={fetchUsers}
             disabled={isLoading}
             aria-label="Refresh data siswa"
           >
-            <i className={`fa-solid fa-arrows-rotate ${isLoading ? 'fa-spin' : ''}`}></i>
+            <RefreshCw className={`w-3.5 h-3.5 inline-block shrink-0 ${isLoading ? "animate-spin" : ""}`} />
             Segarkan
           </button>
           <button
             type="button"
-            className="m-btn m-btn--ghost"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
             onClick={() => setIsBulkImportOpen(true)}
           >
-            <i className="fa-solid fa-file-import"></i>
+            <FileUp className="w-3.5 h-3.5 inline-block shrink-0" />
             Impor Massal
           </button>
           <button
             type="button"
-            className="m-btn m-btn--primary"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
             onClick={() => {
               setNewStudentNis('');
               setNewStudentName('');
@@ -381,7 +427,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               setIsAddStudentOpen(true);
             }}
           >
-            <i className="fa-solid fa-user-plus"></i>
+            <UserPlus className="w-3.5 h-3.5 inline-block shrink-0" />
             Tambah Siswa (NIS)
           </button>
         </div>
@@ -389,33 +435,24 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
       {/* Feedback banner if any */}
       {feedbackMsg && (
-        <div
-          style={{
-            marginBottom: '16px',
-            padding: '12px 16px',
-            borderRadius: '6px',
-            background: feedbackMsg.type === 'success' ? '#e0f3f1' : '#fce7f3',
-            color: feedbackMsg.type === 'success' ? '#11998e' : '#ec4899',
-            fontSize: '13px',
-            fontWeight: 500,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <i
-            className={`fa-solid ${
-              feedbackMsg.type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'
-            }`}
-          ></i>
-          <span>{feedbackMsg.text}</span>
+        <div className="mb-4">
+          <AlertBanner
+            variant={feedbackMsg.type === 'success' ? 'success' : 'danger'}
+            title={feedbackMsg.type === 'success' ? 'Berhasil' : 'Terjadi Kesalahan'}
+            dismissible
+            onOpenChange={(open) => {
+              if (!open) setFeedbackMsg(null);
+            }}
+          >
+            {feedbackMsg.text}
+          </AlertBanner>
         </div>
       )}
 
       {/* 2. Main Data Card with Filter and Table */}
-      <section className="m-card">
+      <section className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg">
         {/* Filter Bar Header */}
-        <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
+        <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-border-soft flex flex-wrap items-center justify-between">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {/* Search Input */}
             <div style={{ position: 'relative', width: '260px' }}>
@@ -432,22 +469,19 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '100%',
                   height: '36px',
                   borderRadius: '6px',
-                  border: '1px solid #e4e7ec',
+                  border: '1px solid var(--border)',
                   padding: '0 12px 0 34px',
                   fontSize: '13px',
                 }}
               />
-              <i
-                className="fa-solid fa-magnifying-glass"
-                style={{
+              <Search className="w-3.5 h-3.5 inline-block shrink-0" style={{
                   position: 'absolute',
                   left: '12px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#94a3b8',
+                  color: 'var(--fg-subtle)',
                   fontSize: '12px',
-                }}
-              ></i>
+                }} />
             </div>
 
             {/* Filter Per Kelas */}
@@ -460,11 +494,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value="all">Semua Kelas</option>
@@ -508,11 +542,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value="all">Semua Verifikasi</option>
@@ -530,11 +564,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value="all">Semua Status Akun</option>
@@ -552,11 +586,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value="created_at">Urutkan: Terbaru Daftar</option>
@@ -573,11 +607,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 height: '36px',
                 borderRadius: '6px',
-                border: '1px solid #e4e7ec',
+                border: '1px solid var(--border)',
                 padding: '0 10px',
                 fontSize: '13px',
-                color: '#475569',
-                background: '#ffffff',
+                color: 'var(--fg-muted)',
+                background: 'var(--surface)',
               }}
             >
               <option value={10}>10 / hal</option>
@@ -587,18 +621,33 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             </select>
           </div>
 
-          <div style={{ fontSize: '12.5px', color: '#64748b' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--fg-muted)' }}>
             Total: <b>{totalCount}</b> siswa terdaftar
           </div>
         </header>
 
-        {/* Data Table (CoolAdmin m-table) */}
-        <div className="table-responsive">
-          <table className="m-table">
+        {/* Data Table (CoolAdmin w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft) */}
+        <div className="w-full overflow-x-auto lg:overflow-visible">
+          <table className="w-full border-collapse text-left text-[13px] text-fg tabular-nums [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:text-[11px] [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-[0.04em] [&_th]:text-fg-subtle [&_th]:border-b [&_th]:border-border-soft [&_td]:px-3.5 [&_td]:py-3 [&_td]:border-b [&_td]:border-border-soft">
             <thead>
               <tr>
+                <th style={{ width: '40px' }}>
+                  <Checkbox
+                    aria-label="Pilih semua siswa di halaman ini"
+                    checked={
+                      users.length > 0 && selectedIds.length === users.length
+                        ? true
+                        : selectedIds.length > 0
+                          ? 'mixed'
+                          : false
+                    }
+                    onCheckedChange={(checked) => {
+                      setSelectedIds(checked ? users.map((u) => u.id) : []);
+                    }}
+                  />
+                </th>
                 <th>Siswa</th>
-                <th>NIS & Jurusan</th>
+                <th>Jurusan / Kelas</th>
                 <th>
                   <span>Versi App</span>
                   {effectiveLatestVersion && (
@@ -609,9 +658,9 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                         fontWeight: 600,
                         padding: '1px 5px',
                         borderRadius: '3px',
-                        background: '#f1f2f4',
-                        color: '#626f86',
-                        border: '1px solid #dcdfe4',
+                        background: 'var(--raised)',
+                        color: 'var(--fg-muted)',
+                        border: '1px solid var(--border)',
                         textTransform: 'none',
                       }}
                       title={`Rilis terbaru aktif: ${effectiveLatestVersion}`}
@@ -620,300 +669,86 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     </span>
                   )}
                 </th>
-                <th>Role</th>
                 <th>Status Verifikasi</th>
                 <th>Status Akun</th>
                 <th className="num">Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px 0', color: '#94a3b8' }}>
-                    Memuat data siswa...
-                  </td>
-                </tr>
+            <tbody className={`transition-opacity duration-150 ${isLoading && users.length > 0 ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+              {isLoading && users.length === 0 ? (
+                Array.from({ length: 8 }).map((_, idx) => (
+                  <tr key={`skeleton-${idx}`} className="h-[62px] animate-pulse">
+                    <td>
+                      <div className="h-4 w-4 rounded bg-raised" />
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-9 w-9 rounded-full bg-raised shrink-0" />
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3.5 w-36 rounded bg-raised" />
+                          <div className="h-2.5 w-24 rounded bg-raised/70" />
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="h-3.5 w-20 rounded bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-20 rounded-md bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-20 rounded-full bg-raised" />
+                    </td>
+                    <td>
+                      <div className="h-5 w-16 rounded-full bg-raised" />
+                    </td>
+                    <td className="num">
+                      <div className="flex justify-end gap-1.5">
+                        <div className="h-7 w-7 rounded-md bg-raised" />
+                        <div className="h-7 w-7 rounded-md bg-raised" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px 0', color: '#94a3b8' }}>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px 0', color: 'var(--fg-subtle)' }}>
                   </td>
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id}>
-                    <td>
-                      <div className="row-product" style={{ cursor: 'pointer' }} onClick={() => handleRowClick(u)}>
-                        <UserAvatar
-                          avatarUrl={u.avatar_url}
-                          name={u.real_name || u.full_name}
-                          size={36}
-                          role={u.role}
-                          style={{ marginRight: '10px' }}
-                        />
-                        <div>
-                          <div style={{ fontWeight: 600, color: '#1f2937', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <span>{u.real_name || u.full_name || 'Siswa SMKN 8'}</span>
-                            {u.is_verified && (
-                              <span title="Akun Terverifikasi" style={{ display: 'inline-flex' }}>
-                                <BadgeCheck
-                                  size={14}
-                                  fill="#1d64ec"
-                                  color="#ffffff"
-                                  className="shrink-0"
-                                />
-                              </span>
-                            )}
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#64748b' }}>
-                            @{u.username || 'user'}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={{ color: '#475569', fontSize: '13px' }}>
-                      <div style={{ fontWeight: 500 }}>{u.class_group || 'Kelas Siswa'}</div>
-                      <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
-                        {u.is_verified ? 'Siswa Terverifikasi' : 'Belum Diverifikasi'}
-                      </div>
-                    </td>
-                    <td>
-                      <AppVersionBadge
-                        version={u.last_app_version}
-                        latestVersion={effectiveLatestVersion}
-                      />
-                    </td>
-                    <td>
-                      <span
-                        className={`role ${u.role === 'admin' ? 'admin' : 'user'}`}
-                        style={{
-                          display: 'inline-block',
-                          padding: '3px 10px',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {u.role === 'admin' ? 'admin' : 'siswa'}
-                      </span>
-                    </td>
-                    <td>
-                      {u.is_verified ? (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5.5px',
-                            padding: '3px 9px',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            background: '#eff6ff',
-                            color: '#1d4ed8',
-                            border: '1px solid #bfdbfe',
-                          }}
-                        >
-                          <BadgeCheck
-                            size={14}
-                            fill="#1d64ec"
-                            color="#ffffff"
-                            className="shrink-0"
-                          />
-                          Verified
-                        </span>
-                      ) : (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '3px 8px',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            background: '#f8fafc',
-                            color: '#94a3b8',
-                            border: '1px solid #e2e8f0',
-                          }}
-                        >
-                          <i className="fa-regular fa-circle" style={{ fontSize: '10px' }}></i>
-                          Belum Verif
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      {Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? (
-                        <div
-                          style={{
-                            display: 'inline-flex',
-                            flexDirection: 'column',
-                            gap: '2px',
-                          }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              padding: '2px 8px',
-                              borderRadius: '12px',
-                              fontSize: '11.5px',
-                              fontWeight: 600,
-                              background: '#fee2e2',
-                              color: '#dc2626',
-                            }}
-                            title={u.suspend_reason || 'Akun ditangguhkan'}
-                          >
-                            <i className="fa-solid fa-lock" style={{ fontSize: '10px' }}></i>
-                            Ditangguhkan
-                          </span>
-                          <span
-                            style={{
-                              fontSize: '10.5px',
-                              color: '#94a3b8',
-                              maxWidth: '120px',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {u.suspended_until
-                              ? new Date(u.suspended_until).toLocaleDateString('id-ID', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                })
-                              : 'Permanen'}
-                          </span>
-                        </div>
-                      ) : (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            padding: '2px 8px',
-                            borderRadius: '12px',
-                            fontSize: '11.5px',
-                            fontWeight: 500,
-                            background: '#ecfdf5',
-                            color: '#059669',
-                          }}
-                        >
-                          <i className="fa-solid fa-circle-check" style={{ fontSize: '10px' }}></i>
-                          Aktif
-                        </span>
-                      )}
-                    </td>
-                    <td className="num">
-                      <div className="table-data-feature">
-                        {/* Detail Inspector Button */}
-                        <AdminTooltip content="Lihat detail siswa" placement="top">
-                          <button
-                            type="button"
-                            className="item"
-                            onClick={() => handleRowClick(u)}
-                            style={{ border: 0, cursor: 'pointer' }}
-                          >
-                            <i className="fa-solid fa-eye"></i>
-                          </button>
-                        </AdminTooltip>
-
-                        {/* Verify / Unverify Toggle Button with Confirmation Popup */}
-                        <AdminTooltip
-                          content={u.is_verified ? 'Cabut verified' : 'Beri verified'}
-                          placement="top"
-                        >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id}
-                            onClick={() =>
-                              setPendingVerifyTarget({
-                                user: u,
-                                newStatus: !u.is_verified,
-                              })
-                            }
-                            style={{
-                              border: 0,
-                              cursor: 'pointer',
-                              color: u.is_verified ? '#1d64ec' : '#94a3b8',
-                            }}
-                          >
-                            {u.is_verified ? (
-                              <BadgeCheck size={16} fill="#1d64ec" color="#ffffff" />
-                            ) : (
-                              <i className="fa-solid fa-user-check"></i>
-                            )}
-                          </button>
-                        </AdminTooltip>
-
-                        {/* Suspend / Restore Toggle Button */}
-                        <AdminTooltip
-                          content={
-                            u.role === 'admin'
-                              ? 'Admin tidak dapat disuspend'
-                              : Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date()))
-                              ? 'Pulihkan akun'
-                              : 'Suspend akun'
-                          }
-                          placement="top"
-                          variant={Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? 'default' : 'danger'}
-                        >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id || u.role === 'admin'}
-                            onClick={() => {
-                              if (Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date()))) {
-                                setPendingUnsuspendTarget(u);
-                              } else {
-                                setPendingSuspendTarget(u);
-                              }
-                            }}
-                            style={{
-                              border: 0,
-                              cursor: u.role === 'admin' ? 'not-allowed' : 'pointer',
-                              color: Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? '#10b981' : '#ef4444',
-                              opacity: u.role === 'admin' ? 0.35 : 1,
-                            }}
-                          >
-                            <i className={`fa-solid ${Boolean(u.is_suspended && (!u.suspended_until || new Date(u.suspended_until) > new Date())) ? 'fa-lock-open' : 'fa-ban'}`}></i>
-                          </button>
-                        </AdminTooltip>
-
-                        {/* Hapus Akun Permanen Button */}
-                        <AdminTooltip
-                          content={
-                            u.role === 'admin'
-                              ? 'Admin tidak dapat dihapus'
-                              : 'Hapus akun permanen'
-                          }
-                          placement="top"
-                          variant="danger"
-                        >
-                          <button
-                            type="button"
-                            className="item"
-                            disabled={updatingId === u.id || u.role === 'admin'}
-                            onClick={() => setPendingDeleteTarget(u)}
-                            style={{
-                              border: 0,
-                              cursor: u.role === 'admin' ? 'not-allowed' : 'pointer',
-                              color: '#dc2626',
-                              opacity: u.role === 'admin' ? 0.35 : 1,
-                            }}
-                          >
-                            <i className="fa-solid fa-trash-can"></i>
-                          </button>
-                        </AdminTooltip>
-                      </div>
-                    </td>
-                  </tr>
+                  <UserTableRow
+                    key={u.id}
+                    user={u}
+                    isSelected={selectedIds.includes(u.id)}
+                    isUpdating={updatingId === u.id}
+                    isHighlighted={highlightedId === u.id}
+                    isRemoving={removingId === u.id}
+                    effectiveLatestVersion={effectiveLatestVersion}
+                    onToggleSelect={handleToggleSelect}
+                    onRowClick={handleRowClick}
+                    onRequestVerify={handleRequestVerify}
+                    onRequestSuspend={handleRequestSuspend}
+                    onRequestUnsuspend={handleRequestUnsuspend}
+                    onRequestDelete={handleRequestDelete}
+                  />
                 ))
               )}
             </tbody>
           </table>
         </div>
+
+        {/* Floating Bulk Action Bar */}
+        <UsersBulkActionBar
+          selectedIds={selectedIds}
+          users={users}
+          onClearSelection={() => setSelectedIds([])}
+          onSuccess={async (text) => {
+            setFeedbackMsg({ type: 'success', text });
+            await fetchUsers();
+          }}
+          onError={(text) => setFeedbackMsg({ type: 'error', text })}
+        />
 
         {/* Pagination Footer */}
         <div
@@ -923,32 +758,32 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             justifyContent: 'space-between',
             paddingTop: '16px',
             marginTop: '8px',
-            borderTop: '1px solid #edf0f2',
+            borderTop: '1px solid var(--border)',
           }}
         >
-          <div style={{ fontSize: '12.5px', color: '#94a3b8' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--fg-subtle)' }}>
             Halaman {page} dari {totalPages}
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
-              className="m-btn m-btn--ghost"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
             >
-              <i className="fa-solid fa-chevron-left"></i>
+              <ChevronLeft className="w-3.5 h-3.5 inline-block shrink-0" />
               Sebelumnya
             </button>
             <button
               type="button"
-              className="m-btn m-btn--ghost"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
             >
               Selanjutnya
-              <i className="fa-solid fa-chevron-right"></i>
+              <ChevronRight className="w-3.5 h-3.5 inline-block shrink-0" />
             </button>
           </div>
         </div>
@@ -959,6 +794,17 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         user={selectedStudent}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        hasPrev={selectedIndex > 0}
+        hasNext={selectedIndex >= 0 && selectedIndex < users.length - 1}
+        positionLabel={selectedIndex >= 0 ? `${selectedIndex + 1} / ${users.length}` : undefined}
+        onPrev={() => {
+          if (selectedIndex > 0) setSelectedStudent(users[selectedIndex - 1]);
+        }}
+        onNext={() => {
+          if (selectedIndex >= 0 && selectedIndex < users.length - 1) {
+            setSelectedStudent(users[selectedIndex + 1]);
+          }
+        }}
         onToggleVerify={async (_userId, currentStatus) => {
           if (selectedStudent) {
             setPendingVerifyTarget({
@@ -991,7 +837,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         {pendingVerifyTarget && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: '10px',
               padding: '24px',
               maxWidth: '460px',
@@ -1005,8 +851,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '42px',
                   height: '42px',
                   borderRadius: '50%',
-                  background: pendingVerifyTarget.newStatus ? '#e0f2fe' : '#fee2e2',
-                  color: pendingVerifyTarget.newStatus ? '#0284c7' : '#dc2626',
+                  background: pendingVerifyTarget.newStatus ? 'var(--select-soft)' : 'var(--danger-soft)',
+                  color: pendingVerifyTarget.newStatus ? 'var(--select-text)' : 'var(--danger-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1014,25 +860,21 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   flexShrink: 0,
                 }}
               >
-                <i
-                  className={`fa-solid ${
-                    pendingVerifyTarget.newStatus ? 'fa-user-check' : 'fa-triangle-exclamation'
-                  }`}
-                ></i>
+                <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1f2937' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
                   {pendingVerifyTarget.newStatus
                     ? 'Verifikasi Akun Siswa'
                     : 'Cabut Verifikasi Akun'}
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Konfirmasi aksi otoritas admin
                 </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.5, margin: '0 0 16px' }}>
+            <p style={{ fontSize: '13.5px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: '0 0 16px' }}>
               Apakah Anda yakin ingin{' '}
               <b>
                 {pendingVerifyTarget.newStatus
@@ -1045,16 +887,16 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
             <div
               style={{
-                background: '#f0f7ff',
-                border: '1px solid #bfdbfe',
+                background: 'var(--select-soft)',
+                border: '1px solid var(--select-line)',
                 borderRadius: '6px',
                 padding: '10px 12px',
                 fontSize: '12px',
-                color: '#1e40af',
+                color: 'var(--select-text)',
                 marginBottom: '20px',
               }}
             >
-              <i className="fa-solid fa-circle-info" style={{ marginRight: '6px', color: '#2563eb' }}></i>
+              <Info className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginRight: '6px', color: 'var(--select-text)' }} />
               {pendingVerifyTarget.newStatus
                 ? 'Akun terverifikasi akan mendapatkan lencana verified biru resmi dan diizinkan bertransaksi penuh di marketplace.'
                 : 'Pencabutan status akan menurunkan kepercayaan akun dan menghapus lencana verified biru di seluruh aplikasi.'}
@@ -1063,7 +905,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setPendingVerifyTarget(null)}
                 disabled={updatingId === pendingVerifyTarget.user.id}
                 style={{ height: '36px', padding: '0 16px', fontSize: '13px' }}
@@ -1072,7 +914,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="button"
-                className="m-btn"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                 disabled={updatingId === pendingVerifyTarget.user.id}
                 onClick={async () => {
                   const target = pendingVerifyTarget;
@@ -1083,8 +925,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   height: '36px',
                   padding: '0 16px',
                   fontSize: '13px',
-                  background: pendingVerifyTarget.newStatus ? '#4272d7' : '#dc2626',
-                  color: '#ffffff',
+                  background: pendingVerifyTarget.newStatus ? 'var(--select-text)' : 'var(--danger-text)',
+                  color: 'var(--surface)',
                   border: 0,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1092,7 +934,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 }}
               >
                 {updatingId === pendingVerifyTarget.user.id && (
-                  <i className="fa-solid fa-spinner fa-spin"></i>
+                  <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                 )}
                 {pendingVerifyTarget.newStatus ? 'Ya, Verifikasi' : 'Ya, Cabut Verifikasi'}
               </button>
@@ -1114,7 +956,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         {pendingSuspendTarget && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: '12px',
               padding: '24px',
               maxWidth: '500px',
@@ -1129,8 +971,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '42px',
                   height: '42px',
                   borderRadius: '50%',
-                  background: '#fee2e2',
-                  color: '#dc2626',
+                  background: 'var(--danger-soft)',
+                  color: 'var(--danger-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1138,13 +980,13 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   flexShrink: 0,
                 }}
               >
-                <i className="fa-solid fa-user-slash"></i>
+                <UserX className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#991b1b' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--danger-text)' }}>
                   Tangguhkan Akun Siswa
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Penegakan aturan komunitas SMKN 8 Semarang
                 </span>
               </div>
@@ -1157,8 +999,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 alignItems: 'center',
                 gap: '12px',
                 padding: '10px 14px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--subtle)',
+                border: '1px solid var(--border)',
                 borderRadius: '8px',
                 marginBottom: '16px',
               }}
@@ -1170,10 +1012,10 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 role={pendingSuspendTarget.role}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: '13.5px', color: '#1e293b' }}>
+                <div style={{ fontWeight: 600, fontSize: '13.5px', color: 'var(--fg)' }}>
                   {pendingSuspendTarget.full_name || 'Siswa SMKN 8'}
                 </div>
-                <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--fg-muted)' }}>
                   @{pendingSuspendTarget.username || 'user'} • {pendingSuspendTarget.class_group || 'Umum'}
                 </div>
               </div>
@@ -1186,7 +1028,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   display: 'block',
                   fontSize: '12.5px',
                   fontWeight: 600,
-                  color: '#334155',
+                  color: 'var(--fg)',
                   marginBottom: '6px',
                 }}
               >
@@ -1203,11 +1045,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '100%',
                   height: '38px',
                   borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border)',
                   padding: '0 10px',
                   fontSize: '13px',
-                  color: '#1e293b',
-                  background: '#ffffff',
+                  color: 'var(--fg)',
+                  background: 'var(--surface)',
                 }}
               >
                 <option value={24}>1 Hari (24 Jam)</option>
@@ -1225,11 +1067,11 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   display: 'block',
                   fontSize: '12.5px',
                   fontWeight: 600,
-                  color: '#334155',
+                  color: 'var(--fg)',
                   marginBottom: '6px',
                 }}
               >
-                Alasan Penangguhan <span style={{ color: '#dc2626' }}>*</span>
+                Alasan Penangguhan <span style={{ color: 'var(--danger-text)' }}>*</span>
               </label>
               <textarea
                 rows={3}
@@ -1240,7 +1082,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 style={{
                   width: '100%',
                   borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border)',
                   padding: '8px 12px',
                   fontSize: '12.5px',
                   lineHeight: 1.45,
@@ -1258,14 +1100,14 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 borderRadius: '6px',
                 padding: '10px 12px',
                 fontSize: '11.5px',
-                color: '#9f1239',
+                color: 'var(--danger-text)',
                 lineHeight: 1.4,
                 marginBottom: '20px',
                 display: 'flex',
                 gap: '8px',
               }}
             >
-              <i className="fa-solid fa-shield-halved" style={{ marginTop: '2px', flexShrink: 0 }}></i>
+              <Shield className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginTop: '2px', flexShrink: 0 }} />
               <span>
                 Akun yang ditangguhkan akan langsung diblokir secara instan dari aplikasi mobile dan web. Pengguna tidak akan dapat memposting produk, berkomentar, menyukai postingan, atau mengirim pesan.
               </span>
@@ -1275,7 +1117,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => {
                   setPendingSuspendTarget(null);
                   setSuspendReason('');
@@ -1287,7 +1129,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="button"
-                className="m-btn"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                 disabled={!!updatingId || !suspendReason.trim()}
                 onClick={handleConfirmSuspend}
                 style={{
@@ -1295,8 +1137,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   padding: '0 18px',
                   fontSize: '13px',
                   fontWeight: 600,
-                  background: '#dc2626',
-                  color: '#ffffff',
+                  background: 'var(--danger-text)',
+                  color: 'var(--surface)',
                   border: 0,
                   borderRadius: '6px',
                   display: 'inline-flex',
@@ -1309,12 +1151,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               >
                 {updatingId === pendingSuspendTarget.id ? (
                   <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                     Memproses...
                   </>
                 ) : (
                   <>
-                    <i className="fa-solid fa-ban"></i>
+                    <Ban className="w-3.5 h-3.5 inline-block shrink-0" />
                     Tangguhkan Akun Sekarang
                   </>
                 )}
@@ -1334,7 +1176,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         {pendingUnsuspendTarget && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: '12px',
               padding: '24px',
               maxWidth: '460px',
@@ -1348,8 +1190,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '42px',
                   height: '42px',
                   borderRadius: '50%',
-                  background: '#dcfce7',
-                  color: '#16a34a',
+                  background: 'var(--success-soft)',
+                  color: 'var(--success-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1357,19 +1199,19 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   flexShrink: 0,
                 }}
               >
-                <i className="fa-solid fa-lock-open"></i>
+                <LockOpen className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#15803d' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--success-text)' }}>
                   Pulihkan Akun Siswa
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Buka blokir dan normalkan kembali hak akses
                 </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.5, margin: '0 0 14px' }}>
+            <p style={{ fontSize: '13.5px', color: 'var(--fg-muted)', lineHeight: 1.5, margin: '0 0 14px' }}>
               Apakah Anda yakin ingin memulihkan dan mengaktifkan kembali akun siswa{' '}
               <b>"{pendingUnsuspendTarget.full_name || 'Siswa'}"</b> (
               <i>@{pendingUnsuspendTarget.username || 'user'}</i>)?
@@ -1378,12 +1220,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             {pendingUnsuspendTarget.suspend_reason && (
               <div
                 style={{
-                  background: '#fef2f2',
-                  border: '1px solid #fee2e2',
+                  background: 'var(--danger-soft)',
+                  border: '1px solid var(--danger-soft)',
                   borderRadius: '6px',
                   padding: '8px 12px',
                   fontSize: '12px',
-                  color: '#991b1b',
+                  color: 'var(--danger-text)',
                   marginBottom: '16px',
                 }}
               >
@@ -1393,23 +1235,23 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
 
             <div
               style={{
-                background: '#f0fdf4',
-                border: '1px solid #bbf7d0',
+                background: 'var(--success-soft)',
+                border: '1px solid var(--success-soft)',
                 borderRadius: '6px',
                 padding: '10px 12px',
                 fontSize: '12px',
-                color: '#166534',
+                color: 'var(--success-text)',
                 marginBottom: '20px',
               }}
             >
-              <i className="fa-solid fa-circle-check" style={{ marginRight: '6px', color: '#16a34a' }}></i>
+              <CheckCircle2 className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginRight: '6px', color: 'var(--success-text)' }} />
               Setelah dipulihkan, siswa dapat langsung login dan menggunakan seluruh fitur aplikasi seperti biasa.
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setPendingUnsuspendTarget(null)}
                 disabled={!!updatingId}
                 style={{ height: '36px', padding: '0 16px', fontSize: '13px' }}
@@ -1418,7 +1260,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="button"
-                className="m-btn"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                 disabled={!!updatingId}
                 onClick={handleConfirmUnsuspend}
                 style={{
@@ -1426,8 +1268,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   padding: '0 18px',
                   fontSize: '13px',
                   fontWeight: 600,
-                  background: '#16a34a',
-                  color: '#ffffff',
+                  background: 'var(--success-text)',
+                  color: 'var(--surface)',
                   border: 0,
                   borderRadius: '6px',
                   display: 'inline-flex',
@@ -1439,12 +1281,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               >
                 {updatingId === pendingUnsuspendTarget.id ? (
                   <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                     Memproses...
                   </>
                 ) : (
                   <>
-                    <i className="fa-solid fa-check"></i>
+                    <Check className="w-3.5 h-3.5 inline-block shrink-0" />
                     Ya, Pulihkan Akun
                   </>
                 )}
@@ -1464,7 +1306,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
         {pendingDeleteTarget && (
           <div
             style={{
-              background: '#ffffff',
+              background: 'var(--surface)',
               borderRadius: '12px',
               padding: '24px',
               maxWidth: '490px',
@@ -1479,8 +1321,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '44px',
                   height: '44px',
                   borderRadius: '50%',
-                  background: '#fee2e2',
-                  color: '#dc2626',
+                  background: 'var(--danger-soft)',
+                  color: 'var(--danger-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1488,13 +1330,13 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   flexShrink: 0,
                 }}
               >
-                <i className="fa-solid fa-trash-can"></i>
+                <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#991b1b' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--danger-text)' }}>
                   Hapus Akun Pengguna Secara Permanen
                 </h3>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                   Tindakan destruktif ini tidak dapat dibatalkan
                 </span>
               </div>
@@ -1507,8 +1349,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 alignItems: 'center',
                 gap: '12px',
                 padding: '10px 14px',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--subtle)',
+                border: '1px solid var(--border)',
                 borderRadius: '8px',
                 marginBottom: '16px',
               }}
@@ -1520,10 +1362,10 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 role={pendingDeleteTarget.role}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: '13.5px', color: '#1e293b' }}>
+                <div style={{ fontWeight: 600, fontSize: '13.5px', color: 'var(--fg)' }}>
                   {pendingDeleteTarget.full_name || 'Pengguna'}
                 </div>
-                <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--fg-muted)' }}>
                   @{pendingDeleteTarget.username || 'user'} • {pendingDeleteTarget.class_group || 'Umum'}
                   {pendingDeleteTarget.nis ? ` • NIS: ${pendingDeleteTarget.nis}` : ''}
                 </div>
@@ -1540,8 +1382,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 marginBottom: '18px',
               }}
             >
-              <div style={{ fontWeight: 600, fontSize: '12.5px', color: '#9f1239', marginBottom: '8px' }}>
-                <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '6px' }}></i>
+              <div style={{ fontWeight: 600, fontSize: '12.5px', color: 'var(--danger-text)', marginBottom: '8px' }}>
+                <AlertTriangle className="w-3.5 h-3.5 inline-block shrink-0" style={{ marginRight: '6px' }} />
                 Konsekuensi penghapusan akun:
               </div>
               <ul
@@ -1549,7 +1391,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   margin: 0,
                   paddingLeft: '18px',
                   fontSize: '12px',
-                  color: '#881337',
+                  color: 'var(--danger-text)',
                   lineHeight: 1.55,
                 }}
               >
@@ -1569,7 +1411,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setPendingDeleteTarget(null)}
                 disabled={!!updatingId}
                 style={{ height: '36px', padding: '0 16px', fontSize: '13px' }}
@@ -1578,7 +1420,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="button"
-                className="m-btn"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                 disabled={!!updatingId}
                 onClick={handleConfirmDelete}
                 style={{
@@ -1586,8 +1428,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   padding: '0 18px',
                   fontSize: '13px',
                   fontWeight: 600,
-                  background: '#dc2626',
-                  color: '#ffffff',
+                  background: 'var(--danger-text)',
+                  color: 'var(--surface)',
                   border: 0,
                   borderRadius: '6px',
                   display: 'inline-flex',
@@ -1599,12 +1441,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               >
                 {updatingId === pendingDeleteTarget.id ? (
                   <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" />
                     Menghapus Akun...
                   </>
                 ) : (
                   <>
-                    <i className="fa-solid fa-trash-can"></i>
+                    <Trash2 className="w-3.5 h-3.5 inline-block shrink-0" />
                     Ya, Hapus Akun Permanen
                   </>
                 )}
@@ -1623,7 +1465,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
       >
         <div
           style={{
-            background: '#ffffff',
+            background: 'var(--surface)',
             borderRadius: '14px',
             padding: '24px',
             maxWidth: '480px',
@@ -1638,8 +1480,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 width: '44px',
                 height: '44px',
                 borderRadius: '10px',
-                background: '#eaf0fc',
-                color: '#4272d7',
+                background: 'var(--select-soft)',
+                color: 'var(--select-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1647,13 +1489,13 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 flexShrink: 0,
               }}
             >
-              <i className="fa-solid fa-user-plus"></i>
+              <UserPlus className="w-3.5 h-3.5 inline-block shrink-0" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: 'var(--fg)' }}>
                 Tambah Siswa Baru
               </h3>
-              <span style={{ fontSize: '12.5px', color: '#64748b' }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--fg-muted)' }}>
                 Daftarkan NIS agar siswa dapat membuat akun di aplikasi
               </span>
             </div>
@@ -1695,7 +1537,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
           >
             {/* NIS Input */}
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--fg)', marginBottom: '6px' }}>
                 Nomor Induk Siswa (NIS)
               </label>
               <input
@@ -1710,19 +1552,19 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '100%',
                   height: '40px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border)',
                   padding: '0 14px',
                   fontSize: '13.5px',
                   fontFamily: 'inherit',
-                  color: '#1e293b',
-                  background: '#ffffff',
+                  color: 'var(--fg)',
+                  background: 'var(--surface)',
                 }}
               />
             </div>
 
             {/* Nama Lengkap Input */}
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--fg)', marginBottom: '6px' }}>
                 Nama Lengkap Siswa
               </label>
               <input
@@ -1737,12 +1579,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                   width: '100%',
                   height: '40px',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--border)',
                   padding: '0 14px',
                   fontSize: '13.5px',
                   fontFamily: 'inherit',
-                  color: '#1e293b',
-                  background: '#ffffff',
+                  color: 'var(--fg)',
+                  background: 'var(--surface)',
                 }}
               />
             </div>
@@ -1750,7 +1592,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             {/* Kelas & Jurusan Selection */}
             <div style={{ marginBottom: '22px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 600, color: '#334155', margin: 0 }}>
+                <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--fg)', margin: 0 }}>
                   Kelas & Jurusan
                 </label>
                 <button
@@ -1760,7 +1602,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     background: 'none',
                     border: 'none',
                     padding: 0,
-                    color: '#4272d7',
+                    color: 'var(--select-text)',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1783,7 +1625,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     width: '100%',
                     height: '40px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--border)',
                     padding: '0 14px',
                     fontSize: '13.5px',
                     fontFamily: 'inherit',
@@ -1800,12 +1642,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                       style={{
                         height: '40px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border)',
                         padding: '0 10px',
                         fontSize: '13px',
                         fontWeight: 600,
-                        color: '#1e293b',
-                        background: '#ffffff',
+                        color: 'var(--fg)',
+                        background: 'var(--surface)',
                       }}
                     >
                       {SMKN8_GRADES.map((g) => (
@@ -1823,12 +1665,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                       style={{
                         height: '40px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border)',
                         padding: '0 12px',
                         fontSize: '13px',
                         fontWeight: 600,
-                        color: '#4272d7',
-                        background: '#f8fafc',
+                        color: 'var(--select-text)',
+                        background: 'var(--subtle)',
                       }}
                     >
                       {SMKN8_MAJORS.map((m) => (
@@ -1846,12 +1688,12 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                       style={{
                         height: '40px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border)',
                         padding: '0 10px',
                         fontSize: '13px',
                         fontWeight: 600,
-                        color: '#1e293b',
-                        background: '#ffffff',
+                        color: 'var(--fg)',
+                        background: 'var(--surface)',
                       }}
                     >
                       {SMKN8_CLASS_NUMS.map((n) => (
@@ -1862,17 +1704,17 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                     </select>
                   </div>
 
-                  <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#64748b' }}>
+                  <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--fg-muted)' }}>
                     <span>Format kelas:</span>
                     <span
                       style={{
                         padding: '2px 8px',
                         borderRadius: '5px',
-                        background: '#eff6ff',
-                        color: '#1d4ed8',
+                        background: 'var(--select-soft)',
+                        color: 'var(--select-text)',
                         fontWeight: 700,
                         fontSize: '12px',
-                        border: '1px solid #dbeafe',
+                        border: '1px solid var(--select-soft)',
                       }}
                     >
                       {newStudentGrade} {newStudentMajor} {newStudentClassNum}
@@ -1886,7 +1728,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button
                 type="button"
-                className="m-btn m-btn--ghost"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
                 onClick={() => setIsAddStudentOpen(false)}
                 disabled={isSubmittingStudent}
                 style={{ height: '38px', padding: '0 16px', borderRadius: '8px' }}
@@ -1895,13 +1737,13 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               </button>
               <button
                 type="submit"
-                className="m-btn m-btn--primary"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
                 disabled={isSubmittingStudent}
                 style={{ height: '38px', padding: '0 18px', borderRadius: '8px' }}
               >
                 {isSubmittingStudent ? (
                   <>
-                    <i className="fa-solid fa-spinner fa-spin"></i> Mendaftarkan...
+                    <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" /> Mendaftarkan...
                   </>
                 ) : (
                   'Daftarkan Siswa'
@@ -1921,7 +1763,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
       >
         <div
           style={{
-            background: '#ffffff',
+            background: 'var(--surface)',
             borderRadius: '12px',
             padding: '24px',
             maxWidth: '560px',
@@ -1936,8 +1778,8 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 width: '42px',
                 height: '42px',
                 borderRadius: '50%',
-                background: '#eaf0fc',
-                color: '#4272d7',
+                background: 'var(--select-soft)',
+                color: 'var(--select-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1945,21 +1787,21 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
                 flexShrink: 0,
               }}
             >
-              <i className="fa-solid fa-file-import"></i>
+              <FileUp className="w-3.5 h-3.5 inline-block shrink-0" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1e293b' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
                 Impor Massal NIS Siswa ke Buku Induk
               </h3>
-              <span style={{ fontSize: '12px', color: '#64748b' }}>
+              <span style={{ fontSize: '12px', color: 'var(--fg-muted)' }}>
                 Masukkan data siswa sekelas sekaligus (format CSV / baris teks)
               </span>
             </div>
           </div>
 
-          <p style={{ fontSize: '12.5px', color: '#64748b', marginBottom: '10px' }}>
+          <p style={{ fontSize: '12.5px', color: 'var(--fg-muted)', marginBottom: '10px' }}>
             Tempel data siswa dengan format:{' '}
-            <code style={{ background: '#f1f5f9', padding: '2px 5px', borderRadius: '4px', color: '#1e293b' }}>
+            <code style={{ background: 'var(--raised)', padding: '2px 5px', borderRadius: '4px', color: 'var(--fg)' }}>
               NIS, Nama Lengkap, Kelas
             </code>
           </p>
@@ -1974,7 +1816,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
               style={{
                 width: '100%',
                 borderRadius: '6px',
-                border: '1px solid #e2e8f0',
+                border: '1px solid var(--border)',
                 padding: '10px 12px',
                 fontSize: '12.5px',
                 fontFamily: 'SFMono-Regular, Menlo, Monaco, Consolas, monospace',
@@ -1986,7 +1828,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
             <button
               type="button"
-              className="m-btn m-btn--ghost"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-raised text-fg border border-border hover:bg-track"
               onClick={() => setIsBulkImportOpen(false)}
               disabled={isSubmittingBulk}
             >
@@ -1994,7 +1836,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             </button>
             <button
               type="button"
-              className="m-btn m-btn--primary"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[12px] text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-50 bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] hover:opacity-90"
               disabled={isSubmittingBulk || !bulkText.trim()}
               onClick={async () => {
                 if (!bulkText.trim()) return;
@@ -2046,7 +1888,7 @@ export function UsersManagementTab({ isActive = true }: UsersManagementTabProps)
             >
               {isSubmittingBulk ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin"></i> Mengimpor...
+                  <Loader2 className="w-3.5 h-3.5 inline-block shrink-0 animate-spin" /> Mengimpor...
                 </>
               ) : (
                 'Mulai Impor Siswa'

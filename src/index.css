@@ -1,6 +1,42 @@
-@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
-@import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* UI Stacks Semantic Color Utilities (Scoped values live under .admin-uistacks) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-track: var(--track);
+  --color-track-strong: var(--track-strong);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-edge: var(--edge);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+  --color-select: var(--select);
+  --color-select-soft: var(--select-soft);
+  --color-select-text: var(--select-text);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-danger-solid: var(--danger-solid);
+  --color-series-1: var(--series-1);
+  --color-series-3: var(--series-3);
+  --color-feature: var(--feature);
+  --color-scrim: var(--scrim);
+}
 
 @font-face {
   font-family: 'Instrument Serif';

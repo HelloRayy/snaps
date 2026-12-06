@@ -54,12 +54,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void initState() {
     super.initState();
     MascotFeatureNoticeService.instance.markSeen();
-    _nameController = TextEditingController(text: widget.initialUser.name);
+    final initialDisplayName = (widget.initialUser.displayName ?? '').trim();
+    _nameController = TextEditingController(text: initialDisplayName);
     _usernameController = TextEditingController(text: widget.initialUser.username.replaceAll('@', ''));
     _passwordController = TextEditingController();
     _loadInitialPassword();
     _bioController = TextEditingController(text: widget.initialUser.bio);
     _linkController = TextEditingController(text: widget.initialUser.link ?? '');
+
+    _nameController.addListener(_onFieldChanged);
+    _usernameController.addListener(_onFieldChanged);
+    _passwordController.addListener(_onFieldChanged);
+    _bioController.addListener(_onFieldChanged);
+    _linkController.addListener(_onFieldChanged);
 
     final parsedClass = AuthConstants.parseClassGroup(widget.initialUser.classGroup);
     _selectedGrade = parsedClass.grade;
@@ -70,6 +77,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _mascotFlair = widget.initialUser.mascotFlair;
     _tags = List<String>.from(widget.initialUser.tags);
     _showSalesStats = widget.initialUser.showSalesStats;
+  }
+
+  void _onFieldChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadInitialPassword() async {
@@ -114,8 +125,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool get _hasChanges {
     final cleanInitialUsername = widget.initialUser.username.replaceAll('@', '').toLowerCase();
     final cleanCurrentUsername = _usernameController.text.trim().toLowerCase();
+    final initialDisplayName = (widget.initialUser.displayName ?? '').trim();
 
-    return _nameController.text.trim() != widget.initialUser.name.trim() ||
+    return _nameController.text.trim() != initialDisplayName ||
         cleanCurrentUsername != cleanInitialUsername ||
         _bioController.text.trim() != widget.initialUser.bio.trim() ||
         ((widget.initialUser.nis == null || widget.initialUser.nis!.isEmpty) &&
@@ -276,10 +288,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       final currentUser = SupabaseService.instance.currentUser;
+      final preservedFullName = widget.initialUser.name.startsWith('@')
+          ? cleanName
+          : widget.initialUser.name;
       if (currentUser != null) {
         await SupabaseService.instance.updateProfile(
           userId: currentUser.id,
-          fullName: cleanName,
+          fullName: preservedFullName,
           displayName: cleanName,
           username: cleanUsername,
           classGroup: cleanClass,
@@ -292,7 +307,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       final updated = widget.initialUser.copyWith(
-        name: cleanName,
+        name: preservedFullName,
+        displayName: cleanName,
         username: cleanUsername,
         avatar: finalAvatarUrl,
         bio: _bioController.text.trim(),

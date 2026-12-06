@@ -263,7 +263,7 @@ class HomeFeedController extends ChangeNotifier {
     }
   }
 
-  Future<void> createPost(Map<String, dynamic> data) async {
+  Future<bool> createPost(Map<String, dynamic> data) async {
     try {
       MascotFlairModel? postFlair;
       if (data['mascotFlair'] != null && data['mascotFlair'] is Map) {
@@ -287,8 +287,10 @@ class HomeFeedController extends ChangeNotifier {
       );
       posts.insert(0, liveCreated);
       notifyListeners();
+      return true;
     } catch (e) {
       debugPrint('Error creating post: $e');
+      return false;
     }
   }
 

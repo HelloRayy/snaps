@@ -317,10 +317,26 @@ class DirectMessagesService extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addMessage(String conversationId, ChatMessageModel msg, {ConversationModel? conversation}) {
+  void addMessage(
+    String conversationId,
+    ChatMessageModel msg, {
+    ConversationModel? conversation,
+    String? replaceTempId,
+  }) {
     final msgs = _conversationMessages.putIfAbsent(conversationId, () => []);
     if (msg.isMe && !msg.id.startsWith('temp-')) {
-      final tempIdx = msgs.lastIndexWhere((m) => m.id.startsWith('temp-') && m.text == msg.text);
+      int tempIdx = -1;
+      if (replaceTempId != null) {
+        tempIdx = msgs.indexWhere((m) => m.id == replaceTempId);
+      }
+      if (tempIdx == -1) {
+        tempIdx = msgs.lastIndexWhere(
+          (m) =>
+              m.id.startsWith('temp-') &&
+              m.text == msg.text &&
+              m.images.length == msg.images.length,
+        );
+      }
       if (tempIdx != -1) {
         msgs[tempIdx] = msg;
       } else if (!msgs.any((m) => m.id == msg.id)) {
@@ -330,10 +346,18 @@ class DirectMessagesService extends ChangeNotifier {
       msgs.add(msg);
     }
 
+    final previewMessage = msg.text.trim().isNotEmpty
+        ? msg.text
+        : (msg.images.isNotEmpty
+            ? (msg.images.length > 1
+                ? 'Mengirim ${msg.images.length} foto'
+                : 'Mengirim foto')
+            : '');
+
     final idx = _conversations.indexWhere((c) => c.id == conversationId);
     if (idx != -1) {
       _conversations[idx] = _conversations[idx].copyWith(
-        lastMessage: msg.text,
+        lastMessage: previewMessage,
         timestamp: msg.timestamp,
         isSender: msg.isMe,
         lastMessageStatus: msg.status,
@@ -347,14 +371,14 @@ class DirectMessagesService extends ChangeNotifier {
       });
       if (existingUserIdx != -1) {
         _conversations[existingUserIdx] = _conversations[existingUserIdx].copyWith(
-          lastMessage: msg.text,
+          lastMessage: previewMessage,
           timestamp: msg.timestamp,
           isSender: msg.isMe,
           lastMessageStatus: msg.status,
         );
       } else {
         _conversations.insert(0, conversation.copyWith(
-          lastMessage: msg.text,
+          lastMessage: previewMessage,
           timestamp: msg.timestamp,
           isSender: msg.isMe,
           lastMessageStatus: msg.status,
@@ -362,6 +386,16 @@ class DirectMessagesService extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  void removeMessage(String conversationId, String messageId) {
+    final msgs = _conversationMessages[conversationId];
+    if (msgs == null) return;
+    final prevLen = msgs.length;
+    msgs.removeWhere((m) => m.id == messageId);
+    if (msgs.length != prevLen) {
+      notifyListeners();
+    }
   }
 
   void updateMessage(String conversationId, ChatMessageModel updatedMsg) {
@@ -387,20 +421,31 @@ class DirectMessagesService extends ChangeNotifier {
     required String text,
     ConversationModel? conversation,
     bool includeProductId = true,
+    List<String> mediaUrls = const [],
+    String? existingTempId,
+    String? replyToMessageId,
   }) async {
     final currentUser = SupabaseService.instance.currentUser;
     final now = DateTime.now();
     final timeStr = "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
 
-    final tempMsg = ChatMessageModel(
-      id: "temp-${now.millisecondsSinceEpoch}",
-      senderId: currentUser?.id ?? "saya",
-      text: text,
-      timestamp: timeStr,
-      isMe: true,
-      status: MessageStatus.sending,
-    );
-    addMessage(conversationId, tempMsg, conversation: conversation);
+    final String tempIdToReplace;
+    if (existingTempId == null) {
+      tempIdToReplace = "temp-${now.millisecondsSinceEpoch}";
+      final tempMsg = ChatMessageModel(
+        id: tempIdToReplace,
+        senderId: currentUser?.id ?? "saya",
+        text: text,
+        images: mediaUrls,
+        timestamp: timeStr,
+        isMe: true,
+        status: MessageStatus.sending,
+        replyToMessageId: replyToMessageId,
+      );
+      addMessage(conversationId, tempMsg, conversation: conversation);
+    } else {
+      tempIdToReplace = existingTempId;
+    }
 
     if (currentUser != null) {
       String targetConvId = conversationId;
@@ -429,10 +474,17 @@ class DirectMessagesService extends ChangeNotifier {
           conversationId: targetConvId,
           text: text,
           productId: includeProductId ? conversation?.productId : null,
+          mediaUrls: mediaUrls,
+          replyToMessageId: replyToMessageId,
         );
         if (inserted != null) {
           final serverMsg = ChatMessageModel.fromJson(inserted, currentUser.id);
-          addMessage(targetConvId, serverMsg, conversation: conversation);
+          addMessage(
+            targetConvId,
+            serverMsg,
+            conversation: conversation,
+            replaceTempId: tempIdToReplace,
+          );
         }
       } catch (e) {
         debugPrint('Error sending direct message to Supabase: $e');

@@ -144,15 +144,15 @@ export function ServerMonitorTab({ onNavigateTab }: ServerMonitorTabProps = {}) 
   return (
     <>
       {/* 1. Page Header matching Image 1 */}
-      <div className="page-header" style={{ marginBottom: '20px' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 [&_h1]:text-[22px] [&_h1]:font-medium [&_h1]:tracking-[-0.02em] [&_h1]:text-fg [&_.subtitle]:text-[13px] [&_.subtitle]:text-fg-muted [&_.subtitle]:mt-0.5" style={{ marginBottom: '20px' }}>
         <div>
           <h1>Status Server & Infrastruktur</h1>
           <p className="subtitle">
             Pemantauan koneksi realtime, status komponen, dan catatan uptime SMKN 8 Semarang.
           </p>
         </div>
-        <div className="page-header__actions">
-          <div style={{ fontSize: '13px', color: '#64748b', textAlign: 'right' }}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div style={{ fontSize: '13px', color: 'var(--fg-muted)', textAlign: 'right' }}>
             <span>Uptime over the past 90 days. </span>
             <a
               href="#history"
@@ -166,47 +166,26 @@ export function ServerMonitorTab({ onNavigateTab }: ServerMonitorTabProps = {}) 
       </div>
 
       {/* 2. Overall Status Banner */}
-      <div
-        style={{
-          background: '#f0fdf4',
-          border: '1px solid #bbf7d0',
-          borderRadius: '8px',
-          padding: '16px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '24px',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              background: '#22c55e',
-              boxShadow: '0 0 0 4px rgba(34, 197, 94, 0.2)',
-            }}
-          />
+      <div className="rounded-[var(--r-panel,16px)] bg-success-soft border border-success/25 px-5 py-4 flex items-center justify-between flex-wrap gap-3 mb-6">
+        <div className="flex items-center gap-3">
+          <span className="w-3 h-3 rounded-full bg-success ring-4 ring-success/20 shrink-0" />
           <div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: '#166534' }}>
+            <div className="text-[14.5px] font-medium text-fg">
               Semua Sistem Beroperasi Normal (All Systems Operational)
             </div>
-            <div style={{ fontSize: '12px', color: '#15803d', marginTop: '2px' }}>
+            <div className="text-[12px] text-success-text mt-0.5">
               Database PostgreSQL, Realtime WebSocket, dan Auth Engine terhubung tanpa gangguan.
             </div>
           </div>
         </div>
 
-        <div style={{ fontSize: '12px', color: '#166534', fontWeight: 600 }}>
+        <div className="text-[12px] font-medium text-success tabular-nums">
           SLA Uptime: 99.98%
         </div>
       </div>
 
-      {/* 3. 90-Day Status Component Rows (Source of truth: Image 1) */}
-      <section className="m-card" style={{ padding: '8px 24px 20px', marginBottom: '24px' }}>
+      {/* 3. 90-Day Status Component Rows */}
+      <section className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] px-6 pt-2 pb-5 mb-6">
         <UptimeServiceRow
           name="Compute capacity"
           currentStatus="operational"
@@ -258,16 +237,16 @@ export function ServerMonitorTab({ onNavigateTab }: ServerMonitorTabProps = {}) 
       <RealInfrastructureVitals onLogGenerated={handleVitalsLog} onNavigateTab={onNavigateTab} />
 
       {/* 6. Live System Activity & Probe Log Terminal */}
-      <section className="m-card" style={{ marginTop: '24px' }}>
-        <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
+      <section className="mt-6 rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-card__title">Terminal Log Sistem Realtime</h2>
-            <p className="m-card__subtitle">
+            <h2 className="text-[15px] font-medium text-fg">Terminal Log Sistem Realtime</h2>
+            <p className="text-[12.5px] text-fg-muted mt-0.5">
               Riwayat inspeksi kesehatan server dan koneksi streaming Supabase.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 { id: 'all', label: 'Semua' },
@@ -280,17 +259,11 @@ export function ServerMonitorTab({ onNavigateTab }: ServerMonitorTabProps = {}) 
                 key={c.id}
                 type="button"
                 onClick={() => setActiveLogCategory(c.id)}
-                style={{
-                  height: '28px',
-                  padding: '0 10px',
-                  borderRadius: '4px',
-                  border: 0,
-                  fontSize: '11.5px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  background: activeLogCategory === c.id ? '#4272d7' : '#f1f5f9',
-                  color: activeLogCategory === c.id ? '#ffffff' : '#475569',
-                }}
+                className={`h-7 px-2.5 rounded-[8px] text-[11.5px] font-medium transition-colors cursor-pointer ${
+                  activeLogCategory === c.id
+                    ? 'bg-inverse text-inverse-fg'
+                    : 'bg-raised text-fg-muted hover:text-fg'
+                }`}
               >
                 {c.label}
               </button>
@@ -300,52 +273,35 @@ export function ServerMonitorTab({ onNavigateTab }: ServerMonitorTabProps = {}) 
 
         <div
           ref={logsContainerRef}
-          style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            borderRadius: '8px',
-            padding: '16px 18px',
-            fontFamily: 'monospace',
-            fontSize: '12px',
-            color: '#334155',
-            height: '360px',
-            maxHeight: '420px',
-            overflowY: 'auto',
-            lineHeight: 1.6,
-          }}
+          className="bg-subtle border border-border-soft rounded-[12px] px-4 py-3 font-mono text-[12px] text-fg h-[360px] max-h-[420px] overflow-y-auto leading-relaxed tabular-nums"
         >
           {filteredLogs.map((log) => (
             <div
               key={log.id}
-              style={{
-                display: 'flex',
-                gap: '10px',
-                padding: '5px 0',
-                borderBottom: '1px solid #f1f5f9',
-              }}
+              className="flex gap-2.5 py-1.5 border-b border-border-soft last:border-b-0"
             >
-              <span style={{ color: '#94a3b8', flexShrink: 0 }}>[{log.time}]</span>
+              <span className="text-fg-subtle shrink-0">[{log.time}]</span>
               <span
-                style={{
-                  fontWeight: 700,
-                  flexShrink: 0,
-                  color:
-                    log.service.toLowerCase().includes('postgre')
-                      ? '#2563eb'
-                      : log.service.toLowerCase().includes('realtime')
-                      ? '#059669'
-                      : log.service.toLowerCase().includes('auth')
-                      ? '#d97706'
-                      : '#7c3aed',
-                }}
+                className={`font-semibold shrink-0 ${
+                  log.service.toLowerCase().includes('postgre')
+                    ? 'text-select-text'
+                    : log.service.toLowerCase().includes('realtime')
+                    ? 'text-success'
+                    : log.service.toLowerCase().includes('auth')
+                    ? 'text-warning'
+                    : 'text-fg-muted'
+                }`}
               >
                 [{log.service.toUpperCase()}]
               </span>
               <span
-                style={{
-                  color: log.level === 'warn' ? '#d97706' : log.level === 'err' ? '#dc2626' : '#334155',
-                  flex: 1,
-                }}
+                className={`flex-1 ${
+                  log.level === 'warn'
+                    ? 'text-warning'
+                    : log.level === 'err'
+                    ? 'text-danger'
+                    : 'text-fg'
+                }`}
               >
                 {log.text}
               </span>

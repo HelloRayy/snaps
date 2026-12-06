@@ -10,6 +10,7 @@ import 'package:snapan_market/features/feed/components/sheets/delete_post_bottom
 import 'package:snapan_market/features/feed/components/post_card/market_feed_icons.dart';
 import 'package:snapan_market/features/feed/components/post_card/post_author_avatar.dart';
 import 'package:snapan_market/features/feed/components/post_card/post_submenu_popover.dart';
+import 'package:snapan_market/features/feed/components/sheets/sold_to_picker_sheet.dart';
 import 'package:snapan_market/features/feed/components/sheets/report_content_bottom_sheet.dart';
 import 'package:snapan_market/features/feed/models/market_post_model.dart';
 
@@ -23,6 +24,7 @@ class PostCardHeader extends StatelessWidget {
   final ValueChanged<String>? onTopicClick;
   final VoidCallback? onMoreOptionsClick;
   final ValueChanged<MarketPostModel>? onPostClick;
+  final ValueChanged<MarketPostModel>? onPostUpdated;
   final ValueChanged<MarketPostModel>? onDeletePost;
 
   const PostCardHeader({
@@ -35,6 +37,7 @@ class PostCardHeader extends StatelessWidget {
     this.onTopicClick,
     this.onMoreOptionsClick,
     this.onPostClick,
+    this.onPostUpdated,
     this.onDeletePost,
   });
 
@@ -57,9 +60,18 @@ class PostCardHeader extends StatelessWidget {
       isOwner: isOwner,
       isAdmin: isAdmin,
       position: tapPosition,
-      onToggleSave: () {
-        final updated = item.copyWith(isSaved: !item.isSaved);
-        onPostClick?.call(updated);
+      onToggleSave: () async {
+        final nextSaved = !item.isSaved;
+        await SupabaseService.instance.togglePostBookmark(item.id, item.isSaved);
+        final updated = item.copyWith(isSaved: nextSaved);
+        onPostUpdated?.call(updated);
+        if (context.mounted) {
+          SnapsToast.success(
+            context,
+            nextSaved ? 'Disimpan ke bookmark' : 'Dihapus dari bookmark',
+            hasBottomNav: !isDetail,
+          );
+        }
       },
       onDeletePost: () async {
         final confirmed = await DeletePostBottomSheet.show(
@@ -71,23 +83,52 @@ class PostCardHeader extends StatelessWidget {
           onDeletePost?.call(item);
         }
       },
-      onClosePoll: () {
-        SupabaseService.instance.closePoll(item.id);
+      onClosePoll: () async {
+        await SupabaseService.instance.closePoll(item.id);
         if (item.poll != null) {
           final updated = item.copyWith(poll: item.poll!.copyWith(isClosed: true));
-          onPostClick?.call(updated);
+          onPostUpdated?.call(updated);
         }
       },
-      onToggleProductAvailability: () {
-        final newStock = item.isSoldOut ? 1 : 0;
-        SupabaseService.instance.updatePostStock(item.id, newStock);
-        final updated = item.copyWith(stock: newStock);
-        onPostClick?.call(updated);
-        SnapsToast.success(
-          context,
-          newStock <= 0 ? 'Produk ditandai habis' : 'Produk ditandai tersedia',
-          hasBottomNav: true,
+      onToggleProductAvailability: () async {
+        final markingSold = !item.isSoldOut;
+        SoldToResult? soldResult;
+        if (markingSold) {
+          soldResult = await SoldToPickerSheet.show(context);
+          if (soldResult == null || !context.mounted) return;
+        }
+        final newStock = markingSold ? 0 : 1;
+        final ok = await SupabaseService.instance.updatePostStock(
+          item.id,
+          newStock,
+          soldToUserId: soldResult?.userId,
+          soldToName: soldResult?.displayName,
         );
+        if (!ok) {
+          if (context.mounted) {
+            SnapsToast.error(
+              context,
+              'Gagal memperbarui status produk',
+              hasBottomNav: !isDetail,
+            );
+          }
+          return;
+        }
+        final updated = markingSold
+            ? item.copyWith(
+                stock: 0,
+                soldToUserId: soldResult?.userId,
+                soldToName: soldResult?.displayName,
+              )
+            : item.copyWith(stock: 1, clearSoldTo: true);
+        onPostUpdated?.call(updated);
+        if (context.mounted) {
+          SnapsToast.success(
+            context,
+            markingSold ? 'Produk ditandai terjual' : 'Produk ditandai tersedia',
+            hasBottomNav: !isDetail,
+          );
+        }
       },
       onHidePost: () {},
       onMuteAuthor: () {},

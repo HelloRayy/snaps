@@ -176,7 +176,14 @@ class AppSearchController extends ChangeNotifier {
     final updated = post.copyWith(isLiked: !isLiked, likesCount: isLiked ? (post.likesCount - 1) : (post.likesCount + 1));
     liveMatchingPosts = liveMatchingPosts.map((p) => p.id == post.id ? updated : p).toList();
     notifyListeners();
-    SupabaseService.instance.togglePostLike(post.id, !isLiked);
+    SupabaseService.instance.togglePostLike(post.id, isLiked);
+  }
+
+  void toggleLikeFromDetail(MarketPost updated) {
+    final wasLiked = !updated.isLiked;
+    liveMatchingPosts = liveMatchingPosts.map((p) => p.id == updated.id ? updated : p).toList();
+    notifyListeners();
+    SupabaseService.instance.togglePostLike(updated.id, wasLiked);
   }
 
   void toggleBookmark(MarketPost post) {
@@ -184,7 +191,7 @@ class AppSearchController extends ChangeNotifier {
     final updated = post.copyWith(isSaved: !isSaved);
     liveMatchingPosts = liveMatchingPosts.map((p) => p.id == post.id ? updated : p).toList();
     notifyListeners();
-    SupabaseService.instance.togglePostBookmark(post.id, !isSaved);
+    SupabaseService.instance.togglePostBookmark(post.id, isSaved);
   }
 
   void updatePost(MarketPost updated) {

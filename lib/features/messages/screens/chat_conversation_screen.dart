@@ -14,9 +14,11 @@ import 'package:snapan_market/core/services/supabase_service.dart';
 import 'package:snapan_market/features/map/screens/campus_map_screen.dart';
 import 'package:snapan_market/features/messages/components/chat_app_bar_title.dart';
 import 'package:snapan_market/features/messages/components/chat_composer_bar.dart';
+import 'package:snapan_market/features/messages/components/chat_message_actions_sheet.dart';
 import 'package:snapan_market/features/messages/components/chat_message_bubble.dart';
 import 'package:snapan_market/features/messages/components/chat_options_sheet.dart';
 import 'package:snapan_market/features/messages/components/chat_product_card.dart';
+import 'package:snapan_market/features/messages/components/swipe_to_reply_wrapper.dart';
 import 'package:snapan_market/features/messages/models/chat_message_model.dart';
 import 'package:snapan_market/features/messages/models/conversation_model.dart';
 import 'package:snapan_market/features/messages/services/direct_messages_service.dart';
@@ -28,11 +30,13 @@ import 'package:snapan_market/features/feed/screens/post_detail_screen.dart';
 class ChatConversationScreen extends StatefulWidget {
   final ConversationModel conversation;
   final String? initialDraft;
+  final bool sendProductOnOpen;
 
   const ChatConversationScreen({
     super.key,
     required this.conversation,
     this.initialDraft,
+    this.sendProductOnOpen = false,
   });
 
   @override
@@ -49,6 +53,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   RealtimeChannel? _messagesSubscription;
   bool _isLoadingProduct = false;
   bool _isLoadingMessages = true;
+  ChatMessageModel? _replyingTo;
 
   @override
   void initState() {
@@ -71,13 +76,13 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
 
     _initRealtimeChat();
 
-    if (widget.conversation.productContext != null &&
-        widget.conversation.productId != null &&
-        widget.initialDraft != null &&
-        widget.initialDraft!.isNotEmpty) {
+    if (widget.sendProductOnOpen &&
+        widget.conversation.productContext != null &&
+        widget.conversation.productId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_hasSentProductCard) {
-          _handleSendMessage(widget.initialDraft!);
+          _hasSentProductCard = true;
+          _handleSendMessage('', includeProduct: true);
         }
       });
     }
@@ -91,6 +96,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     }
     final latestConv = DirectMessagesService.instance.findConversationById(resolvedId);
     final updated = DirectMessagesService.instance.getMessages(_activeConvId);
+    final wasLoading = _isLoadingMessages;
     setState(() {
       if (latestConv != null && latestConv.productContext != null) {
         _currentConversation = latestConv;
@@ -101,7 +107,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       }
     });
     if (updated.isNotEmpty) {
-      _scrollToBottom();
+      _scrollToBottom(0, wasLoading);
     }
   }
 
@@ -225,6 +231,10 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         final updatedMsg = ChatMessageModel.fromJson(updatedRecord, currentUserId);
         DirectMessagesService.instance.updateMessage(_activeConvId, updatedMsg);
       },
+      onMessageDeleted: (deletedId) {
+        if (!mounted) return;
+        DirectMessagesService.instance.removeMessage(_activeConvId, deletedId);
+      },
     );
   }
 
@@ -273,14 +283,17 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     }
   }
 
-  void _handleSendMessage(String text) {
-    final shouldSendProduct = !_hasSentProductCard;
-    _hasSentProductCard = true;
+  void _handleSendMessage(String text, {bool includeProduct = false}) {
+    final replyId = _replyingTo?.id;
+    if (_replyingTo != null) {
+      setState(() => _replyingTo = null);
+    }
     DirectMessagesService.instance.sendMessage(
       conversationId: _activeConvId,
       text: text,
       conversation: _currentConversation,
-      includeProductId: shouldSendProduct,
+      includeProductId: includeProduct,
+      replyToMessageId: replyId,
     );
     _scrollToBottom();
   }
@@ -291,9 +304,16 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       return;
     }
 
+    final shouldSendProduct = !_hasSentProductCard;
+    _hasSentProductCard = true;
+
     final now = DateTime.now();
     final timeStr =
         "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+    final replyId = _replyingTo?.id;
+    if (_replyingTo != null) {
+      setState(() => _replyingTo = null);
+    }
     final tempMsg = ChatMessageModel(
       id: "temp-${now.millisecondsSinceEpoch}",
       senderId: SupabaseService.instance.currentUser?.id ?? "saya",
@@ -302,9 +322,10 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       timestamp: timeStr,
       isMe: true,
       status: MessageStatus.sending,
+      replyToMessageId: replyId,
     );
     DirectMessagesService.instance
-        .addMessage(_activeConvId, tempMsg, conversation: widget.conversation);
+        .addMessage(_activeConvId, tempMsg, conversation: _currentConversation);
     _scrollToBottom();
 
     try {
@@ -325,17 +346,31 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         }
       }
 
-      final payloadText = text.isNotEmpty
-          ? text
-          : (uploadedUrls.isNotEmpty ? uploadedUrls.first : '');
+      if (uploadedUrls.isEmpty && text.trim().isEmpty) {
+        DirectMessagesService.instance.removeMessage(_activeConvId, tempMsg.id);
+        if (mounted) {
+          SnapsToast.error(context, 'Gagal mengunggah gambar. Coba lagi.');
+        }
+        return;
+      }
 
       DirectMessagesService.instance.sendMessage(
         conversationId: _activeConvId,
-        text: payloadText,
-        conversation: widget.conversation,
+        text: text,
+        conversation: _currentConversation,
+        includeProductId: false,
+        mediaUrls: uploadedUrls,
+        existingTempId: tempMsg.id,
+        replyToMessageId: replyId,
       );
     } catch (e) {
       debugPrint('Error uploading chat media: $e');
+      if (text.trim().isEmpty) {
+        DirectMessagesService.instance.removeMessage(_activeConvId, tempMsg.id);
+        if (mounted) {
+          SnapsToast.error(context, 'Gagal mengunggah gambar. Coba lagi.');
+        }
+      }
     }
   }
 
@@ -554,42 +589,39 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         child: Column(
           children: [
             Expanded(
-              child: _isLoadingMessages && _messages.isEmpty
-                  ? ListView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
-                      children: [
-                        _buildChatHeader(isDark),
-                        if (_currentConversation.productContext != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: Align(
-                              alignment: isCardFromMe ? Alignment.centerRight : Alignment.centerLeft,
-                              child: ChatProductCard(
-                                product: _currentConversation.productContext!,
-                                location: _currentConversation.productContext?.location ?? "Kantin Belakang SMKN 8 Semarang",
-                                shape: isCardFromMe ? ChatProductCardShape.sent : ChatProductCardShape.firstReceived,
-                                isMe: isCardFromMe,
-                                onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
-                                onCheckLocation: () {
-                                  Navigator.of(context).push(
-                                    AppSlidePageRoute(
-                                      builder: (_) => CampusMapScreen(
-                                        onBack: () => Navigator.pop(context),
-                                      ),
-                                    ),
-                                  );
-                                },
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                switchInCurve: Curves.easeOut,
+                child: _isLoadingMessages && _messages.isEmpty
+                    ? ListView(
+                        key: const ValueKey('chat_skeleton'),
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
+                        children: [
+                          _buildChatHeader(isDark),
+                          if (_currentConversation.productContext != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: Align(
+                                alignment: isCardFromMe ? Alignment.centerRight : Alignment.centerLeft,
+                                child: ChatProductCard(
+                                  product: _currentConversation.productContext!,
+                                  location: _currentConversation.productContext?.location ?? "Kantin Belakang SMKN 8 Semarang",
+                                  shape: isCardFromMe ? ChatProductCardShape.sent : ChatProductCardShape.firstReceived,
+                                  isMe: isCardFromMe,
+                                  onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
+                                  onCheckLocation: null,
+                                ),
                               ),
                             ),
+                          const SizedBox(
+                            height: 460.0,
+                            child: ChatConversationSkeleton(),
                           ),
-                        const SizedBox(
-                          height: 220.0,
-                          child: ChatConversationSkeleton(),
-                        ),
-                      ],
-                    )
-                  : ListView(
+                        ],
+                      )
+                    : ListView(
+                        key: const ValueKey('chat_messages'),
                       controller: _scrollController,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
@@ -618,110 +650,78 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                           : ChatProductCardShape.firstReceived,
                                       isMe: msg.isMe,
                                       onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
-                                      onCheckLocation: () {
-                                        Navigator.of(context).push(
-                                          AppSlidePageRoute(
-                                            builder: (_) => CampusMapScreen(
-                                              onBack: () => Navigator.pop(context),
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onCheckLocation: null,
                                     ),
                                   ),
                                 ),
-                              ChatMessageBubble(
-                                message: msg,
-                                onLongPress: () {
-                              showModalBottomSheet<void>(
-                                context: context,
-                                builder: (ctx) => SafeArea(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (msg.text.isNotEmpty)
-                                        ListTile(
-                                          leading: const Icon(LucideIcons.copy),
-                                          title: const Text('Salin Pesan'),
-                                          onTap: () {
-                                            Clipboard.setData(ClipboardData(text: msg.text));
-                                            Navigator.pop(ctx);
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(
-                                                content: Text('Pesan disalin'),
-                                                behavior: SnackBarBehavior.floating,
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      if (msg.text.isNotEmpty)
-                                        ListTile(
-                                          leading: const Icon(LucideIcons.reply),
-                                          title: const Text('Balas Pesan'),
-                                          onTap: () {
-                                            Navigator.pop(ctx);
-                                            _handleSendMessage('Membalas "${msg.text}": ');
-                                          },
-                                        ),
-                                      if (msg.isMe && msg.text.isNotEmpty)
-                                        ListTile(
-                                          leading: const Icon(LucideIcons.pencil),
-                                          title: const Text('Edit Pesan'),
-                                          onTap: () async {
-                                            Navigator.pop(ctx);
-                                            final ctrl = TextEditingController(text: msg.text);
-                                            final updated = await showDialog<String>(
-                                              context: context,
-                                              builder: (dCtx) => AlertDialog(
-                                                title: const Text('Edit Pesan'),
-                                                content: TextField(controller: ctrl, autofocus: true),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () => Navigator.pop(dCtx),
-                                                    child: const Text('Batal'),
-                                                  ),
-                                                  TextButton(
-                                                    onPressed: () => Navigator.pop(dCtx, ctrl.text.trim()),
-                                                    child: const Text('Simpan'),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                            if (updated != null && updated.isNotEmpty && mounted) {
-                                              setState(() {
-                                                final idx = _messages.indexWhere((m) => m.id == msg.id);
-                                                if (idx != -1) {
-                                                  _messages[idx] = msg.copyWith(text: updated);
-                                                }
-                                              });
-                                            }
-                                          },
-                                        ),
-                                      if (msg.isMe)
-                                        ListTile(
-                                          leading: const Icon(LucideIcons.trash2, color: Colors.red),
-                                          title: const Text('Hapus Pesan', style: TextStyle(color: Colors.red)),
-                                          onTap: () {
-                                            Navigator.pop(ctx);
-                                            setState(() {
-                                              _messages.removeWhere((m) => m.id == msg.id);
-                                            });
-                                          },
-                                        ),
-                                    ],
-                                  ),
+                              if (msg.text.trim().isNotEmpty ||
+                                  msg.images.isNotEmpty ||
+                                  msg.productId == null ||
+                                  msg.productId!.isEmpty)
+                                SwipeToReplyWrapper(
+                                  onReply: () => setState(() => _replyingTo = msg),
+                                  child: ChatMessageBubble(
+                                  message: msg,
+                                  repliedMessage: msg.replyToMessageId != null
+                                      ? _messages.cast<ChatMessageModel?>().firstWhere(
+                                            (m) => m?.id == msg.replyToMessageId,
+                                            orElse: () => null,
+                                          )
+                                      : null,
+                                  repliedSenderName: _currentConversation.user.name,
+                                  onLongPress: () {
+                                    ChatMessageActionsSheet.show(
+                                      context: context,
+                                      message: msg,
+                                      onReply: () => setState(() => _replyingTo = msg),
+                                      onEdit: (updatedText) async {
+                                        final original = msg;
+                                        DirectMessagesService.instance.updateMessage(
+                                          _activeConvId,
+                                          msg.copyWith(text: updatedText, isEdited: true),
+                                        );
+                                        final ok = await SupabaseService.instance.editDirectMessage(
+                                          conversationId: _activeConvId,
+                                          messageId: msg.id,
+                                          newText: updatedText,
+                                        );
+                                        if (!ok && mounted) {
+                                          DirectMessagesService.instance.updateMessage(_activeConvId, original);
+                                          SnapsToast.error(context, 'Gagal mengedit pesan.');
+                                        }
+                                      },
+                                      onDelete: () async {
+                                        final original = msg;
+                                        DirectMessagesService.instance.removeMessage(_activeConvId, msg.id);
+                                        final ok = await SupabaseService.instance.deleteDirectMessage(
+                                          conversationId: _activeConvId,
+                                          messageId: msg.id,
+                                        );
+                                        if (!ok && mounted) {
+                                          DirectMessagesService.instance.addMessage(
+                                            _activeConvId,
+                                            original,
+                                            conversation: _currentConversation,
+                                          );
+                                          SnapsToast.error(context, 'Gagal menghapus pesan.');
+                                        }
+                                      },
+                                    );
+                                  },
                                 ),
-                              );
-                              },
-                            ),
+                              ),
                           ],
                         ),
                       ),
                     ],
                     ),
+              ),
             ),
             ChatComposerBar(
               initialText: null,
+              replyingTo: _replyingTo,
+              replyingToSenderName: _currentConversation.user.name,
+              onCancelReply: () => setState(() => _replyingTo = null),
               onSendMessage: _handleSendMessage,
               onSendMessageWithMedia: _handleSendMessageWithMedia,
               onTap: () {

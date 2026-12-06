@@ -54,7 +54,7 @@ export function PostDetailDrawer({
       {/* 1. Media Preview Carousel / Grid */}
       {images.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <h4 className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">
             Lampiran Media ({images.length})
           </h4>
           <div className="grid grid-cols-2 gap-2">
@@ -64,14 +64,14 @@ export function PostDetailDrawer({
                 href={imgUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="relative aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200 block group"
+                className="relative aspect-video rounded-xl overflow-hidden bg-subtle border border-border-soft block group"
               >
                 <img
                   src={imgUrl}
                   alt={`Preview ${i + 1}`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                 />
-                <div className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
+                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
                   <ExternalLink className="h-4 w-4" />
                 </div>
               </a>
@@ -83,27 +83,27 @@ export function PostDetailDrawer({
       {/* 2. Post Title & Full Caption */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EEF0FF] text-[#3D38F5] border border-[#D8DBFE]">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider bg-raised text-fg border border-border-soft">
             {post.post_type}
           </span>
-          <span className="text-sm font-bold text-slate-900 tabular-nums">
+          <span className="text-sm font-medium text-fg tabular-nums">
             {formatPrice(post.price)}
           </span>
         </div>
-        <h3 className="text-base font-bold text-slate-900">
+        <h3 className="text-base font-medium text-fg">
           {post.title || 'Postingan Tanpa Judul'}
         </h3>
-        <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+        <div className="p-4 rounded-xl border border-border-soft bg-subtle text-xs text-fg-muted leading-relaxed whitespace-pre-wrap">
           {post.caption || post.description || 'Tidak ada keterangan tambahan.'}
         </div>
       </div>
 
       {/* 3. Author / Student Profile */}
       <div className="space-y-3">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
           Penulis / Siswa Pemilik
         </h4>
-        <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-white">
+        <div className="flex items-center gap-3 p-3.5 rounded-xl border border-border-soft bg-surface">
           <UserAvatar
             avatarUrl={post.seller?.avatar_url}
             name={post.seller?.full_name}
@@ -112,10 +112,10 @@ export function PostDetailDrawer({
             role={post.seller?.role}
           />
           <div>
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-xs font-bold text-fg">
               {post.seller?.full_name || 'Siswa SMKN 8'}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-fg-muted">
               @{post.seller?.username || 'user'} • {post.seller?.class_group || 'Umum'}
             </div>
           </div>
@@ -123,20 +123,20 @@ export function PostDetailDrawer({
       </div>
 
       {/* 4. Metadata Details */}
-      <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between py-1 border-b border-slate-100">
-          <span className="text-slate-500">Kategori / Jurusan</span>
-          <span className="font-semibold text-slate-900">{post.category || 'Umum'}</span>
+      <div className="rounded-xl border border-border-soft bg-surface p-3.5 space-y-2.5 text-xs">
+        <div className="flex items-center justify-between py-1 border-b border-border-soft">
+          <span className="text-fg-muted">Kategori / Jurusan</span>
+          <span className="font-semibold text-fg">{post.category || 'Umum'}</span>
         </div>
         {post.location_tag && (
-          <div className="flex items-center justify-between py-1 border-b border-slate-100">
-            <span className="text-slate-500">Lokasi COD</span>
-            <span className="font-semibold text-slate-900">{post.location_tag}</span>
+          <div className="flex items-center justify-between py-1 border-b border-border-soft">
+            <span className="text-fg-muted">Lokasi COD</span>
+            <span className="font-semibold text-fg">{post.location_tag}</span>
           </div>
         )}
         <div className="flex items-center justify-between py-1">
-          <span className="text-slate-500">Waktu Pembuatan</span>
-          <span className="font-semibold text-slate-900">
+          <span className="text-fg-muted">Waktu Pembuatan</span>
+          <span className="font-semibold text-fg">
             {new Date(post.created_at).toLocaleString('id-ID')}
           </span>
         </div>

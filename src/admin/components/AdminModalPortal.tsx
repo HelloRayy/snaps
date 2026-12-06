@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 interface AdminModalPortalProps {
   isOpen: boolean;
@@ -12,14 +13,15 @@ export function AdminModalPortal({
   isOpen,
   onClose,
   children,
-  zIndex = 100000,
+  zIndex = 9990,
 }: AdminModalPortalProps) {
+  const reduced = useReducedMotion();
+
   useEffect(() => {
     if (!isOpen) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    document.body.classList.add('admin-has-overlay');
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onClose) {
@@ -30,43 +32,40 @@ export function AdminModalPortal({
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.body.classList.remove('admin-has-overlay');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      className="admin-modal-backdrop"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex,
-        background: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(3px)',
-        WebkitBackdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="admin-modal-dialog-wrapper"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        {children}
-      </div>
-    </div>,
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="admin-uistacks dark fixed inset-0 flex items-center justify-center p-4"
+          style={{ zIndex }}
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.16 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+          />
+          <motion.div
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-10 w-full flex justify-center items-center"
+          >
+            {children}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

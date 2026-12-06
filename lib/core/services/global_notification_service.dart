@@ -121,6 +121,22 @@ _NotificationChannelConfig _resolveNotificationChannel({
     );
   }
 
+  if (reqId == 'snaps_general_v1' ||
+      (!isDm &&
+          (type == 'comment' ||
+              type == 'like' ||
+              type == 'follow' ||
+              type == 'reply' ||
+              type == 'repost' ||
+              type == 'mention'))) {
+    return const _NotificationChannelConfig(
+      channelId: 'snaps_general_v1',
+      channelName: 'Aktivitas & Interaksi',
+      channelDesc: 'Notifikasi komentar, suka, pengikut baru, dan aktivitas umum Snaps.',
+      sound: RawResourceAndroidNotificationSound('snaps_default'),
+    );
+  }
+
   // Default: DM / Chat
   return const _NotificationChannelConfig(
     channelId: 'snaps_direct_messages_v3',
@@ -490,12 +506,7 @@ class GlobalNotificationService {
     final conversationId = message.data['conversation_id']?.toString() ?? '';
 
     if (isDm && conversationId.isNotEmpty) {
-      Future.delayed(const Duration(milliseconds: 600), () {
-        final ctx = NavigationService.currentContext;
-        if (ctx != null) {
-          navigateToChatConversation(ctx, conversationId);
-        }
-      });
+      _runWhenContextReady((ctx) => navigateToChatConversation(ctx, conversationId));
       return;
     }
 
@@ -520,12 +531,74 @@ class GlobalNotificationService {
       isRead: false,
     );
 
-    Future.delayed(const Duration(milliseconds: 600), () {
+    _runWhenContextReady((ctx) => executeNotificationAction(ctx, notif));
+  }
+
+  Future<void> _runWhenContextReady(Future<void> Function(BuildContext ctx) action) async {
+    for (int i = 0; i < 12; i++) {
       final ctx = NavigationService.currentContext;
-      if (ctx != null) {
-        executeNotificationAction(ctx, notif);
+      if (ctx != null && ctx.mounted) {
+        await action(ctx);
+        return;
       }
-    });
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
+  Future<void> _handleNotificationPayload(String payload, {String? actionId}) async {
+    try {
+      final json = jsonDecode(payload) as Map<String, dynamic>;
+      final isDm = json['type']?.toString() == 'dm';
+      final conversationId = json['conversation_id']?.toString() ?? '';
+
+      if (isDm && conversationId.isNotEmpty) {
+        await _runWhenContextReady((ctx) => navigateToChatConversation(ctx, conversationId));
+        return;
+      }
+
+      final notif = ActivityNotification.fromJson(json);
+
+      await _runWhenContextReady((ctx) async {
+        if (actionId == 'open_url') {
+          final url = notif.actionUrl ?? json['action_url']?.toString();
+          if (url != null && url.isNotEmpty) {
+            final uri = Uri.tryParse(url);
+            if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty) {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+              return;
+            }
+          }
+        } else if (actionId == 'update_app') {
+          final update = await AppUpdateService.instance.checkForUpdate(isManual: true);
+          if (update != null && ctx.mounted) {
+            final info = await AppUpdateService.instance.getPackageInfo();
+            if (ctx.mounted) {
+              UpdateInfoBottomSheet.show(ctx, update: update, currentVersionName: info.version);
+            }
+          }
+          return;
+        } else if (actionId == 'post_link') {
+          final postId = notif.actionUrl ?? json['action_url']?.toString();
+          if (postId != null && postId.isNotEmpty) {
+            final post = await SupabaseService.instance.fetchPostById(postId);
+            if (post != null && ctx.mounted) {
+              Navigator.push(
+                ctx,
+                AppSlidePageRoute(
+                  builder: (_) => PostDetailScreen(post: post),
+                ),
+              );
+              return;
+            }
+          }
+        } else {
+          await executeNotificationAction(ctx, notif);
+          return;
+        }
+      });
+      return;
+    } catch (_) {}
+    NavigationService.popToRoot();
   }
 
   /// Eksekusi langsung aksi dari notifikasi tanpa memunculkan modal pengumuman
@@ -606,60 +679,8 @@ class GlobalNotificationService {
         onDidReceiveNotificationResponse: (details) async {
           final payload = details.payload;
           if (payload != null && payload.isNotEmpty) {
-            try {
-              final json = jsonDecode(payload) as Map<String, dynamic>;
-              final isDm = json['type']?.toString() == 'dm';
-              final conversationId = json['conversation_id']?.toString() ?? '';
-
-              final ctx = NavigationService.currentContext;
-              if (ctx != null && isDm && conversationId.isNotEmpty) {
-                await navigateToChatConversation(ctx, conversationId);
-                return;
-              }
-
-              final notif = ActivityNotification.fromJson(json);
-
-              // Eksekusi aksi jika ada (misal update_app, open_url, post_link)
-              if (ctx != null) {
-                if (details.actionId == 'open_url') {
-                  final url = notif.actionUrl ?? json['action_url']?.toString();
-                  if (url != null && url.isNotEmpty) {
-                    final uri = Uri.tryParse(url);
-                    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty) {
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
-                      return;
-                    }
-                  }
-                } else if (details.actionId == 'update_app') {
-                  final update = await AppUpdateService.instance.checkForUpdate(isManual: true);
-                  if (update != null && ctx.mounted) {
-                    final info = await AppUpdateService.instance.getPackageInfo();
-                    if (ctx.mounted) {
-                      UpdateInfoBottomSheet.show(ctx, update: update, currentVersionName: info.version);
-                    }
-                  }
-                  return;
-                } else if (details.actionId == 'post_link') {
-                  final postId = notif.actionUrl ?? json['action_url']?.toString();
-                  if (postId != null && postId.isNotEmpty) {
-                    final post = await SupabaseService.instance.fetchPostById(postId);
-                    if (post != null && ctx.mounted) {
-                      Navigator.push(
-                        ctx,
-                        AppSlidePageRoute(
-                          builder: (_) => PostDetailScreen(post: post),
-                        ),
-                      );
-                      return;
-                    }
-                  }
-                } else {
-                  // User tap tray notifikasi secara keseluruhan: langsung jalankan aksinya
-                  await executeNotificationAction(ctx, notif);
-                  return;
-                }
-              }
-            } catch (_) {}
+            await _handleNotificationPayload(payload, actionId: details.actionId);
+            return;
           }
           NavigationService.popToRoot();
         },
@@ -735,8 +756,31 @@ class GlobalNotificationService {
           showBadge: true,
         );
         await androidPlatformPlugin.createNotificationChannel(goofyChannel);
+
+        // 5. Channel Aktivitas & Interaksi Umum (Suara snaps_default v1)
+        const generalChannel = AndroidNotificationChannel(
+          'snaps_general_v1',
+          'Aktivitas & Interaksi',
+          description: 'Notifikasi komentar, suka, pengikut baru, dan aktivitas umum Snaps.',
+          importance: Importance.max,
+          sound: RawResourceAndroidNotificationSound('snaps_default'),
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+        await androidPlatformPlugin.createNotificationChannel(generalChannel);
       }
       _isLocalNotifsInitialized = true;
+
+      // Tangani cold-start tap dari local notification saat app baru dibuka dari kondisi terminated
+      final launchDetails = await _localNotifs.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp == true) {
+        final response = launchDetails!.notificationResponse;
+        final payload = response?.payload;
+        if (payload != null && payload.isNotEmpty) {
+          _handleNotificationPayload(payload, actionId: response?.actionId);
+        }
+      }
     } catch (e) {
       debugPrint('Error initializing local notifications: $e');
     }

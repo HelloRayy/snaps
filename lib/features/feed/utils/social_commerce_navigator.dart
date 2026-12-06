@@ -87,7 +87,7 @@ class SocialCommerceNavigator {
       AppSlidePageRoute(
         builder: (_) => ChatConversationScreen(
           conversation: conv,
-          initialDraft: "Saya tertarik",
+          sendProductOnOpen: true,
         ),
       ),
     );

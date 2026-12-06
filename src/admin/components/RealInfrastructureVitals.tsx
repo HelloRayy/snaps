@@ -369,7 +369,7 @@ export function RealInfrastructureVitals({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: '#eff6ff',
+              background: 'var(--select-soft)',
               color: '#3b82f6',
               display: 'flex',
               alignItems: 'center',
@@ -379,10 +379,10 @@ export function RealInfrastructureVitals({
             <Database style={{ width: '18px', height: '18px' }} />
           </div>
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#1e293b' }}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--fg)' }}>
               Pemeriksaan Status Nyata Backend (Live System Vitals)
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+            <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--fg-muted)' }}>
               Data 100% real-time langsung dari cluster PostgreSQL, Auth, CDN Storage, dan sistem rilis aplikasi.
             </p>
           </div>
@@ -390,33 +390,17 @@ export function RealInfrastructureVitals({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {lastUpdated && (
-            <span style={{ fontSize: '12px', color: '#64748b', fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ fontSize: '12px', color: 'var(--fg-muted)', fontVariantNumeric: 'tabular-nums' }}>
               Pembaruan Terakhir: <strong>{lastUpdated}</strong>
             </span>
           )}
           <button
             type="button"
-            className="m-btn m-btn--primary"
             onClick={runAllVitalsCheck}
             disabled={isLoading}
-            style={{
-              height: '34px',
-              padding: '0 14px',
-              fontSize: '12.5px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              borderRadius: '6px',
-              cursor: isLoading ? 'not-allowed' : 'pointer',
-            }}
+            className="h-[34px] px-3.5 rounded-[12px] bg-[image:var(--grad-primary)] text-inverse-fg shadow-[var(--shadow-btn-primary)] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw
-              style={{
-                width: '14px',
-                height: '14px',
-                animation: isLoading ? 'spin 1s linear infinite' : 'none',
-              }}
-            />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Memindai Ulang...' : 'Segarkan Data Real'}</span>
           </button>
         </div>
@@ -434,7 +418,7 @@ export function RealInfrastructureVitals({
         {/* MODUL 1: KESEHATAN TABEL UTAMA (CORE DATABASE TABLES)                     */}
         {/* ========================================================================= */}
         <div
-          className="m-card"
+          className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
           style={{
             margin: 0,
             padding: '18px 20px',
@@ -450,13 +434,13 @@ export function RealInfrastructureVitals({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginBottom: '14px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid var(--border)',
                 paddingBottom: '10px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Database style={{ width: '17px', height: '17px', color: '#2563eb' }} />
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
+                <Database style={{ width: '17px', height: '17px', color: 'var(--select-text)' }} />
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--fg)' }}>
                   1. Integritas Tabel Utama DB
                 </h4>
               </div>
@@ -466,8 +450,8 @@ export function RealInfrastructureVitals({
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: '#dbeafe',
-                  color: '#1d4ed8',
+                  background: 'var(--select-soft)',
+                  color: 'var(--select-text)',
                 }}
               >
                 PostgreSQL RLS
@@ -484,8 +468,8 @@ export function RealInfrastructureVitals({
                     justifyContent: 'space-between',
                     padding: '8px 10px',
                     borderRadius: '6px',
-                    background: '#f8fafc',
-                    border: '1px solid #f1f5f9',
+                    background: 'var(--subtle)',
+                    border: '1px solid var(--border)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -494,13 +478,13 @@ export function RealInfrastructureVitals({
                     ) : t.status === 'warning' ? (
                       <AlertTriangle style={{ width: '15px', height: '15px', color: '#f59e0b', flexShrink: 0 }} />
                     ) : (
-                      <XCircle style={{ width: '15px', height: '15px', color: '#ef4444', flexShrink: 0 }} />
+                      <XCircle style={{ width: '15px', height: '15px', color: 'var(--danger-text)', flexShrink: 0 }} />
                     )}
                     <div>
-                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                         {t.name}
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#94a3b8', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '10.5px', color: 'var(--fg-subtle)', fontFamily: 'monospace' }}>
                         public.{t.tableName}
                       </div>
                     </div>
@@ -511,7 +495,7 @@ export function RealInfrastructureVitals({
                       style={{
                         fontSize: '12px',
                         fontWeight: 700,
-                        color: '#1e293b',
+                        color: 'var(--fg)',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -536,9 +520,9 @@ export function RealInfrastructureVitals({
             style={{
               marginTop: '14px',
               paddingTop: '10px',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid var(--border)',
               fontSize: '11px',
-              color: '#64748b',
+              color: 'var(--fg-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -553,7 +537,7 @@ export function RealInfrastructureVitals({
         {/* MODUL 2: APP RELEASE & EMERGENCY KILL-SWITCH                              */}
         {/* ========================================================================= */}
         <div
-          className="m-card"
+          className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
           style={{
             margin: 0,
             padding: '18px 20px',
@@ -569,13 +553,13 @@ export function RealInfrastructureVitals({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginBottom: '14px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid var(--border)',
                 paddingBottom: '10px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Smartphone style={{ width: '17px', height: '17px', color: '#8b5cf6' }} />
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--fg)' }}>
                   2. Status Versi & Kill-Switch
                 </h4>
               </div>
@@ -585,8 +569,8 @@ export function RealInfrastructureVitals({
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: '#f3e8ff',
-                  color: '#7e22ce',
+                  background: 'var(--raised)',
+                  color: 'var(--select-text)',
                 }}
               >
                 OTA Updater
@@ -599,18 +583,18 @@ export function RealInfrastructureVitals({
                   style={{
                     padding: '12px',
                     borderRadius: '8px',
-                    background: appVersion.isMandatory ? '#fef2f2' : '#f8fafc',
-                    border: `1px solid ${appVersion.isMandatory ? '#fecaca' : '#e2e8f0'}`,
+                    background: appVersion.isMandatory ? 'var(--danger-soft)' : 'var(--subtle)',
+                    border: `1px solid ${appVersion.isMandatory ? 'var(--danger-soft)' : 'var(--border)'}`,
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
-                      <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
+                      <span style={{ fontSize: '11px', color: 'var(--fg-muted)', fontWeight: 600 }}>
                         VERSI RILIS AKTIF (MOBILE)
                       </span>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: '#1e293b' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--fg)' }}>
                         v{appVersion.versionName}{' '}
-                        <span style={{ fontSize: '12px', fontWeight: 500, color: '#64748b' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--fg-muted)' }}>
                           (Build #{appVersion.versionCode})
                         </span>
                       </div>
@@ -622,17 +606,17 @@ export function RealInfrastructureVitals({
                         borderRadius: '20px',
                         fontSize: '11px',
                         fontWeight: 700,
-                        background: appVersion.isMandatory ? '#dc2626' : '#10b981',
-                        color: '#ffffff',
+                        background: appVersion.isMandatory ? 'var(--danger-text)' : '#10b981',
+                        color: 'var(--surface)',
                       }}
                     >
                       {appVersion.isMandatory ? 'KILL-SWITCH (WAJIB)' : 'RILIS NORMAL'}
                     </div>
                   </div>
 
-                  <div style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>
+                  <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--fg-muted)' }}>
                     <strong>{appVersion.title}</strong>
-                    <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: '#64748b', lineHeight: 1.4 }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: 'var(--fg-muted)', lineHeight: 1.4 }}>
                       {appVersion.changelog}
                     </p>
                   </div>
@@ -642,20 +626,20 @@ export function RealInfrastructureVitals({
                   style={{
                     padding: '10px 12px',
                     borderRadius: '6px',
-                    background: '#f8fafc',
-                    border: '1px solid #f1f5f9',
+                    background: 'var(--subtle)',
+                    border: '1px solid var(--border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>Endpoint Download APK</div>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>Endpoint Download APK</div>
                     <div
                       style={{
                         fontSize: '11.5px',
                         fontWeight: 600,
-                        color: '#2563eb',
+                        color: 'var(--select-text)',
                         maxWidth: '220px',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
@@ -674,7 +658,7 @@ export function RealInfrastructureVitals({
                       rel="noopener noreferrer"
                       style={{
                         fontSize: '11px',
-                        color: '#4272d7',
+                        color: 'var(--select-text)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px',
@@ -689,7 +673,7 @@ export function RealInfrastructureVitals({
                 </div>
               </div>
             ) : (
-              <div style={{ padding: '20px', textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>
+              <div style={{ padding: '20px', textAlign: 'center', color: 'var(--fg-subtle)', fontSize: '12px' }}>
                 Tabel app_versions belum memiliki catatan versi.
               </div>
             )}
@@ -699,9 +683,9 @@ export function RealInfrastructureVitals({
             style={{
               marginTop: '14px',
               paddingTop: '10px',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid var(--border)',
               fontSize: '11px',
-              color: '#64748b',
+              color: 'var(--fg-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -718,7 +702,7 @@ export function RealInfrastructureVitals({
         {/* MODUL 3: SECURITY, RLS & MODERATION VITALS                                */}
         {/* ========================================================================= */}
         <div
-          className="m-card"
+          className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
           style={{
             margin: 0,
             padding: '18px 20px',
@@ -734,13 +718,13 @@ export function RealInfrastructureVitals({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginBottom: '14px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid var(--border)',
                 paddingBottom: '10px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShieldAlert style={{ width: '17px', height: '17px', color: '#ea580c' }} />
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
+                <ShieldAlert style={{ width: '17px', height: '17px', color: 'var(--warning-text)' }} />
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--fg)' }}>
                   3. Keamanan & Penegakan Aturan
                 </h4>
               </div>
@@ -750,8 +734,8 @@ export function RealInfrastructureVitals({
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: '#ffedd5',
-                  color: '#c2410c',
+                  background: 'var(--warning-soft)',
+                  color: 'var(--warning-text)',
                 }}
               >
                 Akses & Moderasi
@@ -767,17 +751,17 @@ export function RealInfrastructureVitals({
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '6px',
-                  background: '#f8fafc',
-                  border: '1px solid #f1f5f9',
+                  background: 'var(--subtle)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Lock style={{ width: '15px', height: '15px', color: '#2563eb' }} />
+                  <Lock style={{ width: '15px', height: '15px', color: 'var(--select-text)' }} />
                   <div>
-                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                       Otoritas Sesi Admin
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                       {security.adminEmail || 'Sesi Anonim'}
                     </div>
                   </div>
@@ -789,8 +773,8 @@ export function RealInfrastructureVitals({
                     fontWeight: 700,
                     padding: '3px 8px',
                     borderRadius: '4px',
-                    background: security.adminSessionActive ? '#dcfce7' : '#fee2e2',
-                    color: security.adminSessionActive ? '#15803d' : '#b91c1c',
+                    background: security.adminSessionActive ? 'var(--success-soft)' : 'var(--danger-soft)',
+                    color: security.adminSessionActive ? 'var(--success-text)' : 'var(--danger-text)',
                   }}
                 >
                   {security.adminSessionActive ? 'ADMIN AUTHORIZED' : 'ROLE INVALID'}
@@ -805,17 +789,17 @@ export function RealInfrastructureVitals({
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '6px',
-                  background: '#f8fafc',
-                  border: '1px solid #f1f5f9',
+                  background: 'var(--subtle)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <UserCheck style={{ width: '15px', height: '15px', color: '#d97706' }} />
+                  <UserCheck style={{ width: '15px', height: '15px', color: 'var(--warning-text)' }} />
                   <div>
-                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                       Siswa Menunggu Verifikasi
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                       Belum memiliki badge kartu pelajar
                     </div>
                   </div>
@@ -826,7 +810,7 @@ export function RealInfrastructureVitals({
                     style={{
                       fontSize: '15px',
                       fontWeight: 800,
-                      color: security.unverifiedCount > 0 ? '#d97706' : '#10b981',
+                      color: security.unverifiedCount > 0 ? 'var(--warning-text)' : '#10b981',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
@@ -840,7 +824,7 @@ export function RealInfrastructureVitals({
                         background: 'transparent',
                         border: 0,
                         fontSize: '11px',
-                        color: '#4272d7',
+                        color: 'var(--select-text)',
                         fontWeight: 600,
                         cursor: 'pointer',
                         padding: '2px 4px',
@@ -860,17 +844,17 @@ export function RealInfrastructureVitals({
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '6px',
-                  background: '#f8fafc',
-                  border: '1px solid #f1f5f9',
+                  background: 'var(--subtle)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <UserX style={{ width: '15px', height: '15px', color: '#dc2626' }} />
+                  <UserX style={{ width: '15px', height: '15px', color: 'var(--danger-text)' }} />
                   <div>
-                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                       Akun Ditangguhkan (Suspend)
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                       {security.suspendedSupported
                         ? 'Pengguna melanggar aturan'
                         : 'Migrasi suspend belum dijalankan'}
@@ -882,7 +866,7 @@ export function RealInfrastructureVitals({
                   style={{
                     fontSize: '14px',
                     fontWeight: 700,
-                    color: security.suspendedCount > 0 ? '#dc2626' : '#64748b',
+                    color: security.suspendedCount > 0 ? 'var(--danger-text)' : 'var(--fg-muted)',
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
@@ -898,17 +882,17 @@ export function RealInfrastructureVitals({
                   justifyContent: 'space-between',
                   padding: '10px 12px',
                   borderRadius: '6px',
-                  background: '#f8fafc',
-                  border: '1px solid #f1f5f9',
+                  background: 'var(--subtle)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Flag style={{ width: '15px', height: '15px', color: '#ef4444' }} />
+                  <Flag style={{ width: '15px', height: '15px', color: 'var(--danger-text)' }} />
                   <div>
-                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                       Laporan Pelanggaran Konten
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--fg-muted)' }}>
                       Postingan/teks dilaporkan pengguna
                     </div>
                   </div>
@@ -919,7 +903,7 @@ export function RealInfrastructureVitals({
                     style={{
                       fontSize: '14px',
                       fontWeight: 700,
-                      color: '#dc2626',
+                      color: 'var(--danger-text)',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
@@ -933,7 +917,7 @@ export function RealInfrastructureVitals({
                         background: 'transparent',
                         border: 0,
                         fontSize: '11px',
-                        color: '#4272d7',
+                        color: 'var(--select-text)',
                         fontWeight: 600,
                         cursor: 'pointer',
                         padding: '2px 4px',
@@ -951,9 +935,9 @@ export function RealInfrastructureVitals({
             style={{
               marginTop: '14px',
               paddingTop: '10px',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid var(--border)',
               fontSize: '11px',
-              color: '#64748b',
+              color: 'var(--fg-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -968,7 +952,7 @@ export function RealInfrastructureVitals({
         {/* MODUL 4: STORAGE BUCKETS CDN & UPLOAD HEALTH                              */}
         {/* ========================================================================= */}
         <div
-          className="m-card"
+          className="rounded-[var(--r-card,20px)] bg-surface shadow-[var(--shadow-card)] p-5 text-fg"
           style={{
             margin: 0,
             padding: '18px 20px',
@@ -984,13 +968,13 @@ export function RealInfrastructureVitals({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginBottom: '14px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid var(--border)',
                 paddingBottom: '10px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <HardDrive style={{ width: '17px', height: '17px', color: '#0d9488' }} />
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#1e293b' }}>
+                <HardDrive style={{ width: '17px', height: '17px', color: 'var(--success-text)' }} />
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--fg)' }}>
                   4. Status Storage Buckets & CDN
                 </h4>
               </div>
@@ -1000,8 +984,8 @@ export function RealInfrastructureVitals({
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: '#ccfbf1',
-                  color: '#0f766e',
+                  background: 'var(--success-soft)',
+                  color: 'var(--success-text)',
                 }}
               >
                 Media Edge
@@ -1018,8 +1002,8 @@ export function RealInfrastructureVitals({
                     justifyContent: 'space-between',
                     padding: '10px 12px',
                     borderRadius: '6px',
-                    background: '#f8fafc',
-                    border: '1px solid #f1f5f9',
+                    background: 'var(--subtle)',
+                    border: '1px solid var(--border)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1028,13 +1012,13 @@ export function RealInfrastructureVitals({
                     ) : b.status === 'warning' ? (
                       <AlertTriangle style={{ width: '15px', height: '15px', color: '#f59e0b', flexShrink: 0 }} />
                     ) : (
-                      <XCircle style={{ width: '15px', height: '15px', color: '#ef4444', flexShrink: 0 }} />
+                      <XCircle style={{ width: '15px', height: '15px', color: 'var(--danger-text)', flexShrink: 0 }} />
                     )}
                     <div>
-                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#334155' }}>
+                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--fg)' }}>
                         {b.name}
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#94a3b8', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '10.5px', color: 'var(--fg-subtle)', fontFamily: 'monospace' }}>
                         bucket: {b.bucketId} ({b.isPublic ? 'Public CDN' : 'Private'})
                       </div>
                     </div>
@@ -1050,7 +1034,7 @@ export function RealInfrastructureVitals({
                     >
                       {b.message}
                     </div>
-                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+                    <div style={{ fontSize: '10.5px', color: 'var(--fg-subtle)' }}>
                       {b.latencyMs ? `Latensi ${b.latencyMs}ms` : 'Ready'}
                     </div>
                   </div>
@@ -1063,9 +1047,9 @@ export function RealInfrastructureVitals({
             style={{
               marginTop: '14px',
               paddingTop: '10px',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid var(--border)',
               fontSize: '11px',
-              color: '#64748b',
+              color: 'var(--fg-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

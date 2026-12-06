@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
+import { Check, ChevronDown, GraduationCap, Shield } from 'lucide-react';
+import { Badge } from './uistacks';
 
 export type UserRole = 'user' | 'admin' | 'buyer' | 'seller';
 
@@ -13,17 +15,13 @@ const ROLE_OPTIONS = [
     id: 'user' as const,
     title: 'Siswa / Warga Sekolah',
     desc: 'Akses penuh C2C: bebas beli & jual produk, posting utas sosial, dan transaksi COD.',
-    icon: 'fa-user-graduate',
-    badgeBg: '#dffcf0',
-    badgeColor: '#1f845a',
+    Icon: GraduationCap,
   },
   {
     id: 'admin' as const,
     title: 'Staff Admin',
     desc: 'Akses penuh ke portal manajemen, moderasi konten, dan sistem sekolah.',
-    icon: 'fa-shield-halved',
-    badgeBg: '#e9f2ff',
-    badgeColor: '#0c66e4',
+    Icon: Shield,
   },
 ];
 
@@ -38,23 +36,16 @@ export function RoleSelectDropdown({
   const normalizedRole = currentRole === 'buyer' || currentRole === 'seller' ? 'user' : currentRole;
   const selectedOption =
     ROLE_OPTIONS.find((opt) => opt.id === normalizedRole) || ROLE_OPTIONS[0];
+  const SelectedIcon = selectedOption.Icon;
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleOutsideClick);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-    };
+    if (isOpen) document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isOpen]);
 
   const handleSelect = (role: UserRole) => {
@@ -67,169 +58,63 @@ export function RoleSelectDropdown({
   };
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
-      {/* Dropdown Input Trigger */}
+    <div ref={containerRef} className="relative w-full">
       <button
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        style={{
-          width: '100%',
-          height: '44px',
-          padding: '0 14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: '#ffffff',
-          border: isOpen ? '1.5px solid #0c66e4' : '1px solid #dcdfe4',
-          borderRadius: '4px',
-          boxShadow: isOpen
-            ? '0 0 0 2px rgba(12, 102, 228, 0.2)'
-            : 'none',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          opacity: disabled ? 0.6 : 1,
-          transition: 'all 150ms ease',
-        }}
+        className={`w-full h-11 px-3.5 flex items-center justify-between bg-subtle border rounded-[12px] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          isOpen
+            ? 'border-[var(--select)] ring-2 ring-[var(--select-soft)]'
+            : 'border-border hover:border-track-strong'
+        }`}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '3px',
-              background: selectedOption.badgeBg,
-              color: selectedOption.badgeColor,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '12px',
-            }}
-          >
-            <i className={`fa-solid ${selectedOption.icon}`}></i>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-7 h-7 rounded-[8px] bg-raised text-fg flex items-center justify-center shrink-0">
+            <SelectedIcon className="w-3.5 h-3.5" />
           </div>
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#172b4d' }}>
+          <span className="text-[13px] font-medium text-fg truncate">
             {selectedOption.title}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span
-            className={`ads-lozenge ${selectedOption.id === 'admin' ? 'ads-lozenge-inprogress' : 'ads-lozenge-success'}`}
-            style={{ fontSize: '10px' }}
-          >
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge tone={selectedOption.id === 'admin' ? 'accent' : 'success'} variant="soft" size="sm">
             {selectedOption.id}
-          </span>
-          <i
-            className="fa-solid fa-chevron-down"
-            style={{
-              fontSize: '12px',
-              color: '#64748b',
-              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 200ms ease',
-            }}
-          ></i>
+          </Badge>
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-fg-muted transition-transform ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
         </div>
       </button>
 
-      {/* Dropdown Menu (When Open) */}
       {isOpen && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 4px)',
-            left: 0,
-            right: 0,
-            zIndex: 100,
-            background: '#ffffff',
-            border: '1px solid #e4e7ec',
-            borderRadius: '4px',
-            boxShadow: '0 4px 8px -2px rgba(9, 30, 66, 0.12), 0 0 1px 1px rgba(9, 30, 66, 0.08)',
-            padding: '4px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2px',
-          }}
-        >
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[14px] bg-surface border border-border-soft shadow-[var(--shadow-overlay)] p-1.5 space-y-1">
           {ROLE_OPTIONS.map((opt) => {
-            const isSelected = opt.id === normalizedRole;
+            const Icon = opt.Icon;
+            const active = opt.id === normalizedRole;
             return (
-              <div
+              <button
                 key={opt.id}
+                type="button"
                 onClick={() => handleSelect(opt.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  justifyContent: 'space-between',
-                  padding: '8px 10px',
-                  borderRadius: '3px',
-                  cursor: 'pointer',
-                  background: isSelected ? '#e9f2ff' : 'transparent',
-                  border: isSelected ? '1px solid #cce0ff' : '1px solid transparent',
-                  transition: 'background-color 100ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isSelected) e.currentTarget.style.background = '#f1f2f4';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isSelected) e.currentTarget.style.background = 'transparent';
-                }}
+                className={`w-full p-2.5 rounded-[10px] text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
+                  active ? 'bg-raised' : 'hover:bg-raised/60'
+                }`}
               >
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <div
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '6px',
-                      background: opt.badgeBg,
-                      color: opt.badgeColor,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      flexShrink: 0,
-                      marginTop: '2px',
-                    }}
-                  >
-                    <i className={`fa-solid ${opt.icon}`}></i>
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          color: isSelected ? '#1e40af' : '#1f2937',
-                        }}
-                      >
-                        {opt.title}
-                      </span>
-                    </div>
-                    <p
-                      style={{
-                        margin: '2px 0 0',
-                        fontSize: '11.5px',
-                        color: isSelected ? '#3b82f6' : '#64748b',
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {opt.desc}
-                    </p>
-                  </div>
+                <div className="w-7 h-7 rounded-[8px] bg-subtle text-fg flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-3.5 h-3.5" />
                 </div>
-
-                {isSelected && (
-                  <div
-                    style={{
-                      color: '#2563eb',
-                      fontSize: '13px',
-                      paddingTop: '4px',
-                      paddingRight: '4px',
-                    }}
-                  >
-                    <i className="fa-solid fa-check"></i>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-medium text-fg">{opt.title}</span>
+                    {active && <Check className="w-3.5 h-3.5 text-success shrink-0" />}
                   </div>
-                )}
-              </div>
+                  <p className="text-[11.5px] text-fg-muted leading-snug mt-0.5">{opt.desc}</p>
+                </div>
+              </button>
             );
           })}
         </div>

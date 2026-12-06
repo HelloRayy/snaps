@@ -210,8 +210,24 @@ class SupabaseService {
   Future<void> deletePost(String postId, {bool asAdmin = false}) =>
       feed.deletePost(postId, asAdmin: asAdmin);
 
-  Future<bool> updatePostStock(String postId, int newStock) =>
-      feed.updatePostStock(postId, newStock);
+  Future<bool> updatePostStock(
+    String postId,
+    int newStock, {
+    String? soldToUserId,
+    String? soldToName,
+  }) =>
+      feed.updatePostStock(
+        postId,
+        newStock,
+        soldToUserId: soldToUserId,
+        soldToName: soldToName,
+      );
+
+  Future<List<Map<String, dynamic>>> fetchPotentialBuyers() =>
+      feed.fetchPotentialBuyers();
+
+  Future<List<Map<String, dynamic>>> searchProfilesForSoldPicker(String query) =>
+      feed.searchProfilesForSoldPicker(query);
 
   Future<MarketPostModel?> fetchPostById(String postId) =>
       feed.fetchPostById(postId);
@@ -295,11 +311,35 @@ class SupabaseService {
     required String conversationId,
     required String text,
     String? productId,
+    List<String> mediaUrls = const [],
+    String? replyToMessageId,
   }) =>
       chat.sendDirectMessage(
         conversationId: conversationId,
         text: text,
         productId: productId,
+        mediaUrls: mediaUrls,
+        replyToMessageId: replyToMessageId,
+      );
+
+  Future<bool> editDirectMessage({
+    required String conversationId,
+    required String messageId,
+    required String newText,
+  }) =>
+      chat.editDirectMessage(
+        conversationId: conversationId,
+        messageId: messageId,
+        newText: newText,
+      );
+
+  Future<bool> deleteDirectMessage({
+    required String conversationId,
+    required String messageId,
+  }) =>
+      chat.deleteDirectMessage(
+        conversationId: conversationId,
+        messageId: messageId,
       );
 
   Future<void> markMessagesAsRead(String conversationId) =>
@@ -312,11 +352,13 @@ class SupabaseService {
     String conversationId,
     void Function(Map<String, dynamic> msg) onNewMessage, {
     void Function(Map<String, dynamic> updatedMsg)? onMessageUpdated,
+    void Function(String deletedMessageId)? onMessageDeleted,
   }) =>
       chat.subscribeToMessages(
         conversationId,
         onNewMessage,
         onMessageUpdated: onMessageUpdated,
+        onMessageDeleted: onMessageDeleted,
       );
 
   RealtimeChannel subscribeToInbox(void Function() onInboxUpdated) =>

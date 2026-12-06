@@ -9,11 +9,15 @@ import 'package:snapan_market/features/messages/models/chat_message_model.dart';
 class ChatMessageBubble extends StatelessWidget {
   final ChatMessageModel message;
   final VoidCallback? onLongPress;
+  final ChatMessageModel? repliedMessage;
+  final String? repliedSenderName;
 
   const ChatMessageBubble({
     super.key,
     required this.message,
     this.onLongPress,
+    this.repliedMessage,
+    this.repliedSenderName,
   });
 
   bool _isImageUrl(String text) {
@@ -27,53 +31,252 @@ class ChatMessageBubble extends StatelessWidget {
             clean.contains('/avatars/'));
   }
 
-  Widget _buildMediaContent(BuildContext context, List<String> images) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (int i = 0; i < images.length; i++) ...[
-          GestureDetector(
-            onTap: () {
-              MediaLightboxDialog.show(
-                context: context,
-                images: images,
-                initialIndex: i,
-              );
-            },
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12.0),
-              child: images[i].startsWith('http')
-                  ? Image.network(
-                      images[i],
-                      fit: BoxFit.cover,
-                      loadingBuilder: (_, child, progress) {
-                        if (progress == null) return child;
-                        return Container(
-                          height: 160.0,
-                          color: const Color(0x10000000),
-                          child: const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2.0),
-                          ),
-                        );
-                      },
-                      errorBuilder: (_, _, _) => Container(
-                        height: 120.0,
-                        color: const Color(0x10000000),
-                        child: const Center(
-                          child: Icon(LucideIcons.imageOff, color: Colors.grey),
-                        ),
-                      ),
-                    )
-                  : Image.file(
-                      File(images[i]),
-                      fit: BoxFit.cover,
-                    ),
+  Widget _buildQuotedReply(BuildContext context, bool isMe) {
+    final target = repliedMessage;
+    final previewText = target != null
+        ? (target.text.isNotEmpty ? target.text : (target.images.isNotEmpty ? 'Foto' : 'Pesan'))
+        : (message.replyToText ?? 'Pesan yang dibalas');
+    final senderLabel = target != null
+        ? (target.isMe ? 'Anda' : (repliedSenderName ?? 'Pengguna'))
+        : (message.replyToSenderName ?? 'Pengguna');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6.0),
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+      decoration: BoxDecoration(
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.16)
+            : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(10.0),
+        border: Border(
+          left: BorderSide(
+            color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
+            width: 3.0,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            senderLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
             ),
           ),
-          if (i < images.length - 1) const SizedBox(height: 6.0),
+          const SizedBox(height: 1.0),
+          Text(
+            previewText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.0,
+              color: isMe
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : const Color(0xFF475569),
+            ),
+          ),
         ],
-      ],
+      ),
+    );
+  }
+
+  Widget _buildSingleImageTile(
+    BuildContext context,
+    List<String> images,
+    int index, {
+    double? height,
+    int? extraCount,
+  }) {
+    final url = images[index];
+    final imageWidget = url.startsWith('http')
+        ? Image.network(
+            url,
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            loadingBuilder: (_, child, progress) {
+              if (progress == null) return child;
+              return Container(
+                height: height ?? 180.0,
+                color: const Color(0x14000000),
+                child: const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2.0),
+                ),
+              );
+            },
+            errorBuilder: (_, _, _) => Container(
+              height: height ?? 140.0,
+              color: const Color(0x14000000),
+              child: const Center(
+                child: Icon(LucideIcons.imageOff, color: Colors.grey),
+              ),
+            ),
+          )
+        : Image.file(
+            File(url),
+            height: height,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          );
+
+    return GestureDetector(
+      onTap: () {
+        MediaLightboxDialog.show(
+          context: context,
+          images: images,
+          initialIndex: index,
+        );
+      },
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          imageWidget,
+          if (extraCount != null && extraCount > 0)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.52),
+                alignment: Alignment.center,
+                child: Text(
+                  '+$extraCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMediaContent(
+    BuildContext context,
+    List<String> images, {
+    Widget? timestampOverlay,
+  }) {
+    const double gap = 3.0;
+    Widget grid;
+
+    if (images.length == 1) {
+      grid = ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 260.0),
+        child: _buildSingleImageTile(context, images, 0),
+      );
+    } else if (images.length == 2) {
+      grid = Row(
+        children: [
+          Expanded(child: _buildSingleImageTile(context, images, 0, height: 165.0)),
+          const SizedBox(width: gap),
+          Expanded(child: _buildSingleImageTile(context, images, 1, height: 165.0)),
+        ],
+      );
+    } else if (images.length == 3) {
+      grid = Row(
+        children: [
+          Expanded(child: _buildSingleImageTile(context, images, 0, height: 213.0)),
+          const SizedBox(width: gap),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSingleImageTile(context, images, 1, height: 105.0),
+                const SizedBox(height: gap),
+                _buildSingleImageTile(context, images, 2, height: 105.0),
+              ],
+            ),
+          ),
+        ],
+      );
+    } else {
+      final extra = images.length > 4 ? images.length - 4 : 0;
+      grid = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _buildSingleImageTile(context, images, 0, height: 112.0)),
+              const SizedBox(width: gap),
+              Expanded(child: _buildSingleImageTile(context, images, 1, height: 112.0)),
+            ],
+          ),
+          const SizedBox(height: gap),
+          Row(
+            children: [
+              Expanded(child: _buildSingleImageTile(context, images, 2, height: 112.0)),
+              const SizedBox(width: gap),
+              Expanded(
+                child: _buildSingleImageTile(
+                  context,
+                  images,
+                  3,
+                  height: 112.0,
+                  extraCount: extra > 0 ? extra : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14.0),
+      child: Stack(
+        children: [
+          grid,
+          if (timestampOverlay != null)
+            Positioned(
+              right: 8.0,
+              bottom: 8.0,
+              child: timestampOverlay,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverlayTimestamp(bool isMe) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 3.0),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(10.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            message.timestamp,
+            style: const TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+          if (isMe) ...[
+            const SizedBox(width: 4.0),
+            Icon(
+              message.status == MessageStatus.sending
+                  ? LucideIcons.clock
+                  : (message.status == MessageStatus.read
+                      ? LucideIcons.checkCheck
+                      : LucideIcons.check),
+              size: 12.0,
+              color: message.status == MessageStatus.read
+                  ? const Color(0xFF93C5FD)
+                  : Colors.white,
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -84,6 +287,33 @@ class ChatMessageBubble extends StatelessWidget {
         : (_isImageUrl(message.text) ? [message.text.trim()] : []);
     final bool hasImages = effectiveImages.isNotEmpty;
     final bool showText = message.text.isNotEmpty && !_isImageUrl(message.text);
+    final bool isMediaOnly = hasImages &&
+        !showText &&
+        repliedMessage == null &&
+        message.replyToText == null;
+
+    if (isMediaOnly) {
+      return GestureDetector(
+        onLongPress: onLongPress,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Align(
+            alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.72,
+              ),
+              child: _buildMediaContent(
+                context,
+                effectiveImages,
+                timestampOverlay: _buildOverlayTimestamp(message.isMe),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     if (message.isMe) {
       // Outgoing message (Me) - Kumo Blue #1D64EC
@@ -120,6 +350,8 @@ class ChatMessageBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (repliedMessage != null || message.replyToText != null)
+                    _buildQuotedReply(context, true),
                   if (hasImages) ...[
                     _buildMediaContent(context, effectiveImages),
                     if (showText) const SizedBox(height: 6.0),
@@ -146,7 +378,7 @@ class ChatMessageBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        message.timestamp,
+                        message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
                         style: TextStyle(
                           fontSize: 11.0,
                           color: Colors.white.withValues(alpha: 0.85),
@@ -204,6 +436,8 @@ class ChatMessageBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (repliedMessage != null || message.replyToText != null)
+                    _buildQuotedReply(context, false),
                   if (hasImages) ...[
                     _buildMediaContent(context, effectiveImages),
                     if (showText) const SizedBox(height: 6.0),
@@ -234,7 +468,7 @@ class ChatMessageBubble extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 1.0),
                         child: Text(
-                          message.timestamp,
+                          message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
                           style: const TextStyle(
                             fontFamily: 'SFPro',
                             fontSize: 10.5,

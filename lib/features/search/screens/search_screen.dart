@@ -88,8 +88,8 @@ class _SearchScreenState extends State<SearchScreen> {
       AppSlidePageRoute(
         builder: (_) => PostDetailScreen(
           post: post,
-          onLikeToggle: _controller.toggleLike,
-          onBookmarkToggle: _controller.toggleBookmark,
+          onLikeToggle: _controller.toggleLikeFromDetail,
+          onBookmarkToggle: _controller.updatePost,
           onDeletePost: _controller.deletePost,
         ),
       ),

@@ -1,6 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  Info,
+  KeyRound,
+  RefreshCw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { supabase } from '../../services/api/supabase';
-import { Badge } from '../components/tremor/Badge';
+import {
+  AlertBanner,
+  Badge,
+  Button,
+  Card,
+  CopyButton,
+  EmptyState,
+  Input,
+  Modal,
+  Popover,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Tabs,
+  Textarea,
+} from '../components/uistacks';
 
 interface PasswordResetRequest {
   id: string;
@@ -25,76 +57,92 @@ interface PasswordResetTabProps {
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 
-export function PasswordResetTab({ isActive = true, onPendingCountChange }: PasswordResetTabProps) {
+function formatRequestTime(iso: string) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function PasswordResetTab({
+  isActive = true,
+  onPendingCountChange,
+}: PasswordResetTabProps) {
   const [requests, setRequests] = useState<PasswordResetRequest[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; isError?: boolean } | null>(null);
   const [filter, setFilter] = useState<StatusFilter>('all');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   const [confirmModal, setConfirmModal] = useState<{
     req: PasswordResetRequest;
     action: 'approve' | 'reject';
     note: string;
   } | null>(null);
 
-  const loadRequests = async () => {
+  const loadRequests = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('password_reset_requests')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await (supabase as any)
+        .from('password_reset_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (!error && data) {
-      const rows = data as PasswordResetRequest[];
-      const nisList = [...new Set(rows.map((r) => r.nis).filter(Boolean))];
-      const knownTokensByNis: Record<string, Set<string>> = {};
+      if (!error && data) {
+        const rows = data as PasswordResetRequest[];
+        const nisList = [...new Set(rows.map((r) => r.nis).filter(Boolean))];
+        const knownTokensByNis: Record<string, Set<string>> = {};
 
-      if (nisList.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, nis')
-          .in('nis', nisList);
+        if (nisList.length > 0) {
+          const { data: profiles } = await supabase
+            .from('profiles')
+            .select('id, nis')
+            .in('nis', nisList);
 
-        if (profiles && profiles.length > 0) {
-          const userIds = profiles.map((p: { id: string }) => p.id);
-          const { data: tokens } = await supabase
-            .from('user_fcm_tokens')
-            .select('user_id, fcm_token')
-            .in('user_id', userIds);
+          if (profiles && profiles.length > 0) {
+            const userIds = profiles.map((p: { id: string }) => p.id);
+            const { data: tokens } = await (supabase as any)
+              .from('user_fcm_tokens')
+              .select('user_id, fcm_token')
+              .in('user_id', userIds);
 
-          const nisByUserId: Record<string, string> = {};
-          for (const p of profiles as { id: string; nis: string }[]) {
-            nisByUserId[p.id] = p.nis;
-          }
-          for (const t of (tokens || []) as { user_id: string; fcm_token: string }[]) {
-            const nis = nisByUserId[t.user_id];
-            if (nis) {
-              knownTokensByNis[nis] ??= new Set<string>();
-              knownTokensByNis[nis].add(t.fcm_token);
+            const nisByUserId: Record<string, string> = {};
+            for (const p of profiles as { id: string; nis: string }[]) {
+              nisByUserId[p.id] = p.nis;
+            }
+            for (const t of (tokens || []) as { user_id: string; fcm_token: string }[]) {
+              const nis = nisByUserId[t.user_id];
+              if (nis) {
+                knownTokensByNis[nis] ??= new Set<string>();
+                knownTokensByNis[nis].add(t.fcm_token);
+              }
             }
           }
         }
-      }
 
-      setRequests(
-        rows.map((r) => {
-          const knownSet = knownTokensByNis[r.nis];
-          const firstKnown = knownSet ? Array.from(knownSet)[0] : null;
-          return {
-            ...r,
-            isKnownDevice: Boolean(r.device_fcm_token && knownSet?.has(r.device_fcm_token)),
-            knownTokenPreview: firstKnown ? `${firstKnown.slice(0, 12)}...` : null,
-          };
-        }),
-      );
+        setRequests(
+          rows.map((r) => {
+            const knownSet = knownTokensByNis[r.nis];
+            const firstKnown = knownSet ? Array.from(knownSet)[0] : null;
+            return {
+              ...r,
+              isKnownDevice: Boolean(r.device_fcm_token && knownSet?.has(r.device_fcm_token)),
+              knownTokenPreview: firstKnown ? `${firstKnown.slice(0, 12)}...` : null,
+            };
+          })
+        );
+      }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     if (isActive) loadRequests();
-  }, [isActive]);
+  }, [isActive, loadRequests]);
 
   useEffect(() => {
     const channel = supabase
@@ -104,14 +152,14 @@ export function PasswordResetTab({ isActive = true, onPendingCountChange }: Pass
         { event: '*', schema: 'public', table: 'password_reset_requests' },
         () => {
           loadRequests();
-        },
+        }
       )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [loadRequests]);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -129,12 +177,25 @@ export function PasswordResetTab({ isActive = true, onPendingCountChange }: Pass
     onPendingCountChange?.(counts.pending);
   }, [counts.pending, onPendingCountChange]);
 
-  const filteredRequests = useMemo(
-    () => (filter === 'all' ? requests : requests.filter((r) => r.status === filter)),
-    [requests, filter],
-  );
+  const filteredRequests = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return requests.filter((r) => {
+      if (filter !== 'all' && r.status !== filter) return false;
+      if (!q) return true;
+      return (
+        r.full_name?.toLowerCase().includes(q) ||
+        r.nis?.toLowerCase().includes(q) ||
+        r.class_group?.toLowerCase().includes(q) ||
+        (r.notes || '').toLowerCase().includes(q)
+      );
+    });
+  }, [requests, filter, search]);
 
-  const handleAction = async (requestId: string, action: 'approve' | 'reject', adminNote?: string) => {
+  const handleAction = async (
+    requestId: string,
+    action: 'approve' | 'reject',
+    adminNote?: string
+  ) => {
     setProcessingId(requestId);
     setMessage(null);
     const { data, error } = await supabase.functions.invoke('admin-reset-password', {
@@ -145,293 +206,445 @@ export function PasswordResetTab({ isActive = true, onPendingCountChange }: Pass
       setMessage({ text: `Gagal: ${error?.message || data?.error}`, isError: true });
     } else {
       setMessage({
-        text: action === 'approve' ? `Disetujui! Sandi sementara: ${data.tempPassword}` : 'Permintaan ditolak.',
+        text:
+          action === 'approve'
+            ? `Permintaan disetujui. Sandi sementara: ${data.tempPassword}`
+            : 'Permintaan reset sandi ditolak.',
       });
       await loadRequests();
     }
     setProcessingId(null);
   };
 
+  const isInitialLoading = loading && requests.length === 0;
+  const isRefetching = loading && requests.length > 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+    <div className="space-y-5">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+          <h1 className="text-[22px] font-medium tracking-[-0.02em] text-fg">
             Antrean Reset Kata Sandi
-          </h2>
-          <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
-            Verifikasi NIS, nama siswa, dan perangkat sebelum menyetujui pemulihan sandi.
+          </h1>
+          <p className="text-[13px] text-fg-muted mt-0.5">
+            Verifikasi NIS, nama siswa, dan perangkat sebelum menyetujui pemulihan kata sandi.
           </p>
         </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={loading}
+          onClick={loadRequests}
+          leadingIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+        >
+          Segarkan
+        </Button>
+      </div>
+
+      {/* Clickable KPI Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
-          onClick={loadRequests}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            fontSize: '13px',
-            fontWeight: 600,
-            borderRadius: '10px',
-            border: '1px solid #E2E8F0',
-            backgroundColor: '#FFFFFF',
-            color: '#334155',
-            cursor: 'pointer',
-          }}
+          onClick={() => setFilter(filter === 'pending' ? 'all' : 'pending')}
+          className={`text-left rounded-[16px] bg-surface border p-4 transition-colors cursor-pointer ${
+            filter === 'pending'
+              ? 'border-warning/60 ring-1 ring-warning/30'
+              : 'border-border-soft hover:border-border'
+          }`}
         >
-          <i className="fa-solid fa-rotate-right" style={{ fontSize: '12px' }}></i>
-          Refresh
+          <div className="flex items-center justify-between text-[12px] font-medium text-fg-muted">
+            <span>Menunggu Verifikasi</span>
+            <Clock className="w-3.5 h-3.5 text-warning-text" />
+          </div>
+          <div className="text-[24px] font-semibold text-warning-text tabular-nums mt-1">
+            {counts.pending}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter(filter === 'approved' ? 'all' : 'approved')}
+          className={`text-left rounded-[16px] bg-surface border p-4 transition-colors cursor-pointer ${
+            filter === 'approved'
+              ? 'border-success/60 ring-1 ring-success/30'
+              : 'border-border-soft hover:border-border'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[12px] font-medium text-fg-muted">
+            <span>Disetujui</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-success-text" />
+          </div>
+          <div className="text-[24px] font-semibold text-success-text tabular-nums mt-1">
+            {counts.approved}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter(filter === 'rejected' ? 'all' : 'rejected')}
+          className={`text-left rounded-[16px] bg-surface border p-4 transition-colors cursor-pointer ${
+            filter === 'rejected'
+              ? 'border-danger/60 ring-1 ring-danger/30'
+              : 'border-border-soft hover:border-border'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[12px] font-medium text-fg-muted">
+            <span>Ditolak</span>
+            <ShieldAlert className="w-3.5 h-3.5 text-danger-text" />
+          </div>
+          <div className="text-[24px] font-semibold text-danger-text tabular-nums mt-1">
+            {counts.rejected}
+          </div>
         </button>
       </div>
 
-      {/* KPI Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '14px 18px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Menunggu Verifikasi</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#D97706', marginTop: '2px' }}>{counts.pending}</div>
-        </div>
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '14px 18px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Disetujui</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#059669', marginTop: '2px' }}>{counts.approved}</div>
-        </div>
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '14px 18px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Ditolak</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#E11D48', marginTop: '2px' }}>{counts.rejected}</div>
-        </div>
-      </div>
-
+      {/* Feedback Banner */}
       {message && (
-        <div
-          style={{
-            padding: '10px 14px',
-            borderRadius: '10px',
-            fontSize: '13px',
-            fontWeight: 600,
-            backgroundColor: message.isError ? '#FFF1F2' : '#EEF2FF',
-            color: message.isError ? '#BE123C' : '#3730A3',
-            border: `1px solid ${message.isError ? '#FECDD3' : '#C7D2FE'}`,
+        <AlertBanner
+          variant={message.isError ? 'danger' : 'success'}
+          title={message.text}
+          dismissible
+          onOpenChange={(open) => {
+            if (!open) setMessage(null);
           }}
-        >
-          {message.text}
-        </div>
+        />
       )}
 
-      {/* Filter Pills + Table */}
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '16px' }}>
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
-          {(
-            [
-              ['all', `Semua (${requests.length})`],
-              ['pending', `Menunggu (${counts.pending})`],
-              ['approved', `Disetujui (${counts.approved})`],
-              ['rejected', `Ditolak (${counts.rejected})`],
-            ] as [StatusFilter, string][]
-          ).map(([key, label]) => {
-            const active = filter === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setFilter(key)}
-                style={{
-                  padding: '6px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  borderRadius: '999px',
-                  border: active ? 'none' : '1px solid #E2E8F0',
-                  backgroundColor: active ? '#3D38F5' : '#FFFFFF',
-                  color: active ? '#FFFFFF' : '#475569',
-                  cursor: 'pointer',
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
+      {/* Main Queue Card */}
+      <Card padding="md" className="space-y-4">
+        {/* Filter Tabs + Search */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border-soft">
+          <Tabs
+            variant="pill"
+            value={filter}
+            onValueChange={(val) => setFilter(val as StatusFilter)}
+            items={[
+              { value: 'all', label: `Semua (${requests.length})` },
+              { value: 'pending', label: `Menunggu (${counts.pending})` },
+              { value: 'approved', label: `Disetujui (${counts.approved})` },
+              { value: 'rejected', label: `Ditolak (${counts.rejected})` },
+            ]}
+          />
+
+          <div className="w-full sm:w-[250px]">
+            <Input
+              size="sm"
+              placeholder="Cari nama, NIS, kelas..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              leadingIcon={<Search className="w-3.5 h-3.5" />}
+            />
+          </div>
         </div>
 
-        {loading ? (
-          <p style={{ fontSize: '13px', color: '#64748B', padding: '24px 0', textAlign: 'center' }}>Memuat permintaan...</p>
-        ) : filteredRequests.length === 0 ? (
-          <p style={{ fontSize: '13px', color: '#64748B', padding: '24px 0', textAlign: 'center' }}>Tidak ada permintaan pada filter ini.</p>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
-              <thead>
-                <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#64748B', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  <th style={{ padding: '10px 14px' }}>NIS</th>
-                  <th style={{ padding: '10px 14px' }}>Nama Lengkap</th>
-                  <th style={{ padding: '10px 14px' }}>Kelas</th>
-                  <th style={{ padding: '10px 14px' }}>Catatan</th>
-                  <th style={{ padding: '10px 14px' }}>Status</th>
-                  <th style={{ padding: '10px 14px' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRequests.map((req) => (
-                  <tr key={req.id} style={{ borderBottom: '1px solid #F1F5F9', verticalAlign: 'top' }}>
-                    <td style={{ padding: '10px 12px' }}>
-                      <div style={{ fontWeight: 700, color: '#0F172A' }}>{req.nis}</div>
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          marginTop: '6px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          padding: '2px 8px',
-                          borderRadius: '999px',
-                          backgroundColor: req.isKnownDevice ? '#ECFDF5' : '#FFFBEB',
-                          color: req.isKnownDevice ? '#047857' : '#B45309',
-                        }}
-                      >
-                        {req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Baru'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '14px', fontWeight: 600, color: '#1E293B' }}>{req.full_name}</td>
-                    <td style={{ padding: '14px', color: '#475569' }}>{req.class_group}</td>
-                    <td style={{ padding: '14px', color: '#64748B', maxWidth: '220px' }}>{req.notes || '-'}</td>
-                    <td style={{ padding: '14px', position: 'relative' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '6px' }}>
-                        <Badge variant={req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'error' : 'warning'}>
-                          {req.status}
+        {/* Table */}
+        <div
+          className={`transition-opacity duration-150 ${
+            isRefetching ? 'opacity-50 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>Siswa & NIS</TableHeaderCell>
+                <TableHeaderCell>Perangkat</TableHeaderCell>
+                <TableHeaderCell>Catatan & Waktu</TableHeaderCell>
+                <TableHeaderCell>Status & Sandi</TableHeaderCell>
+                <TableHeaderCell align="right">Aksi</TableHeaderCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {isInitialLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={`pr-skel-${i}`}>
+                    <TableCell>
+                      <div className="space-y-1.5">
+                        <Skeleton shape="line" width="70%" height={12} delay={i * 0.05} />
+                        <Skeleton shape="line" width="45%" height={10} delay={i * 0.05} />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton shape="block" width={118} height={22} radius={999} delay={i * 0.05} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1.5">
+                        <Skeleton shape="line" width="80%" height={11} delay={i * 0.05} />
+                        <Skeleton shape="line" width="40%" height={10} delay={i * 0.05} />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton shape="block" width={84} height={22} radius={999} delay={i * 0.05} />
+                    </TableCell>
+                    <TableCell align="right">
+                      <div className="inline-flex gap-1.5">
+                        <Skeleton shape="block" width={68} height={28} radius={8} delay={i * 0.05} />
+                        <Skeleton shape="block" width={58} height={28} radius={8} delay={i * 0.05} />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : filteredRequests.length === 0 ? (
+                <TableRow>
+                  <td colSpan={5} className="py-10">
+                    <EmptyState
+                      title="Tidak ada permintaan reset sandi"
+                      description="Antrean untuk filter atau pencarian saat ini kosong."
+                    />
+                  </td>
+                </TableRow>
+              ) : (
+                filteredRequests.map((req) => (
+                  <TableRow key={req.id} className="hover:bg-raised/40 transition-colors">
+                    {/* Siswa & NIS */}
+                    <TableCell>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-fg truncate">{req.full_name}</div>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[12px] text-fg-muted">
+                          <span className="font-mono tabular-nums">{req.nis}</span>
+                          <span>·</span>
+                          <span className="truncate">{req.class_group}</span>
+                          <CopyButton value={req.nis} size="sm" />
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Perangkat */}
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <Badge
+                          tone={req.isKnownDevice ? 'success' : 'warning'}
+                          size="sm"
+                          icon={
+                            req.isKnownDevice ? undefined : (
+                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                            )
+                          }
+                        >
+                          {req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Berbeda'}
+                        </Badge>
+                        <Popover
+                          trigger={
+                            <button
+                              type="button"
+                              aria-label="Detail perangkat"
+                              className="inline-flex items-center justify-center w-6 h-6 rounded-md text-fg-subtle hover:text-fg hover:bg-raised transition-colors cursor-pointer"
+                            >
+                              <Info className="w-3.5 h-3.5" />
+                            </button>
+                          }
+                        >
+                          <div className="w-60 p-2 space-y-2 text-[12px]">
+                            <div className="flex items-center gap-1.5 font-medium text-fg pb-1.5 border-b border-border-soft">
+                              <Smartphone className="w-3.5 h-3.5 text-fg-muted" />
+                              Detail Perangkat
+                            </div>
+                            <div className="space-y-1 text-fg-muted">
+                              <div>
+                                <span className="text-fg-subtle">Device Awal: </span>
+                                <span className="font-mono text-fg">
+                                  {req.knownTokenPreview || 'Belum ada riwayat'}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-fg-subtle">Device Pengaju: </span>
+                                <span className="text-fg break-all">
+                                  {req.device_name ||
+                                    (req.device_fcm_token
+                                      ? `${req.device_fcm_token.slice(0, 14)}...`
+                                      : 'Tidak tersedia')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </Popover>
+                      </div>
+                    </TableCell>
+
+                    {/* Catatan & Waktu */}
+                    <TableCell>
+                      <div className="max-w-[240px]">
+                        <div className="text-[12.5px] text-fg line-clamp-2">
+                          {req.notes || <span className="text-fg-subtle">Tanpa catatan</span>}
+                        </div>
+                        <div className="text-[11px] text-fg-subtle mt-0.5 tabular-nums">
+                          {formatRequestTime(req.created_at)}
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Status & Temp Password */}
+                    <TableCell>
+                      <div className="flex flex-col items-start gap-1.5">
+                        <Badge
+                          tone={
+                            req.status === 'approved'
+                              ? 'success'
+                              : req.status === 'rejected'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                          size="sm"
+                        >
+                          {req.status === 'approved'
+                            ? 'Disetujui'
+                            : req.status === 'rejected'
+                              ? 'Ditolak'
+                              : 'Menunggu'}
                         </Badge>
                         {req.temp_password && (
-                          <span style={{ borderRadius: '6px', backgroundColor: '#ECFDF5', padding: '2px 8px', fontSize: '12px', fontFamily: 'monospace', fontWeight: 700, color: '#047857' }}>
-                            {req.temp_password}
-                          </span>
+                          <div className="inline-flex items-center gap-1.5 rounded-md bg-raised border border-border-soft px-2 py-0.5">
+                            <KeyRound className="w-3 h-3 text-success-text shrink-0" />
+                            <span className="font-mono text-[12px] font-semibold text-success-text select-all">
+                              {req.temp_password}
+                            </span>
+                            <CopyButton value={req.temp_password} size="sm" />
+                          </div>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => setExpandedId(expandedId === req.id ? null : req.id)}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, color: '#4F46E5', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                        >
-                          <span>{expandedId === req.id ? 'Tutup Detail' : 'Lihat Detail'}</span>
-                          <span style={{ fontSize: '10px' }}>{expandedId === req.id ? '▲' : '▼'}</span>
-                        </button>
                       </div>
-                      {expandedId === req.id && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: '14px',
-                            zIndex: 50,
-                            minWidth: '240px',
-                            marginTop: '4px',
-                            borderRadius: '12px',
-                            backgroundColor: '#FFFFFF',
-                            border: '1px solid #E2E8F0',
-                            boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.15)',
-                            padding: '10px 12px',
-                            fontSize: '11px',
-                            color: '#475569',
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          <div>
-                            <strong>Device Awal:</strong>{' '}
-                            <span style={{ fontFamily: 'monospace' }}>{req.knownTokenPreview || 'Belum ada riwayat'}</span>
-                          </div>
-                          <div>
-                            <strong>Device Pengaju:</strong>{' '}
-                            <span>{req.device_name || (req.device_fcm_token ? `${req.device_fcm_token.slice(0, 12)}...` : 'Tidak tersedia')}</span>
-                          </div>
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '14px' }}>
+                    </TableCell>
+
+                    {/* Aksi */}
+                    <TableCell align="right">
                       {req.status === 'pending' ? (
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                          <button
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="xs"
                             disabled={processingId === req.id}
                             onClick={() => setConfirmModal({ req, action: 'approve', note: '' })}
-                            style={{ padding: '6px 12px', fontSize: '12px', fontWeight: 600, borderRadius: '8px', border: 'none', backgroundColor: '#3D38F5', color: '#FFFFFF', cursor: processingId === req.id ? 'not-allowed' : 'pointer', opacity: processingId === req.id ? 0.5 : 1 }}
+                            leadingIcon={<Check className="w-3.5 h-3.5" />}
                           >
                             Setujui
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
                             disabled={processingId === req.id}
+                            className="text-danger-text hover:bg-danger/15"
                             onClick={() => setConfirmModal({ req, action: 'reject', note: '' })}
-                            style={{ padding: '6px 12px', fontSize: '12px', fontWeight: 600, borderRadius: '8px', border: '1px solid #FECDD3', backgroundColor: '#FFF1F2', color: '#BE123C', cursor: processingId === req.id ? 'not-allowed' : 'pointer', opacity: processingId === req.id ? 0.5 : 1 }}
+                            leadingIcon={<X className="w-3.5 h-3.5" />}
                           >
                             Tolak
-                          </button>
+                          </Button>
                         </div>
                       ) : (
-                        <span style={{ fontSize: '12px', color: '#94A3B8' }}>Selesai</span>
+                        <span className="text-[12px] text-fg-subtle">
+                          {req.admin_note ? `Catatan: ${req.admin_note}` : 'Selesai'}
+                        </span>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
 
-      {confirmModal && (
-        <div
-          style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)', padding: '16px' }}
-          onClick={() => setConfirmModal(null)}
-        >
-          <div
-            style={{ width: '100%', maxWidth: '440px', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.12)', border: '1px solid #E2E8F0' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', margin: '0 0 14px 0' }}>
-              {confirmModal.action === 'approve' ? 'Konfirmasi Setujui Reset Sandi' : 'Konfirmasi Tolak Permintaan'}
-            </h3>
-            <div style={{ borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '12px 14px', fontSize: '13px', lineHeight: 1.6, marginBottom: '14px' }}>
-              <div><span style={{ color: '#64748B' }}>NIS:</span> <strong>{confirmModal.req.nis}</strong></div>
-              <div><span style={{ color: '#64748B' }}>Nama:</span> <strong>{confirmModal.req.full_name}</strong></div>
-              <div><span style={{ color: '#64748B' }}>Kelas:</span> <strong>{confirmModal.req.class_group}</strong></div>
-              <div>
-                <span style={{ color: '#64748B' }}>Perangkat:</span>{' '}
-                <strong style={{ color: confirmModal.req.isKnownDevice ? '#047857' : '#B45309' }}>
-                  {confirmModal.req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Baru/Berbeda'}
-                </strong>
+      {/* Confirmation Modal */}
+      <Modal
+        open={!!confirmModal}
+        onClose={() => setConfirmModal(null)}
+        title={
+          confirmModal?.action === 'approve'
+            ? 'Konfirmasi Setujui Reset Sandi'
+            : 'Konfirmasi Tolak Permintaan'
+        }
+        description={
+          confirmModal?.action === 'approve'
+            ? 'Sistem akan membuat kata sandi sementara baru dan mengirimkannya ke akun siswa.'
+            : 'Permintaan ini akan ditandai ditolak dan tidak ada perubahan kata sandi.'
+        }
+        size="sm"
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setConfirmModal(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant={confirmModal?.action === 'approve' ? 'primary' : 'destructive'}
+              size="sm"
+              onClick={() => {
+                if (!confirmModal) return;
+                const { req, action, note } = confirmModal;
+                setConfirmModal(null);
+                handleAction(req.id, action, note.trim() || undefined);
+              }}
+            >
+              {confirmModal?.action === 'approve' ? 'Ya, Setujui' : 'Ya, Tolak'}
+            </Button>
+          </div>
+        }
+      >
+        {confirmModal && (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-subtle border border-border-soft p-3.5 space-y-1.5 text-[13px]">
+              <div className="flex justify-between gap-2">
+                <span className="text-fg-muted">NIS</span>
+                <strong className="font-mono text-fg">{confirmModal.req.nis}</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-fg-muted">Nama</span>
+                <strong className="text-fg text-right">{confirmModal.req.full_name}</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-fg-muted">Kelas</span>
+                <strong className="text-fg">{confirmModal.req.class_group}</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-fg-muted">Perangkat</span>
+                <Badge
+                  tone={confirmModal.req.isKnownDevice ? 'success' : 'warning'}
+                  size="sm"
+                  icon={
+                    confirmModal.req.isKnownDevice ? undefined : (
+                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                    )
+                  }
+                >
+                  {confirmModal.req.isKnownDevice ? 'Perangkat Dikenal' : 'Perangkat Berbeda'}
+                </Badge>
               </div>
               {confirmModal.req.device_name && (
-                <div><span style={{ color: '#64748B' }}>Model HP:</span> <strong>{confirmModal.req.device_name}</strong></div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-fg-muted">Model HP</span>
+                  <strong className="text-fg text-right">{confirmModal.req.device_name}</strong>
+                </div>
               )}
             </div>
-            <div style={{ marginBottom: '18px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+
+            {!confirmModal.req.isKnownDevice && (
+              <AlertBanner
+                variant="warning"
+                title="Perangkat berbeda dari riwayat login"
+              >
+                Pastikan identitas siswa sudah diverifikasi langsung sebelum menyetujui reset sandi.
+              </AlertBanner>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="block text-[12.5px] font-medium text-fg">
                 Catatan Admin (Opsional)
               </label>
-              <input
-                type="text"
+              <Textarea
+                rows={2}
                 value={confirmModal.note}
                 onChange={(e) => setConfirmModal({ ...confirmModal, note: e.target.value })}
-                placeholder="Tulis catatan jika perlu..."
-                style={{ width: '100%', borderRadius: '10px', border: '1px solid #CBD5E1', padding: '9px 12px', fontSize: '13px', outline: 'none', boxSizing: 'border-box' }}
+                placeholder="Tulis catatan singkat jika diperlukan..."
               />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => setConfirmModal(null)}
-                style={{ padding: '8px 16px', fontSize: '13px', fontWeight: 600, borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', color: '#334155', cursor: 'pointer' }}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const { req, action, note } = confirmModal;
-                  setConfirmModal(null);
-                  handleAction(req.id, action, note.trim() || undefined);
-                }}
-                style={{ padding: '8px 16px', fontSize: '13px', fontWeight: 600, borderRadius: '10px', border: 'none', backgroundColor: confirmModal.action === 'approve' ? '#3D38F5' : '#E11D48', color: '#FFFFFF', cursor: 'pointer' }}
-              >
-                {confirmModal.action === 'approve' ? 'Ya, Setujui' : 'Ya, Tolak'}
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

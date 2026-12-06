@@ -1,20 +1,52 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { BadgeCheck } from 'lucide-react';
+import {
+  BadgeCheck,
+  Calendar,
+  Download,
+  RefreshCw,
+  ShieldAlert,
+} from 'lucide-react';
 import { supabase } from '@/services/api/supabase';
 import { StatsCard } from '../components/StatsCard';
 import { ServerStatusCard } from '../components/ServerStatusCard';
 import { ServerStatusGaugeCard } from '../components/ServerStatusGaugeCard';
+import { ActionTriageStrip } from '../components/ActionTriageStrip';
+import { AppAdoptionCard } from '../components/AppAdoptionCard';
+import { RecentPostsCard } from '../components/RecentPostsCard';
+import { PostDetailModal } from '../components/PostDetailModal';
 import { UserAvatar } from '../components/UserAvatar';
 import { AppVersionBadge } from '../components/AppVersionBadge';
 import { getEffectiveLatestVersion } from '../utils/versionUtils';
-import { adminService, type AdminStats } from '../services/adminService';
+import {
+  adminService,
+  type AdminStats,
+  type MarketPostRow,
+  type OverviewInsights,
+  type ProfileRow,
+} from '../services/adminService';
 import type { AdminTab } from '../components/AdminSidebar';
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  Popover,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '../components/uistacks';
 
 type DateRange = 'today' | '7d' | '30d' | 'all';
 
 interface OverviewTabProps {
   stats: AdminStats | null;
   isLoading: boolean;
+  securityAlertsCount?: number;
   onNavigateTab: (tab: AdminTab) => void;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -23,39 +55,55 @@ interface OverviewTabProps {
 export function OverviewTab({
   stats,
   isLoading,
+  securityAlertsCount = 0,
   onNavigateTab,
   onRefresh,
   isRefreshing,
 }: OverviewTabProps) {
-  const [dateRange, setDateRange] = useState<DateRange>('today');
+  const [dateRange, setDateRange] = useState<DateRange>('all');
   const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [latestAppVersion, setLatestAppVersion] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function loadLatestVersion() {
-      try {
-        const ver = await adminService.getLatestAppVersion();
-        if (isMounted && ver?.raw) {
-          setLatestAppVersion(ver.raw);
-        }
-      } catch (err) {
-        console.warn('Could not load latest app version in OverviewTab:', err);
-      }
-    }
-    loadLatestVersion();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const [insights, setInsights] = useState<OverviewInsights | null>(null);
+  const [selectedPost, setSelectedPost] = useState<(MarketPostRow & { seller?: ProfileRow | null }) | null>(null);
 
   const effectiveLatestVersion = getEffectiveLatestVersion(
     latestAppVersion,
     stats?.recentUsers?.map((u) => u.last_app_version)
   );
 
-  // Real server health telemetry state
+  const loadInsights = useCallback(async (versionHint?: string | null) => {
+    try {
+      const data = await adminService.getOverviewInsights(versionHint);
+      setInsights(data);
+    } catch (err) {
+      console.warn('Could not load overview insights:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function bootstrapOverviewExtras() {
+      let resolvedVer: string | null = null;
+      try {
+        const ver = await adminService.getLatestAppVersion();
+        if (isMounted && ver?.raw) {
+          resolvedVer = ver.raw;
+          setLatestAppVersion(ver.raw);
+        }
+      } catch (err) {
+        console.warn('Could not load latest app version in OverviewTab:', err);
+      }
+      if (isMounted) {
+        await loadInsights(resolvedVer);
+      }
+    }
+    bootstrapOverviewExtras();
+    return () => {
+      isMounted = false;
+    };
+  }, [loadInsights]);
+
   const [serverHealth, setServerHealth] = useState<{
     latencyMs: number | null;
     status: 'Live' | 'Degraded' | 'Offline';
@@ -115,11 +163,10 @@ export function OverviewTab({
 
   useEffect(() => {
     checkLiveServerHealth();
-    const interval = setInterval(checkLiveServerHealth, 20000); // Live ping real server every 20s
+    const interval = setInterval(checkLiveServerHealth, 20000);
     return () => clearInterval(interval);
   }, [checkLiveServerHealth]);
 
-  // Format relative time helper
   const formatTime = (dateStr?: string | null) => {
     if (!dateStr) return 'Terkini';
     try {
@@ -149,78 +196,54 @@ export function OverviewTab({
     ];
   };
 
-  // Date range labels and metrics modifiers
   const dateRangeConfig = useMemo(() => {
     const userCount = stats?.totalUsers ?? 0;
     const orderCount = stats?.totalOrders ?? 0;
     const postCount = stats?.totalPosts ?? 0;
 
-    switch (dateRange) {
-      case 'today':
-        return {
-          label: 'Hari ini',
-          userDelta: 'Realtime',
-          userPeriod: '24 jam aktif',
-          ordersDelta: 'Realtime',
-          ordersPeriod: '24 jam aktif',
-          postsDelta: 'Realtime',
-          postsPeriod: 'hari ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case '7d':
-        return {
-          label: '7 Hari Terakhir',
-          userDelta: '7 Hari',
-          userPeriod: 'pekan ini',
-          ordersDelta: '7 Hari',
-          ordersPeriod: 'pekan ini',
-          postsDelta: '7 Hari',
-          postsPeriod: 'pekan ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case '30d':
-        return {
-          label: '30 Hari Terakhir',
-          userDelta: '30 Hari',
-          userPeriod: 'bulan ini',
-          ordersDelta: '30 Hari',
-          ordersPeriod: 'bulan ini',
-          postsDelta: '30 Hari',
-          postsPeriod: 'bulan ini',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-      case 'all':
-      default:
-        return {
-          label: 'Semua Waktu',
-          userDelta: '100%',
-          userPeriod: 'total kumulatif',
-          ordersDelta: '100%',
-          ordersPeriod: 'sejak rilis',
-          postsDelta: '100%',
-          postsPeriod: 'semua karya',
-          sparklines: {
-            users: createRealSparkline(userCount),
-            orders: createRealSparkline(orderCount),
-            posts: createRealSparkline(postCount),
-          },
-        };
-    }
+    const cutoffMs =
+      dateRange === 'today'
+        ? 86400000
+        : dateRange === '7d'
+        ? 7 * 86400000
+        : dateRange === '30d'
+        ? 30 * 86400000
+        : null;
+
+    const recentUsersFiltered = cutoffMs
+      ? (stats?.recentUsers ?? []).filter(
+          (u) => Date.now() - new Date(u.created_at).getTime() <= cutoffMs
+        )
+      : stats?.recentUsers ?? [];
+
+    const recentPostsFiltered = cutoffMs
+      ? (stats?.recentPosts ?? []).filter(
+          (p) => Date.now() - new Date(p.created_at).getTime() <= cutoffMs
+        )
+      : stats?.recentPosts ?? [];
+
+    const label =
+      dateRange === 'today'
+        ? 'Hari ini'
+        : dateRange === '7d'
+        ? '7 Hari Terakhir'
+        : dateRange === '30d'
+        ? '30 Hari Terakhir'
+        : 'Total Kumulatif';
+
+    return {
+      label,
+      periodNote: dateRange === 'all' ? 'total keseluruhan' : `filter: ${label.toLowerCase()}`,
+      recentUsersFiltered,
+      recentPostsFiltered,
+      sparklines: {
+        users: createRealSparkline(userCount),
+        orders: createRealSparkline(orderCount),
+        posts: createRealSparkline(postCount),
+      },
+    };
   }, [dateRange, stats]);
 
-  // Export CSV Handler
   const handleExportCSV = () => {
     if (!stats) return;
     setIsExporting(true);
@@ -234,7 +257,6 @@ export function OverviewTab({
         ['STATISTIK', 'Total Spot Titik Temu', String(stats.totalMeetingPoints), 'Aktif', new Date().toISOString()],
       ];
 
-      // Add recent users
       stats.recentUsers.forEach((u) => {
         rows.push([
           'SISWA',
@@ -245,7 +267,6 @@ export function OverviewTab({
         ]);
       });
 
-      // Add recent posts
       stats.recentPosts.forEach((p) => {
         rows.push([
           'KARYA',
@@ -265,7 +286,10 @@ export function OverviewTab({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `laporan-snaps-admin-${dateRange}-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute(
+        'download',
+        `laporan-snaps-admin-${dateRange}-${new Date().toISOString().slice(0, 10)}.csv`
+      );
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -279,509 +303,388 @@ export function OverviewTab({
 
   if (isLoading || !stats) {
     return (
-      <div style={{ padding: '24px 0' }}>
-        <div className="row row-tight">
+      <div className="space-y-6">
+        {/* Header Skeleton */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton shape="line" width={210} height={24} />
+            <Skeleton shape="line" width={320} height={14} delay={0.05} />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton shape="block" width={120} height={32} radius={10} />
+            <Skeleton shape="block" width={104} height={32} radius={10} delay={0.05} />
+            <Skeleton shape="block" width={90} height={32} radius={10} delay={0.1} />
+            <Skeleton shape="block" width={132} height={32} radius={10} delay={0.15} />
+          </div>
+        </div>
+
+        {/* Triage Pills Skeleton */}
+        <ActionTriageStrip
+          pendingReportsCount={0}
+          pendingResetsCount={0}
+          securityAlertsCount={0}
+          isLoading={true}
+          onNavigateTab={onNavigateTab}
+        />
+
+        {/* KPI Cards Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="col-sm-6 col-lg-3">
-              <div
-                style={{
-                  height: '140px',
-                  borderRadius: '8px',
-                  background: '#ffffff',
-                  border: '1px solid #e4e7ec',
-                  marginBottom: '16px',
-                  opacity: 0.6,
-                }}
-              />
-            </div>
+            <Card key={i} padding="md" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Skeleton shape="line" width="52%" height={13} delay={i * 0.04} />
+                <Skeleton shape="block" width={28} height={28} radius={10} />
+              </div>
+              <Skeleton shape="line" width="38%" height={28} delay={i * 0.04} />
+              <Skeleton shape="line" width="60%" height={14} delay={i * 0.04} />
+              <Skeleton shape="block" width="100%" height={44} radius={10} delay={i * 0.04} />
+            </Card>
           ))}
+        </div>
+
+        {/* Split Grid Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            {[0, 1].map((panel) => (
+              <Card key={panel} padding="md" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1.5">
+                    <Skeleton shape="line" width={180} height={15} />
+                    <Skeleton shape="line" width={250} height={12} delay={0.05} />
+                  </div>
+                  <Skeleton shape="block" width={88} height={28} radius={10} />
+                </div>
+                <div className="space-y-3 pt-1">
+                  {[...Array(4)].map((_, r) => (
+                    <div key={r} className="flex items-center justify-between gap-3 py-1">
+                      <div className="flex items-center gap-3 flex-1">
+                        <Skeleton shape="circle" width={36} height={36} delay={r * 0.04} />
+                        <div className="space-y-1.5 flex-1">
+                          <Skeleton shape="line" width="45%" height={13} delay={r * 0.04} />
+                          <Skeleton shape="line" width="30%" height={11} delay={r * 0.04} />
+                        </div>
+                      </div>
+                      <Skeleton shape="block" width={86} height={22} radius={999} delay={r * 0.04} />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ))}
+          </div>
+          <div className="lg:col-span-5">
+            <AppAdoptionCard
+              insights={null}
+              totalMeetingPoints={0}
+              onNavigateTab={onNavigateTab}
+            />
+          </div>
         </div>
       </div>
     );
   }
 
+  const dateOptions = [
+    { id: 'all', label: 'Total Kumulatif' },
+    { id: 'today', label: 'Hari ini (24 Jam)' },
+    { id: '7d', label: '7 Hari Terakhir' },
+    { id: '30d', label: '30 Hari Terakhir' },
+  ] as const;
+
   return (
-    <>
-      {/* 1. Page Header (CoolAdmin Source of Truth with Functional Date Filter) */}
-      <div className="page-header">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1>Dashboard Ekosistem</h1>
-          <p className="subtitle">
-            Ringkasan operasional dan aktivitas ekosistem SMKN 8 Semarang hari ini.
+          <h1 className="text-[22px] font-medium tracking-[-0.02em] text-fg">
+            Dashboard Ekosistem
+          </h1>
+          <p className="text-[13px] text-fg-muted mt-0.5">
+            Ringkasan operasional, antrean mendesak, dan adopsi aplikasi SMKN 8 Semarang.
           </p>
         </div>
-        <div className="page-header__actions" style={{ position: 'relative' }}>
-          {/* Functional Date Range Filter Popover */}
-          <div style={{ position: 'relative' }}>
-            <button
-              type="button"
-              className="date-chip"
-              aria-label="Rentang waktu"
-              onClick={() => setIsDateMenuOpen((prev) => !prev)}
-              style={{
-                cursor: 'pointer',
-                background: isDateMenuOpen ? '#f1f5f9' : '#ffffff',
-                border: '1px solid #e4e7ec',
-                fontWeight: 600,
-              }}
-            >
-              <i className="fa-regular fa-calendar"></i>
-              <span>{dateRangeConfig.label}</span>
-              <i
-                className="fa-solid fa-chevron-down"
-                style={{
-                  transform: isDateMenuOpen ? 'rotate(180deg)' : 'none',
-                  transition: 'transform 150ms ease',
-                }}
-              ></i>
-            </button>
 
-            {/* Dropdown Options */}
-            {isDateMenuOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '110%',
-                  left: 0,
-                  width: '180px',
-                  background: '#ffffff',
-                  borderRadius: '8px',
-                  border: '1px solid #e4e7ec',
-                  boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
-                  zIndex: 1000,
-                  overflow: 'hidden',
-                  padding: '4px',
-                }}
+        <div className="flex flex-wrap items-center gap-2">
+          <Popover
+            open={isDateMenuOpen}
+            onOpenChange={setIsDateMenuOpen}
+            align="end"
+            trigger={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                leadingIcon={<Calendar className="h-3.5 w-3.5" />}
               >
-                {(
-                  [
-                    { id: 'today', label: 'Hari ini (24 Jam)' },
-                    { id: '7d', label: '7 Hari Terakhir' },
-                    { id: '30d', label: '30 Hari Terakhir' },
-                    { id: 'all', label: 'Semua Waktu' },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      setDateRange(opt.id);
-                      setIsDateMenuOpen(false);
-                    }}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      fontSize: '12.5px',
-                      fontWeight: dateRange === opt.id ? 700 : 500,
-                      color: dateRange === opt.id ? '#4272d7' : '#475569',
-                      background: dateRange === opt.id ? '#eaf0fc' : 'transparent',
-                      border: 0,
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <span>{opt.label}</span>
-                    {dateRange === opt.id && <i className="fa-solid fa-check"></i>}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                {dateRangeConfig.label}
+              </Button>
+            }
+          >
+            <div className="w-44 p-1 space-y-0.5">
+              {dateOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setDateRange(opt.id);
+                    setIsDateMenuOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-1.5 rounded-[8px] text-[12.5px] text-left transition-colors cursor-pointer ${
+                    dateRange === opt.id
+                      ? 'bg-raised text-fg font-medium'
+                      : 'text-fg-muted hover:bg-raised/60 hover:text-fg'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </Popover>
 
-          {/* Export CSV Button */}
-          <button
+          <Button
             type="button"
-            className="m-btn m-btn--ghost"
+            variant="secondary"
+            size="sm"
             onClick={handleExportCSV}
             disabled={isExporting}
-            aria-label="Export data CSV"
-            title="Download laporan CSV"
+            loading={isExporting}
+            leadingIcon={<Download className="h-3.5 w-3.5" />}
           >
-            <i className={`fa-solid ${isExporting ? 'fa-arrows-rotate fa-spin' : 'fa-download'}`}></i>
-            <span>Export CSV</span>
-          </button>
+            Export CSV
+          </Button>
 
-          {/* Refresh Button */}
-          <button
+          <Button
             type="button"
-            className="m-btn m-btn--ghost"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               onRefresh?.();
               checkLiveServerHealth();
+              loadInsights(effectiveLatestVersion);
             }}
             disabled={isRefreshing || serverHealth.isChecking}
-            aria-label="Refresh data"
+            leadingIcon={
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${
+                  isRefreshing || serverHealth.isChecking ? 'animate-spin' : ''
+                }`}
+              />
+            }
           >
-            <i
-              className={`fa-solid fa-arrows-rotate ${
-                isRefreshing || serverHealth.isChecking ? 'fa-spin' : ''
-              }`}
-              aria-hidden="true"
-            ></i>
             Refresh
-          </button>
+          </Button>
 
-          {/* Jump to Moderation Button */}
-          <button
+          <Button
             type="button"
-            className="m-btn m-btn--primary"
+            variant="primary"
+            size="sm"
             onClick={() => onNavigateTab('moderation')}
+            leadingIcon={<ShieldAlert className="h-3.5 w-3.5" />}
           >
-            <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
             Moderasi Konten
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* 2. KPI Strip (CoolAdmin Stat Cards with Dynamic Range Data) */}
-      <div className="row row-tight">
-        <div className="col-sm-6 col-lg-3">
-          <StatsCard
-            title="Siswa Terdaftar"
-            value={stats.totalUsers}
-            iconClass="fa-solid fa-users"
-            colorVariant="c1"
-            delta={dateRangeConfig.userDelta}
-            deltaPeriod={dateRangeConfig.userPeriod}
-            deltaPositive={true}
-            sparklineData={dateRangeConfig.sparklines.users}
-          />
-        </div>
-        <div className="col-sm-6 col-lg-3">
-          <StatsCard
-            title="Pesanan COD"
-            value={stats.totalOrders}
-            iconClass="fa-solid fa-cart-shopping"
-            colorVariant="c2"
-            delta={dateRangeConfig.ordersDelta}
-            deltaPeriod={dateRangeConfig.ordersPeriod}
-            deltaPositive={true}
-            sparklineData={dateRangeConfig.sparklines.orders}
-          />
-        </div>
-        <div className="col-sm-6 col-lg-3">
-          <StatsCard
-            title="Postingan & Karya"
-            value={stats.totalPosts}
-            iconClass="fa-solid fa-boxes-stacked"
-            colorVariant="c3"
-            delta={dateRangeConfig.postsDelta}
-            deltaPeriod={dateRangeConfig.postsPeriod}
-            deltaPositive={true}
-            sparklineData={dateRangeConfig.sparklines.posts}
-          />
-        </div>
-        <div className="col-sm-6 col-lg-3">
-          <ServerStatusGaugeCard
-            uptimePercentage={serverHealth.uptimePercentage}
-            statusText={serverHealth.status}
-            statusLabel={serverHealth.statusLabel}
-            latencyMs={serverHealth.latencyMs}
-            isChecking={serverHealth.isChecking}
-            lastCheckedTime={serverHealth.lastChecked}
-            onClick={() => onNavigateTab('server')}
-          />
-        </div>
+      {/* Actionable Triage Strip (Inline Pills + Skeleton anti-jump) */}
+      <ActionTriageStrip
+        pendingReportsCount={insights?.pendingReportsCount ?? 0}
+        pendingResetsCount={insights?.pendingResetsCount ?? 0}
+        securityAlertsCount={securityAlertsCount}
+        isLoading={!insights}
+        onNavigateTab={onNavigateTab}
+      />
+
+      {/* Interactive KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsCard
+          title="Siswa Terdaftar"
+          value={stats.totalUsers}
+          iconClass="users"
+          colorVariant="c1"
+          delta="Live"
+          deltaPeriod="total akun terdaftar"
+          deltaPositive={true}
+          sparklineData={dateRangeConfig.sparklines.users}
+          onClick={() => onNavigateTab('users')}
+        />
+        <StatsCard
+          title="Pesanan COD"
+          value={stats.totalOrders}
+          iconClass="cart"
+          colorVariant="c2"
+          delta="Live"
+          deltaPeriod="total transaksi COD"
+          deltaPositive={true}
+          sparklineData={dateRangeConfig.sparklines.orders}
+          onClick={() => onNavigateTab('moderation')}
+        />
+        <StatsCard
+          title="Postingan & Karya"
+          value={stats.totalPosts}
+          iconClass="boxes"
+          colorVariant="c3"
+          delta="Live"
+          deltaPeriod="total etalase & utas"
+          deltaPositive={true}
+          sparklineData={dateRangeConfig.sparklines.posts}
+          onClick={() => onNavigateTab('moderation')}
+        />
+        <ServerStatusGaugeCard
+          uptimePercentage={serverHealth.uptimePercentage}
+          statusText={serverHealth.status}
+          statusLabel={serverHealth.statusLabel}
+          latencyMs={serverHealth.latencyMs}
+          isChecking={serverHealth.isChecking}
+          lastCheckedTime={serverHealth.lastChecked}
+          onClick={() => onNavigateTab('server')}
+        />
       </div>
 
-      {/* 3. Split Content Grid (CoolAdmin m-card & m-table) */}
-      <div className="row row-tight" style={{ marginTop: '16px' }}>
-        {/* Left Column: Recent Users & Recent Posts */}
-        <div className="col-lg-7">
-          {/* Siswa Baru Terdaftar */}
-          <section className="m-card" aria-labelledby="users-title">
-            <header className="m-card__header">
-              <div>
-                <h2 className="m-card__title" id="users-title">
-                  Siswa Baru Terdaftar
-                </h2>
-                <p className="m-card__subtitle">
-                  Pendaftaran akun siswa terbaru di SMKN 8 Semarang.
-                </p>
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left Column */}
+        <div className="lg:col-span-7 space-y-4">
+          <Card padding="none">
+            <div className="p-5 pb-3">
+              <CardHeader
+                title="Siswa Baru Terdaftar"
+                description={`Pendaftaran akun siswa terbaru (${dateRangeConfig.periodNote}).`}
+                action={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => onNavigateTab('users')}
+                  >
+                    Semua Siswa
+                  </Button>
+                }
+                className="mb-0"
+              />
+            </div>
+
+            {dateRangeConfig.recentUsersFiltered.length === 0 ? (
+              <div className="px-5 pb-6">
+                <EmptyState
+                  title="Tidak ada pendaftaran di periode ini"
+                  description="Coba ubah filter waktu ke Total Kumulatif untuk melihat siswa terbaru."
+                />
               </div>
-              <button
-                type="button"
-                className="m-btn m-btn--ghost"
-                style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
-                onClick={() => onNavigateTab('users')}
-              >
-                Semua Siswa
-              </button>
-            </header>
-            <div className="table-responsive">
-              <table className="m-table">
-                <thead>
-                  <tr>
-                    <th>Siswa</th>
-                    <th>Kelas & Jurusan</th>
-                    <th>
+            ) : (
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>Siswa</TableHeaderCell>
+                    <TableHeaderCell>Kelas & Status</TableHeaderCell>
+                    <TableHeaderCell>
                       <span>Versi App</span>
                       {effectiveLatestVersion && (
-                        <span
-                          style={{
-                            marginLeft: '6px',
-                            fontSize: '9.5px',
-                            fontWeight: 600,
-                            padding: '1px 5px',
-                            borderRadius: '3px',
-                            background: '#f1f2f4',
-                            color: '#626f86',
-                            border: '1px solid #dcdfe4',
-                            textTransform: 'none',
-                          }}
-                          title={`Rilis terbaru aktif: ${effectiveLatestVersion}`}
-                        >
+                        <Badge tone="neutral" variant="outline" size="sm" className="ml-1.5">
                           {effectiveLatestVersion}
-                        </span>
+                        </Badge>
                       )}
-                    </th>
-                    <th>Role</th>
-                    <th className="num">Waktu</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.recentUsers.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', padding: '24px 0', color: '#94a3b8' }}>
-                      </td>
-                    </tr>
-                  ) : (
-                    stats.recentUsers.map((u) => (
-                      <tr key={u.id} style={{ cursor: 'pointer' }} onClick={() => onNavigateTab('users')}>
-                        <td>
-                          <div className="row-product">
-                            <UserAvatar
-                              avatarUrl={u.avatar_url}
-                              name={u.full_name}
-                              size={36}
-                              role={u.role}
-                              style={{ marginRight: '10px' }}
-                            />
-                            <div>
-                              <div style={{ fontWeight: 600, color: '#1f2937', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span>{u.full_name || 'Siswa SMKN 8'}</span>
-                                {u.is_verified && (
-                                  <BadgeCheck size={13} fill="#1d64ec" color="#ffffff" className="shrink-0" />
-                                )}
-                              </div>
-                              <div style={{ fontSize: '11px', color: '#64748b' }}>
-                                @{u.username || 'user'}
-                              </div>
+                    </TableHeaderCell>
+                    <TableHeaderCell className="text-right">Waktu</TableHeaderCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {dateRangeConfig.recentUsersFiltered.map((u) => (
+                    <TableRow
+                      key={u.id}
+                      onClick={() => onNavigateTab('users')}
+                      className="cursor-pointer"
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2.5">
+                          <UserAvatar
+                            avatarUrl={u.avatar_url}
+                            name={u.full_name}
+                            size={34}
+                            role={u.role}
+                          />
+                          <div className="min-w-0">
+                            <div className="font-medium text-fg flex items-center gap-1.5 truncate">
+                              <span className="truncate">{u.full_name || 'Siswa SMKN 8'}</span>
+                              {u.is_verified && (
+                                <BadgeCheck className="h-3.5 w-3.5 text-select-text shrink-0" />
+                              )}
+                              {u.role === 'admin' && (
+                                <Badge tone="accent" variant="soft" size="sm">
+                                  admin
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="text-[11.5px] text-fg-muted truncate">
+                              @{u.username || 'user'}
                             </div>
                           </div>
-                        </td>
-                        <td style={{ color: '#475569', fontSize: '12.5px' }}>
-                          <div style={{ fontWeight: 500 }}>{u.class_group || 'Kelas Siswa'}</div>
-                          <div style={{ fontSize: '11px', marginTop: '2px' }}>
-                            {u.is_verified ? (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3.5px', color: '#1d4ed8', fontWeight: 600 }}>
-                                <BadgeCheck size={12} fill="#1d64ec" color="#ffffff" className="shrink-0" />
-                                Verified
-                              </span>
-                            ) : (
-                              <span style={{ color: '#94a3b8' }}>Belum Verifikasi</span>
-                            )}
-                          </div>
-                        </td>
-                        <td>
-                          <AppVersionBadge
-                            version={u.last_app_version}
-                            latestVersion={effectiveLatestVersion}
-                          />
-                        </td>
-                        <td>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '4px',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              textTransform: 'uppercase',
-                              background: u.role === 'admin' ? '#eaf0fc' : '#f1f5f9',
-                              color: u.role === 'admin' ? '#4272d7' : '#475569',
-                            }}
-                          >
-                            {u.role || 'siswa'}
-                          </span>
-                        </td>
-                        <td className="num" style={{ fontSize: '12px', color: '#94a3b8' }}>
-                          {formatTime(u.created_at)}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-[12.5px] text-fg">
+                          {u.class_group || 'Kelas Siswa'}
+                        </div>
+                        <div className="text-[11px] mt-0.5">
+                          {u.is_verified ? (
+                            <span className="text-select-text font-medium">Verified</span>
+                          ) : (
+                            <span className="text-fg-subtle">Belum Verifikasi</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <AppVersionBadge
+                          version={u.last_app_version}
+                          latestVersion={effectiveLatestVersion}
+                        />
+                      </TableCell>
+                      <TableCell className="text-right text-fg-muted text-[12px]">
+                        {formatTime(u.created_at)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Card>
 
-          {/* Postingan & Karya Siswa */}
-          <section className="m-card" style={{ marginTop: '16px' }}>
-            <header className="m-card__header">
-              <div>
-                <h2 className="m-card__title">Postingan & Karya Terbaru</h2>
-                <p className="m-card__subtitle">
-                  Aktivitas feed marketplace dan etalase karya kejuruan.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="m-btn m-btn--ghost"
-                style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
-                onClick={() => onNavigateTab('moderation')}
-              >
-                Buka Moderasi
-              </button>
-            </header>
-            <div className="table-responsive">
-              <table className="m-table">
-                <thead>
-                  <tr>
-                    <th>Konten / Produk</th>
-                    <th>Penjual</th>
-                    <th>Tipe</th>
-                    <th className="num">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.recentPosts.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', padding: '24px 0', color: '#94a3b8' }}>
-                        Belum ada postingan karya.
-                      </td>
-                    </tr>
-                  ) : (
-                    stats.recentPosts.map((post) => (
-                      <tr key={post.id} style={{ cursor: 'pointer' }} onClick={() => onNavigateTab('moderation')}>
-                        <td>
-                          <div style={{ fontWeight: 500, color: '#1f2937' }}>
-                            {post.title || post.caption || post.description || 'Karya Siswa'}
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-                            {post.price ? `Rp ${post.price.toLocaleString('id-ID')}` : 'Diskusi'}
-                          </div>
-                        </td>
-                        <td style={{ color: '#475569', fontSize: '12.5px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <UserAvatar
-                              avatarUrl={post.seller?.avatar_url}
-                              name={post.seller?.full_name}
-                              size={24}
-                              role={post.seller?.role}
-                            />
-                            <span>{post.seller?.full_name || 'Siswa'}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '4px',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              background: '#f8fafc',
-                              color: '#475569',
-                              border: '1px solid #e2e8f0',
-                            }}
-                          >
-                            {post.post_type || 'product'}
-                          </span>
-                        </td>
-                        <td className="num">
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              color: '#10b981',
-                              fontSize: '12px',
-                              fontWeight: 500,
-                            }}
-                          >
-                            <i className="fa-solid fa-circle" style={{ fontSize: '6px' }}></i>
-                            Aktif
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <RecentPostsCard
+            posts={dateRangeConfig.recentPostsFiltered}
+            periodNote={dateRangeConfig.periodNote}
+            formatTime={formatTime}
+            onSelectPost={(post) => setSelectedPost(post)}
+            onOpenModeration={() => onNavigateTab('moderation')}
+          />
         </div>
 
-        {/* Right Column: Server Status & Logs & Quick Actions */}
-        <div className="col-lg-5">
+        {/* Right Column */}
+        <div className="lg:col-span-5 space-y-4">
+          <AppAdoptionCard
+            insights={insights}
+            totalMeetingPoints={stats.totalMeetingPoints}
+            latestVersion={effectiveLatestVersion}
+            onNavigateTab={onNavigateTab}
+          />
+
           <ServerStatusCard onNavigateDetails={() => onNavigateTab('server')} />
-
-          {/* Quick Shortcuts */}
-          <section className="m-card" style={{ marginTop: '16px' }}>
-            <header className="m-card__header">
-              <div>
-                <h2 className="m-card__title">Aksi Cepat Admin</h2>
-                <p className="m-card__subtitle">Pintasan navigasi modul administrasi.</p>
-              </div>
-            </header>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <button
-                type="button"
-                className="m-btn m-btn--ghost w-100 justify-content-between"
-                onClick={() => onNavigateTab('users')}
-              >
-                <span>
-                  <i className="fa-solid fa-users" style={{ marginRight: '8px' }}></i>
-                  Verifikasi Siswa Baru
-                </span>
-                <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px' }}></i>
-              </button>
-
-              <button
-                type="button"
-                className="m-btn m-btn--ghost w-100 justify-content-between"
-                onClick={() => onNavigateTab('moderation')}
-              >
-                <span>
-                  <i className="fa-solid fa-shield-halved" style={{ marginRight: '8px' }}></i>
-                  Tinjau Laporan Konten
-                </span>
-                <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px' }}></i>
-              </button>
-
-              <button
-                type="button"
-                className="m-btn m-btn--ghost w-100 justify-content-between"
-                onClick={() => onNavigateTab('meeting-points')}
-              >
-                <span>
-                  <i className="fa-solid fa-map-location-dot" style={{ marginRight: '8px' }}></i>
-                  Kelola Spot Titik Temu COD
-                </span>
-                <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px' }}></i>
-              </button>
-
-              <button
-                type="button"
-                className="m-btn m-btn--ghost w-100 justify-content-between"
-                onClick={() => onNavigateTab('server')}
-              >
-                <span>
-                  <i className="fa-solid fa-server" style={{ marginRight: '8px', color: '#10b981' }}></i>
-                  Pantau Kesehatan Server & Uptime
-                </span>
-                <i className="fa-solid fa-chevron-right" style={{ fontSize: '10px' }}></i>
-              </button>
-            </div>
-          </section>
         </div>
       </div>
-    </>
+
+      <PostDetailModal
+        post={selectedPost}
+        isOpen={Boolean(selectedPost)}
+        onClose={() => setSelectedPost(null)}
+        onRequestTakedown={async (post) => {
+          try {
+            await adminService.deleteMarketPost(post.id);
+            setSelectedPost(null);
+            onRefresh?.();
+            loadInsights(effectiveLatestVersion);
+          } catch (err) {
+            console.error('Takedown post failed:', err);
+          }
+        }}
+      />
+    </div>
   );
 }

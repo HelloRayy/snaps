@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Menu, RefreshCw, Bell, BellOff, ShieldAlert, FileWarning, UserCheck, Search } from 'lucide-react';
 import type { AdminTab } from './AdminSidebar';
 import {
   adminService,
@@ -9,7 +10,7 @@ import {
 } from '../services/adminService';
 import { HeaderSearchPopover } from './HeaderSearchPopover';
 import { AdminAccountDropdown } from './AdminAccountDropdown';
-import { AdminTooltip } from './AdminTooltip';
+import { Badge, IconButton, Input, Kbd, Tooltip } from './uistacks';
 
 interface AdminHeaderProps {
   activeTab: AdminTab;
@@ -25,22 +26,46 @@ interface AdminHeaderProps {
   onLogout?: () => void;
 }
 
+const TAB_TITLES: Record<AdminTab, string> = {
+  overview: 'Ringkasan',
+  users: 'Data Siswa',
+  moderation: 'Moderasi Feed',
+  reports: 'Laporan Konten',
+  broadcast: 'Broadcast Notifikasi',
+  devices: 'Keamanan Perangkat',
+  'password-resets': 'Reset Sandi',
+  'meeting-points': 'Titik Temu COD',
+  server: 'Status Server',
+};
+
 export function AdminHeader({
+  activeTab,
   adminEmail,
   adminRole,
   adminProfile,
   onRefresh,
   isRefreshing,
   onToggleMobileSidebar,
-  searchQuery = '',
-  onSearchChange,
   onNavigateTab,
   onLogout,
 }: AdminHeaderProps) {
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<GlobalSearchResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const q = searchQuery.trim();
@@ -50,29 +75,36 @@ export function AdminHeader({
       return;
     }
 
+    let cancelled = false;
     setIsSearching(true);
     setIsPopoverOpen(true);
     const timer = setTimeout(async () => {
       try {
         const results = await adminService.searchGlobal(q);
-        setSearchResults(results);
+        if (!cancelled) {
+          setSearchResults(results);
+        }
       } catch (err) {
-        console.error('Failed to execute search:', err);
+        if (!cancelled) {
+          console.error('Failed to execute search:', err);
+        }
       } finally {
-        setIsSearching(false);
+        if (!cancelled) {
+          setIsSearching(false);
+        }
       }
     }, 250);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [searchQuery]);
 
   const [isNotiOpen, setIsNotiOpen] = useState(false);
   const notiContainerRef = useRef<HTMLDivElement>(null);
-
-  // Key untuk menyimpan ID notifikasi yang sudah pernah dibuka/dibaca
   const READ_NOTIFS_STORAGE_KEY = 'snapan_admin_read_notifs';
 
-  // Daftar notifikasi laporan konten & peringatan keamanan perangkat (Real DB)
   const [reportNotifications, setReportNotifications] = useState<
     {
       id: string;
@@ -91,7 +123,11 @@ export function AdminHeader({
       try {
         const [{ notifications }, securityData] = await Promise.all([
           adminService.getPendingReportNotifications(5).catch(() => ({ notifications: [] })),
-          adminService.getSecurityAlerts().catch(() => ({ total_alerts: 0, alerts: [], policy: { max_devices_per_nis: 3, failed_threshold: 3 } })),
+          adminService.getSecurityAlerts().catch(() => ({
+            total_alerts: 0,
+            alerts: [],
+            policy: { max_devices_per_nis: 3, failed_threshold: 3 },
+          })),
         ]);
 
         if (!isSubscribed) return;
@@ -107,18 +143,25 @@ export function AdminHeader({
           id: r.id,
           title: `Laporan: ${r.reason}`,
           desc: r.details || `Dilaporkan oleh @${r.reporterUsername || 'siswa'}`,
-          time: new Date(r.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          time: new Date(r.created_at).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
           type: 'post' as const,
           unread: !readIds.includes(r.id),
         }));
 
         const formattedSecurityAlerts = (securityData.alerts || []).map((sec) => ({
           id: `sec-${sec.nis}-${sec.alert_type}`,
-          title: sec.alert_type === 'excess_devices'
-            ? `⚠️ Perangkat Berlebih (NIS ${sec.nis})`
-            : `🚨 Percobaan Gagal (NIS ${sec.nis})`,
+          title:
+            sec.alert_type === 'excess_devices'
+              ? `Perangkat Berlebih (NIS ${sec.nis})`
+              : `Percobaan Gagal (NIS ${sec.nis})`,
           desc: sec.message,
-          time: new Date(sec.last_activity).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          time: new Date(sec.last_activity).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
           type: 'security' as const,
           unread: !readIds.includes(`sec-${sec.nis}-${sec.alert_type}`),
           nis: sec.nis,
@@ -132,7 +175,6 @@ export function AdminHeader({
 
     loadRealReportsNoti();
 
-    // Realtime listener untuk laporan konten dan audit perangkat
     const contentChannel = adminService.subscribeToContentReports(() => {
       loadRealReportsNoti();
     });
@@ -147,15 +189,11 @@ export function AdminHeader({
     };
   }, [isRefreshing]);
 
-  // Handler saat popover notifikasi dibuka: hilangkan badge dan tandai semua sebagai terbaca
   const handleToggleNoti = () => {
     setIsNotiOpen((prev) => {
       const next = !prev;
       if (next && reportNotifications.length > 0) {
-        // Tandai semua item saat ini sebagai terbaca
-        setReportNotifications((list) =>
-          list.map((item) => ({ ...item, unread: false }))
-        );
+        setReportNotifications((list) => list.map((item) => ({ ...item, unread: false })));
         try {
           const currentRead: string[] = JSON.parse(
             localStorage.getItem(READ_NOTIFS_STORAGE_KEY) || '[]'
@@ -176,377 +214,205 @@ export function AdminHeader({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(event.target as Node)
-      ) {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsPopoverOpen(false);
       }
-      if (
-        notiContainerRef.current &&
-        !notiContainerRef.current.contains(event.target as Node)
-      ) {
+      if (notiContainerRef.current && !notiContainerRef.current.contains(event.target as Node)) {
         setIsNotiOpen(false);
       }
     }
-
     document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
-    <header className="header-desktop">
-      <div className="section__content section__content--p30">
-        <div className="container-fluid">
-          <div className="header-wrap">
-            {/* Mobile Hamburger Drawer Trigger */}
+    <header className="sticky top-0 z-30 h-14 bg-bg border-b border-border-soft px-4 lg:px-6 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <IconButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Buka menu navigasi"
+          onClick={onToggleMobileSidebar}
+          className="lg:hidden shrink-0"
+        >
+          <Menu className="h-4 w-4" />
+        </IconButton>
+
+        <span className="hidden md:inline-block text-[13px] font-medium text-fg-muted shrink-0">
+          {TAB_TITLES[activeTab]}
+        </span>
+
+        <div ref={searchContainerRef} className="relative">
+          {!isSearchOpen ? (
             <button
-              className="sidebar-toggle d-lg-none ads-btn ads-btn-subtle"
               type="button"
-              aria-label="Toggle navigation"
-              onClick={onToggleMobileSidebar}
-              style={{
-                width: '32px',
-                height: '32px',
-                padding: 0,
-                color: '#44546f',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: '8px',
-              }}
+              onClick={() => setIsSearchOpen(true)}
+              className="inline-flex items-center gap-2 h-8 px-2.5 rounded-[10px] bg-subtle border border-border-soft text-[12.5px] text-fg-muted hover:bg-raised hover:text-fg transition-colors cursor-pointer"
             >
-              <i className="fa-solid fa-bars" aria-hidden="true"></i>
+              <Search className="h-3.5 w-3.5 text-fg-subtle" />
+              <span className="hidden sm:inline">Cari cepat...</span>
+              <Kbd size="sm" className="hidden sm:inline-flex">⌘K</Kbd>
             </button>
-
-            {/* Quick Search Bar with Live Popover */}
-            <div ref={searchContainerRef} style={{ position: 'relative' }}>
-              <form
-                className="form-header"
-                role="search"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <i className="fa-solid fa-magnifying-glass form-header__icon" aria-hidden="true"></i>
-                <input
-                  className="au-input au-input--xl"
-                  type="search"
-                  name="search"
-                  placeholder="Cari transaksi, siswa, spot..."
-                  aria-label="Search"
-                  value={searchQuery}
-                  autoComplete="off"
-                  onFocus={() => {
-                    if (searchQuery.trim().length >= 2) {
-                      setIsPopoverOpen(true);
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                      setIsPopoverOpen(false);
-                    }
-                  }}
-                  onChange={(e) => onSearchChange?.(e.target.value)}
-                />
-                {searchQuery.length > 0 && (
-                  <button
-                    type="button"
-                    className="form-header__clear-btn"
-                    aria-label="Hapus pencarian"
-                    title="Hapus pencarian"
-                    onClick={() => {
-                      onSearchChange?.('');
-                      setSearchResults(null);
-                      setIsPopoverOpen(false);
-                    }}
-                  >
-                    <i className="fa-solid fa-xmark" aria-hidden="true"></i>
-                  </button>
-                )}
-              </form>
-
-              <HeaderSearchPopover
-                isOpen={isPopoverOpen && searchQuery.trim().length >= 2}
-                isLoading={isSearching}
-                searchQuery={searchQuery}
-                results={searchResults}
-                onSelectUser={(_user: ProfileRow) => {
-                  setIsPopoverOpen(false);
-                  onNavigateTab?.('users');
+          ) : (
+            <div className="w-64 sm:w-80">
+              <Input
+                type="search"
+                autoFocus
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder="Cari siswa, postingan, titik COD..."
+                size="sm"
+                leadingIcon={<Search className="h-3.5 w-3.5" />}
+                clearable
+                onClear={() => setSearchQuery('')}
+                onFocus={() => {
+                  if (searchQuery.trim().length >= 2) setIsPopoverOpen(true);
                 }}
-                onSelectPost={(_post: MarketPostRow) => {
-                  setIsPopoverOpen(false);
-                  onNavigateTab?.('moderation');
-                }}
-                onSelectSpot={(_spot: SchoolMeetingPointRow) => {
-                  setIsPopoverOpen(false);
-                  onNavigateTab?.('meeting-points');
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setIsPopoverOpen(false);
+                    setIsSearchOpen(false);
+                  }
                 }}
               />
             </div>
+          )}
 
-            {/* Action buttons & account */}
-            <div className="header-button">
-              <div className="noti-wrap">
-                {/* Refresh data button */}
-                {onRefresh && (
-                  <AdminTooltip content="Segarkan data live" placement="bottom">
-                    <div
-                      className="noti__item"
-                      role="button"
-                      tabIndex={0}
-                      aria-label="Segarkan data"
-                      onClick={onRefresh}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <i
-                        className={`fa-solid fa-arrows-rotate ${
-                          isRefreshing ? 'fa-spin text-primary' : ''
-                        }`}
-                      ></i>
-                    </div>
-                  </AdminTooltip>
-                )}
+          <HeaderSearchPopover
+            isOpen={isPopoverOpen && searchQuery.trim().length >= 2}
+            isLoading={isSearching}
+            searchQuery={searchQuery}
+            results={searchResults}
+            onSelectUser={(_user: ProfileRow) => {
+              setIsPopoverOpen(false);
+              onNavigateTab?.('users');
+            }}
+            onSelectPost={(_post: MarketPostRow) => {
+              setIsPopoverOpen(false);
+              onNavigateTab?.('moderation');
+            }}
+            onSelectSpot={(_spot: SchoolMeetingPointRow) => {
+              setIsPopoverOpen(false);
+              onNavigateTab?.('meeting-points');
+            }}
+          />
+        </div>
+      </div>
 
-                {/* Notifications icon & dropdown laporan konten */}
-                <div
-                  ref={notiContainerRef}
-                  style={{ position: 'relative' }}
-                >
-                  <AdminTooltip content={unreadCount > 0 ? `${unreadCount} laporan baru` : 'Notifikasi laporan'} placement="bottom">
-                    <div
-                      className="noti__item"
-                      role="button"
-                      tabIndex={0}
-                      aria-label="Notifikasi Laporan"
-                      onClick={handleToggleNoti}
-                      style={{
-                        cursor: 'pointer',
-                        position: 'relative',
-                        background: isNotiOpen ? '#f1f5f9' : 'transparent',
-                        borderRadius: '6px',
-                      }}
-                    >
-                      <i className="fa-regular fa-bell"></i>
-                      {unreadCount > 0 && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '2px',
-                            right: '2px',
-                            minWidth: '16px',
-                            height: '16px',
-                            borderRadius: '8px',
-                            background: '#dc2626',
-                            color: '#ffffff',
-                            fontSize: '9.5px',
-                            fontWeight: 700,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '0 4px',
-                            border: '2px solid #ffffff',
-                            boxShadow: '0 1px 3px rgba(220, 38, 38, 0.4)',
-                          }}
-                        >
-                          {unreadCount}
-                        </span>
-                      )}
-                    </div>
-                  </AdminTooltip>
+      <div className="flex items-center gap-1.5 shrink-0">
+        {onRefresh && (
+          <Tooltip content="Segarkan data live" placement="bottom">
+            <IconButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Segarkan data"
+              onClick={onRefresh}
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin text-fg' : ''}`} />
+            </IconButton>
+          </Tooltip>
+        )}
 
-                  {/* Popover Laporan Pengguna */}
-                  {isNotiOpen && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        right: 0,
-                        top: 'calc(100% + 4px)',
-                        width: '320px',
-                        background: '#ffffff',
-                        borderRadius: '4px',
-                        border: '1px solid #e4e7ec',
-                        boxShadow: '0 4px 8px -2px rgba(9, 30, 66, 0.12), 0 0 1px 1px rgba(9, 30, 66, 0.08)',
-                        zIndex: 1050,
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div
-                        style={{
-                          padding: '10px 14px',
-                          borderBottom: '1px solid #edf0f2',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          background: '#fafbfc',
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: 600, color: '#172b4d' }}>
-                            Laporan & Pengawasan
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#626f86' }}>
-                            {unreadCount} laporan butuh tindakan
-                          </div>
-                        </div>
-                        <span className="ads-lozenge ads-lozenge-danger" style={{ fontSize: '10px' }}>
-                          LIVE
-                        </span>
-                      </div>
+        <div ref={notiContainerRef} className="relative">
+          <Tooltip
+            content={unreadCount > 0 ? `${unreadCount} laporan baru` : 'Notifikasi laporan'}
+            placement="bottom"
+          >
+            <IconButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Notifikasi Laporan"
+              onClick={handleToggleNoti}
+              className="relative"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 rounded-full bg-[var(--danger-solid)] text-white text-[10px] font-semibold flex items-center justify-center px-1 tabular-nums">
+                  {unreadCount}
+                </span>
+              )}
+            </IconButton>
+          </Tooltip>
 
-                      <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
-                        {reportNotifications.length === 0 ? (
-                          <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748b' }}>
-                            <i className="fa-solid fa-bell-slash" style={{ fontSize: '20px', marginBottom: '8px', display: 'block', color: '#94a3b8' }}></i>
-                            <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#1f2937' }}>
-                              Tidak Ada Laporan Baru
-                            </div>
-                            <div style={{ fontSize: '11px', marginTop: '2px', color: '#64748b' }}>
-                              Semua postingan dan teks terpantau aman.
-                            </div>
-                          </div>
-                        ) : (
-                          reportNotifications.map((noti) => (
-                            <div
-                              key={noti.id}
-                              onClick={() => {
-                                setIsNotiOpen(false);
-                                if (noti.type === 'security') {
-                                  onNavigateTab?.('devices');
-                                } else if (noti.type === 'verification') {
-                                  onNavigateTab?.('users');
-                                } else {
-                                  onNavigateTab?.('reports');
-                                }
-                              }}
-                              style={{
-                                padding: '12px 16px',
-                                borderBottom: '1px solid #edf0f2',
-                                cursor: 'pointer',
-                                background: noti.unread ? '#fafcff' : '#ffffff',
-                                transition: 'background 120ms ease',
-                              }}
-                              onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                              onMouseLeave={(e) =>
-                                (e.currentTarget.style.background = noti.unread ? '#fafcff' : '#ffffff')
-                              }
-                            >
-                              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                                <div
-                                  style={{
-                                    width: '28px',
-                                    height: '28px',
-                                    borderRadius: '6px',
-                                    background:
-                                      noti.type === 'security'
-                                        ? '#fee2e2'
-                                        : noti.type === 'verification'
-                                        ? '#e0f2fe'
-                                        : '#fee2e2',
-                                    color:
-                                      noti.type === 'security'
-                                        ? '#dc2626'
-                                        : noti.type === 'verification'
-                                        ? '#0369a1'
-                                        : '#b91c1c',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontSize: '12px',
-                                    flexShrink: 0,
-                                    marginTop: '2px',
-                                  }}
-                                >
-                                  <i
-                                    className={`fa-solid ${
-                                      noti.type === 'security'
-                                        ? 'fa-shield-halved'
-                                        : noti.type === 'verification'
-                                        ? 'fa-user-check'
-                                        : 'fa-triangle-exclamation'
-                                    }`}
-                                  ></i>
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div
-                                    style={{
-                                      fontSize: '12px',
-                                      fontWeight: 600,
-                                      color: '#1f2937',
-                                      lineHeight: 1.3,
-                                    }}
-                                  >
-                                    {noti.title}
-                                  </div>
-                                  <div
-                                    style={{
-                                      fontSize: '11.5px',
-                                      color: '#64748b',
-                                      marginTop: '3px',
-                                      lineHeight: 1.4,
-                                    }}
-                                  >
-                                    {noti.desc}
-                                  </div>
-                                  <div
-                                    style={{
-                                      fontSize: '10px',
-                                      color: '#64748b',
-                                      marginTop: '4px',
-                                    }}
-                                  >
-                                    {noti.time}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-
-                      <div
-                        style={{
-                          padding: '8px 12px',
-                          background: '#fafbfc',
-                          borderTop: '1px solid #edf0f2',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsNotiOpen(false);
-                            onNavigateTab?.('reports');
-                          }}
-                          style={{
-                            background: 'transparent',
-                            border: 0,
-                            color: '#1d4ed8',
-                            fontSize: '11.5px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            padding: '4px 8px',
-                          }}
-                        >
-                          Buka Semua di Laporan Konten &rarr;
-                        </button>
-                      </div>
-                    </div>
-                  )}
+          {isNotiOpen && (
+            <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-80 rounded-[var(--r-panel,16px)] bg-surface text-fg shadow-[var(--shadow-overlay)] border border-border-soft overflow-hidden">
+              <div className="px-4 py-3 border-b border-border-soft flex items-center justify-between bg-subtle/70">
+                <div>
+                  <div className="text-[13px] font-medium text-fg">Laporan & Pengawasan</div>
+                  <div className="text-[11px] text-fg-muted tabular-nums">
+                    {unreadCount} laporan butuh tindakan
+                  </div>
                 </div>
+                <Badge tone="danger" variant="soft" size="sm">
+                  LIVE
+                </Badge>
               </div>
 
-              {/* Account pill with connected DB profile & dropdown */}
-              <AdminAccountDropdown
-                adminEmail={adminEmail}
-                adminRole={adminRole}
-                adminProfile={adminProfile}
-                onLogout={onLogout}
-              />
+              <div className="max-h-72 overflow-y-auto divide-y divide-border-soft">
+                {reportNotifications.length === 0 ? (
+                  <div className="px-4 py-7 text-center">
+                    <BellOff className="h-5 w-5 text-fg-subtle mx-auto mb-2" />
+                    <div className="text-[13px] font-medium text-fg">Tidak Ada Laporan Baru</div>
+                    <div className="text-[11.5px] text-fg-muted mt-0.5">
+                      Semua postingan dan teks terpantau aman.
+                    </div>
+                  </div>
+                ) : (
+                  reportNotifications.map((noti) => (
+                    <button
+                      key={noti.id}
+                      type="button"
+                      onClick={() => {
+                        setIsNotiOpen(false);
+                        if (noti.type === 'security') onNavigateTab?.('devices');
+                        else if (noti.type === 'verification') onNavigateTab?.('users');
+                        else onNavigateTab?.('reports');
+                      }}
+                      className="w-full px-4 py-3 text-left hover:bg-raised/70 transition-colors flex items-start gap-2.5 cursor-pointer"
+                    >
+                      <div
+                        className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                          noti.type === 'security' || noti.type === 'post'
+                            ? 'bg-danger-soft text-danger'
+                            : 'bg-select-soft text-select-text'
+                        }`}
+                      >
+                        {noti.type === 'security' ? (
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                        ) : noti.type === 'verification' ? (
+                          <UserCheck className="h-3.5 w-3.5" />
+                        ) : (
+                          <FileWarning className="h-3.5 w-3.5" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12.5px] font-medium text-fg truncate">
+                            {noti.title}
+                          </span>
+                          <span className="text-[10.5px] text-fg-subtle tabular-nums shrink-0">
+                            {noti.time}
+                          </span>
+                        </div>
+                        <p className="text-[11.5px] text-fg-muted truncate mt-0.5">{noti.desc}</p>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
+
+        <AdminAccountDropdown
+          adminEmail={adminEmail}
+          adminRole={adminRole}
+          adminProfile={adminProfile}
+          onLogout={onLogout}
+        />
       </div>
     </header>
   );

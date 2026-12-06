@@ -1,0 +1,122 @@
+/* UI Stacks Dark Mode Design Tokens — Scoped to .admin-uistacks */
+/* Extracted directly from https://uistacks.dev (MIT License) */
+
+.admin-uistacks {
+  color-scheme: dark;
+
+  /* Surfaces & Canvas */
+  --bg: #1a1a1a;
+  --canvas: #1a1a1a;
+  --surface: #292929;
+  --raised: #333333;
+  --subtle: #1f1f1f;
+  --muted: #333333;
+  --feature: #1f1f23;
+  --track: #3b3b3b;
+  --track-strong: #484848;
+
+  /* Hairlines & Borders */
+  --border: #3a3a3a;
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --edge: rgba(255, 255, 255, 0.08);
+
+  /* Ink & Typography */
+  --fg: #ededed;
+  --fg-muted: #aaaaaf;
+  --fg-subtle: #929292;
+
+  /* Monochrome Crisp Primary */
+  --inverse: #e9e9ec;
+  --inverse-fg: #0a0a0a;
+  --grad-primary: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.07) 100%), linear-gradient(#e9e9ec, #e9e9ec);
+
+  /* Semantic Status & Focus */
+  --select: #216ef4;
+  --select-soft: #152646;
+  --select-text: #82adfd;
+  --select-line: rgba(130, 173, 253, 0.2);
+
+  --success: #a0efc0;
+  --success-soft: rgba(160, 239, 192, 0.14);
+  --success-text: #a0efc0;
+
+  --warning: #f0b232;
+  --warning-soft: rgba(255, 210, 66, 0.14);
+  --warning-text: #f5c35c;
+
+  --danger-solid: #e5484d;
+  --danger: #f06464;
+  --danger-soft: rgba(240, 100, 100, 0.16);
+  --danger-text: #f06464;
+
+  /* Charts */
+  --series-1: #4c8dff;
+  --series-3: #8b93a3;
+  --ord-1: #7cc0f5;
+
+  /* Geometry */
+  --r-item: 12px;
+  --r-control: 14px;
+  --r-panel: 16px;
+  --r-prompt: 20px;
+  --r-card: 20px;
+  --r-frame: 24px;
+
+  /* Elevation & Shadows */
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  --shadow-control: 0 0 0 1px var(--border);
+  --shadow-hairline: 0 0 0 1px var(--border-soft);
+  --shadow-btn-secondary: inset 0 0.5px 0.5px rgba(255, 255, 255, 0.14), inset 0 1px 3px rgba(255, 255, 255, 0.06), inset 0 -4px 12px -4px rgba(255, 255, 255, 0.08);
+  --shadow-btn-primary: inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.16), inset 0 -3px 6px -2px rgba(0, 0, 0, 0.06);
+  --shadow-overlay: 0 0 0 1px var(--border), 0 6px 16px rgba(0, 0, 0, 0.28);
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.admin-uistacks *,
+.admin-uistacks *::before,
+.admin-uistacks *::after {
+  border-color: var(--border-soft);
+}
+
+.admin-uistacks ::selection {
+  background-color: var(--select);
+  color: #ffffff;
+}
+
+.admin-uistacks .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle dark scrollbars inside admin */
+.admin-uistacks ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.admin-uistacks ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-uistacks ::-webkit-scrollbar-thumb {
+  background: var(--track);
+  border-radius: 9999px;
+}
+.admin-uistacks ::-webkit-scrollbar-thumb:hover {
+  background: var(--track-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-uistacks *,
+  .admin-uistacks *::before,
+  .admin-uistacks *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

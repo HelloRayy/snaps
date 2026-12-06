@@ -207,6 +207,10 @@
          - Agen DILARANG mengeksekusi skrip pengujian notifikasi atau injeksi pesan ke database secara mandiri.
          - Skrip hanya boleh disiapkan atau dijelaskan; eksekusi HANYA dilakukan jika ada perintah tegas ("tembak", "eksekusi", "jalankan skrip") dari pengguna.
 
+18. **Obsidian Documentation & Completion Sync (Project-Only)**:
+    - Setiap kali membuat rencana kerja (plan), laporan audit, atau menyelesaikan perbaikan/fitur di proyek Snaps ini, agen **WAJIB** menyinkronkan dan memperbarui dokumentasi/checklist terkait di **Obsidian folder `Snaps/`** via MCP Obsidian (`obsidian_put_content` / `obsidian_append_content`).
+    - Aturan ini berlaku khusus untuk proyek Snaps ini saja.
+
 ---
 
 ## Flutter Architecture & Modular Structure (`lib/`)

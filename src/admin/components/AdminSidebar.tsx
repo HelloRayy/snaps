@@ -1,5 +1,20 @@
+import {
+  LayoutDashboard,
+  Users,
+  ShieldAlert,
+  Flag,
+  Megaphone,
+  Smartphone,
+  KeyRound,
+  MapPin,
+  Server,
+  LogOut,
+  X,
+} from 'lucide-react';
 import type { ProfileRow, AdminStats } from '../services/adminService';
 import { UserAvatar } from './UserAvatar';
+import { Badge, Button } from './uistacks';
+import { cn } from '@/utils/cn';
 
 export type AdminTab =
   | 'overview'
@@ -29,6 +44,7 @@ export function AdminSidebar({
   activeTab,
   onTabChange,
   onLogout,
+  isOpenMobile = false,
   onCloseMobile,
   adminProfile,
   adminEmail = 'admin@snapan.id',
@@ -44,408 +60,191 @@ export function AdminSidebar({
     onCloseMobile?.();
   };
 
+  const mainGroups: {
+    label: string;
+    items: {
+      id: AdminTab;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      count?: number;
+      tone?: 'neutral' | 'danger' | 'success';
+      live?: boolean;
+    }[];
+  }[] = [
+    {
+      label: 'Ringkasan',
+      items: [{ id: 'overview', label: 'Ringkasan', icon: LayoutDashboard }],
+    },
+    {
+      label: 'Siswa & Konten',
+      items: [
+        { id: 'users', label: 'Data Siswa', icon: Users, count: stats?.totalUsers },
+        { id: 'moderation', label: 'Moderasi Feed', icon: ShieldAlert, count: stats?.totalPosts },
+        { id: 'reports', label: 'Laporan Konten', icon: Flag },
+        { id: 'broadcast', label: 'Broadcast Notif', icon: Megaphone },
+        {
+          id: 'devices',
+          label: 'Keamanan Device',
+          icon: Smartphone,
+          count: securityAlertsCount,
+          tone: 'danger',
+        },
+        {
+          id: 'password-resets',
+          label: 'Reset Sandi',
+          icon: KeyRound,
+          count: pendingResetCount,
+          tone: 'danger',
+        },
+      ],
+    },
+    {
+      label: 'Operasional',
+      items: [
+        {
+          id: 'meeting-points',
+          label: 'Titik COD',
+          icon: MapPin,
+          count: stats?.totalMeetingPoints,
+        },
+        { id: 'server', label: 'Status Server', icon: Server, live: true },
+      ],
+    },
+  ];
+
   return (
-    <aside className="menu-sidebar" id="main-sidebar">
-      {/* Atlassian Jira / Confluence Project & Workspace Header */}
-      <div className="logo d-flex align-items-center justify-content-between" style={{ height: '56px', padding: '0 18px' }}>
+    <aside
+      id="main-sidebar"
+      className={cn(
+        'fixed inset-y-0 left-0 z-40 w-[260px] bg-subtle border-r border-border-soft flex flex-col transition-transform duration-200 ease-out lg:translate-x-0',
+        isOpenMobile ? 'translate-x-0' : '-translate-x-full'
+      )}
+    >
+      {/* Brand Header */}
+      <div className="h-14 px-4 flex items-center justify-between border-b border-border-soft shrink-0">
         <a
           href="#/admin"
           onClick={(e) => {
             e.preventDefault();
             handleNav('overview');
           }}
-          className="d-flex align-items-center gap-2.5 text-decoration-none"
-          title="Beranda Snaps Admin"
-          style={{ height: '40px', minWidth: 0 }}
+          className="flex items-center gap-2.5 min-w-0"
         >
-          <img
-            src="/snaps-logo-clean.svg"
-            alt="Snaps"
-            style={{
-              height: '26px',
-              width: 'auto',
-              objectFit: 'contain',
-              display: 'block',
-            }}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/assets/logo/snaps-logo-clean.svg';
-            }}
-          />
-          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <span
-              style={{
-                fontSize: '13.5px',
-                fontWeight: 600,
-                color: '#172b4d',
-                lineHeight: 1.25,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+          <div className="h-8 w-8 rounded-[10px] bg-surface shadow-[var(--shadow-control)] flex items-center justify-center shrink-0">
+            <img
+              src="/snaps-logo-clean.svg"
+              alt="Snaps"
+              className="h-4 w-auto object-contain"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/assets/logo/snaps-logo-clean.svg';
               }}
-            >
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[13.5px] font-medium text-fg leading-tight truncate">
               Snaps Admin
-            </span>
-            <span
-              style={{
-                fontSize: '11px',
-                color: '#626f86',
-                lineHeight: 1.25,
-                whiteSpace: 'nowrap',
-              }}
-            >
+            </div>
+            <div className="text-[11px] text-fg-subtle leading-tight truncate">
               SMKN 8 Semarang
-            </span>
+            </div>
           </div>
         </a>
 
-        {/* Mobile close button */}
         {onCloseMobile && (
           <button
             type="button"
-            className="sidebar-close d-lg-none"
             onClick={onCloseMobile}
             aria-label="Tutup navigasi"
-            style={{
-              background: 'transparent',
-              border: 0,
-              color: '#626f86',
-              fontSize: '16px',
-              padding: '6px',
-              cursor: 'pointer',
-              borderRadius: '3px',
-            }}
+            className="lg:hidden grid h-8 w-8 place-items-center rounded-[10px] text-fg-muted hover:bg-raised hover:text-fg"
           >
-            <i className="fa-solid fa-xmark"></i>
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      {/* Navigation List & Admin Profile */}
-      <div
-        className="menu-sidebar__content"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          minHeight: 'calc(100vh - 56px)',
-        }}
-      >
-        <nav className="navbar-sidebar" style={{ flex: 1, padding: '8px' }}>
-          <ul className="list-unstyled navbar__list mb-0">
-            <li className="nav-group-label">Perencanaan & Ringkasan</li>
-            <li className={activeTab === 'overview' ? 'active' : ''}>
-              <a
-                href="#overview"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('overview');
-                }}
-              >
-                <i className="fa-solid fa-gauge-high"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Ringkasan</span>
-              </a>
-            </li>
-
-            <li className="nav-group-label">Manajemen Siswa & Konten</li>
-            <li className={activeTab === 'users' ? 'active' : ''}>
-              <a
-                href="#users"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('users');
-                }}
-              >
-                <i className="fa-solid fa-users"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Data Siswa</span>
-                {stats?.totalUsers != null && stats.totalUsers > 0 && (
-                  <span
-                    className={`ads-lozenge ${
-                      activeTab === 'users' ? 'ads-lozenge-inprogress' : 'ads-lozenge-default'
-                    }`}
-                    style={{ fontSize: '10px', padding: '1px 5px' }}
-                  >
-                    {stats.totalUsers}
-                  </span>
-                )}
-              </a>
-            </li>
-
-            <li className={activeTab === 'moderation' ? 'active' : ''}>
-              <a
-                href="#moderation"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('moderation');
-                }}
-              >
-                <i className="fa-solid fa-shield-halved"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Moderasi Feed</span>
-                {stats?.totalPosts != null && stats.totalPosts > 0 && (
-                  <span
-                    className={`ads-lozenge ${
-                      activeTab === 'moderation' ? 'ads-lozenge-inprogress' : 'ads-lozenge-default'
-                    }`}
-                    style={{ fontSize: '10px', padding: '1px 5px' }}
-                  >
-                    {stats.totalPosts}
-                  </span>
-                )}
-              </a>
-            </li>
-
-            <li className={activeTab === 'reports' ? 'active' : ''}>
-              <a
-                href="#reports"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('reports');
-                }}
-              >
-                <i className="fa-solid fa-flag"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Laporan Konten</span>
-              </a>
-            </li>
-
-            <li className={activeTab === 'broadcast' ? 'active' : ''}>
-              <a
-                href="#broadcast"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('broadcast');
-                }}
-              >
-                <i className="fa-solid fa-bullhorn"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Broadcast Notif</span>
-              </a>
-            </li>
-
-            <li className={activeTab === 'devices' ? 'active' : ''}>
-              <a
-                href="#devices"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('devices');
-                }}
-              >
-                <i className="fa-solid fa-mobile-screen"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Keamanan Device</span>
-                {securityAlertsCount != null && securityAlertsCount > 0 && (
-                  <span
-                    className="ads-lozenge ads-lozenge-danger"
-                    style={{ fontSize: '10px', padding: '1px 5px' }}
-                  >
-                    {securityAlertsCount}
-                  </span>
-                )}
-              </a>
-            </li>
-
-            <li className={activeTab === 'password-resets' ? 'active' : ''}>
-              <a
-                href="#password-resets"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('password-resets');
-                }}
-              >
-                <i className="fa-solid fa-key"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Reset Sandi</span>
-                {pendingResetCount != null && pendingResetCount > 0 && (
-                  <span
-                    className="ads-lozenge ads-lozenge-danger"
-                    style={{ fontSize: '10px', padding: '1px 5px' }}
-                  >
-                    {pendingResetCount}
-                  </span>
-                )}
-              </a>
-            </li>
-
-            <li className="nav-group-label">Operasional & Infrastruktur</li>
-            <li className={activeTab === 'meeting-points' ? 'active' : ''}>
-              <a
-                href="#meeting-points"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('meeting-points');
-                }}
-              >
-                <i className="fa-solid fa-map-location-dot"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Titik COD</span>
-                {stats?.totalMeetingPoints != null && stats.totalMeetingPoints > 0 && (
-                  <span
-                    className={`ads-lozenge ${
-                      activeTab === 'meeting-points'
-                        ? 'ads-lozenge-inprogress'
-                        : 'ads-lozenge-default'
-                    }`}
-                    style={{ fontSize: '10px', padding: '1px 5px' }}
-                  >
-                    {stats.totalMeetingPoints}
-                  </span>
-                )}
-              </a>
-            </li>
-
-            <li className={activeTab === 'server' ? 'active' : ''}>
-              <a
-                href="#server"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('server');
-                }}
-              >
-                <i className="fa-solid fa-server"></i>
-                <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Status Server</span>
-                <span
-                  className="ads-lozenge ads-lozenge-success"
-                  style={{
-                    fontSize: '10px',
-                    padding: '1px 5px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '5px',
-                      height: '5px',
-                      borderRadius: '50%',
-                      background: '#1f845a',
-                      display: 'inline-block',
-                    }}
-                  />
-                  LIVE
-                </span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        {/* Bottom Section: Connected Profile Card, Live DB, Logout */}
-        <div style={{ padding: '16px 14px', borderTop: '1px solid #edf0f2' }}>
-          {/* Connected Admin Profile Card */}
-          <div
-            style={{
-              padding: '10px 12px',
-              borderRadius: '6px',
-              background: '#f7f8f9',
-              border: '1px solid #edf0f2',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <UserAvatar
-              avatarUrl={adminProfile?.avatar_url}
-              name={displayName}
-              size={36}
-              role={adminProfile?.role || 'admin'}
-              style={{
-                border: '1px solid #edf0f2',
-              }}
-            />
-
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  color: '#172b4d',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  lineHeight: 1.25,
-                }}
-              >
-                {displayName}
-              </div>
-              <div
-                style={{
-                  fontSize: '11.5px',
-                  color: '#626f86',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  marginTop: '1px',
-                }}
-              >
-                {displayUsername}
-              </div>
+      {/* Nav Links */}
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+        {mainGroups.map((group) => (
+          <div key={group.label} className="space-y-1">
+            <div className="px-2.5 pb-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-subtle">
+              {group.label}
             </div>
-
-            <span className="ads-lozenge ads-lozenge-inprogress" style={{ fontSize: '10px', padding: '2px 5px' }}>
-              Admin
-            </span>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleNav(item.id)}
+                      className={cn(
+                        'w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] text-[13px] font-medium transition-colors cursor-pointer text-left',
+                        isActive
+                          ? 'bg-raised text-fg shadow-[var(--shadow-hairline)]'
+                          : 'text-fg-muted hover:bg-surface/80 hover:text-fg'
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          'h-4 w-4 shrink-0',
+                          isActive ? 'text-fg' : 'text-fg-subtle'
+                        )}
+                      />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {item.count != null && item.count > 0 && (
+                        <Badge
+                          tone={item.tone === 'danger' ? 'danger' : 'neutral'}
+                          variant={item.tone === 'danger' ? 'soft' : 'outline'}
+                          size="sm"
+                        >
+                          {item.count}
+                        </Badge>
+                      )}
+                      {item.live && (
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-success">
+                          <span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />
+                          LIVE
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
+        ))}
+      </nav>
 
-          {/* Database Live Ping */}
-          <div
-            style={{
-              padding: '8px 12px',
-              borderRadius: '6px',
-              background: '#f7f8f9',
-              border: '1px solid #edf0f2',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span style={{ fontSize: '11.5px', color: '#626f86', fontWeight: 500 }}>
-              Database PostgreSQL
-            </span>
-            <span
-              className="ads-lozenge ads-lozenge-success"
-              style={{
-                fontSize: '10px',
-                padding: '2px 6px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <i className="fa-solid fa-circle" style={{ fontSize: '5px' }}></i>
-              LIVE
-            </span>
+      {/* Bottom Profile & Logout */}
+      <div className="p-3 border-t border-border-soft space-y-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 rounded-[12px] bg-surface p-2.5 shadow-[var(--shadow-hairline)]">
+          <UserAvatar
+            avatarUrl={adminProfile?.avatar_url}
+            name={displayName}
+            size={34}
+            role={adminProfile?.role || 'admin'}
+          />
+          <div className="flex-1 min-w-0">
+            <div className="text-[12.5px] font-medium text-fg truncate">{displayName}</div>
+            <div className="text-[11px] text-fg-muted truncate">{displayUsername}</div>
           </div>
-
-          {/* Logout Button */}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="w-100 text-start ads-btn ads-btn-subtle"
-            style={{
-              height: '36px',
-              borderRadius: '6px',
-              padding: '0 12px',
-              fontSize: '13px',
-              fontWeight: 500,
-              color: '#c9372c',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              cursor: 'pointer',
-              border: '1px solid transparent',
-              background: 'transparent',
-              transition: 'background-color 100ms ease, color 100ms ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#ffedeb';
-              e.currentTarget.style.color = '#ae2e24';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#c9372c';
-            }}
-          >
-            <i className="fa-solid fa-arrow-right-from-bracket" style={{ fontSize: '14px' }}></i>
-            <span>Keluar dari Admin</span>
-          </button>
+          <Badge tone="neutral" variant="soft" size="sm">
+            Admin
+          </Badge>
         </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onLogout}
+          leadingIcon={<LogOut className="h-3.5 w-3.5 text-danger" />}
+          className="w-full justify-start text-danger hover:bg-danger-soft"
+        >
+          Keluar dari Admin
+        </Button>
       </div>
     </aside>
   );

@@ -44,14 +44,10 @@ class _LikedPostsScreenState extends State<LikedPostsScreen> {
   }
 
   Future<void> _handleLikeToggle(MarketPostModel post) async {
-    final wasLiked = post.isLiked;
-    _posts = _posts.map((p) {
-      if (p.id != post.id) return p;
-      return p.copyWith(
-        isLiked: !wasLiked,
-        likesCount: (p.likesCount + (wasLiked ? -1 : 1)).clamp(0, 999999),
-      );
-    }).toList();
+    final wasLiked = !post.isLiked;
+    setState(() {
+      _posts = _posts.map((p) => p.id == post.id ? post : p).toList();
+    });
     await SupabaseService.instance.togglePostLike(post.id, wasLiked);
   }
 

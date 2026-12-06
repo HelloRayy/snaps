@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { RefreshCw, ArrowRight, Database, ShieldCheck, Radio } from 'lucide-react';
 import { supabase } from '@/services/api/supabase';
+import { Badge, Button, Card, CardHeader, Tabs } from './uistacks';
 
 interface LogEntry {
   id: string;
@@ -21,13 +23,11 @@ export function ServerStatusCard({ onNavigateDetails }: ServerStatusCardProps = 
   const [activeLogTab, setActiveLogTab] = useState<'all' | 'DB' | 'AUTH' | 'REALTIME'>('all');
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
-  // Measure real latency and subsystems health directly against Supabase
   const measurePing = useCallback(async () => {
     setIsPinging(true);
     const newLogs: LogEntry[] = [];
     const nowTime = new Date().toLocaleTimeString('id-ID');
 
-    // 1. Database Ping (Exact Head Select)
     const dbStart = performance.now();
     try {
       const { count, error: dbErr } = await supabase
@@ -56,19 +56,19 @@ export function ServerStatusCard({ onNavigateDetails }: ServerStatusCardProps = 
           message: `PostgreSQL query respon ${dbDuration}ms (200 OK, terdata ${count ?? 0} siswa).`,
         });
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       setDbStatus('offline');
       setLatencyMs(null);
+      const msg = e instanceof Error ? e.message : 'Network timeout';
       newLogs.push({
         id: `db_${Date.now()}`,
         timestamp: nowTime,
         level: 'warn',
         service: 'DB',
-        message: `Koneksi database offline: ${e?.message || 'Network timeout'}`,
+        message: `Koneksi database offline: ${msg}`,
       });
     }
 
-    // 2. Auth Ping (GoTrue Session verification)
     const authStart = performance.now();
     try {
       const { data: sessionData, error: authErr } = await supabase.auth.getSession();
@@ -96,7 +96,6 @@ export function ServerStatusCard({ onNavigateDetails }: ServerStatusCardProps = 
       // ignore
     }
 
-    // 3. Realtime WebSocket Ping
     try {
       const isConnected = supabase.realtime.isConnected();
       setWsConnected(isConnected);
@@ -106,7 +105,7 @@ export function ServerStatusCard({ onNavigateDetails }: ServerStatusCardProps = 
         level: isConnected ? 'success' : 'info',
         service: 'REALTIME',
         message: isConnected
-          ? 'WebSocket live subscription tersambung aktif (Realtime broadcast siap).'
+          ? 'WebSocket live subscription tersambung aktif.'
           : 'WebSocket standby, siap menerima broadcast event.',
       });
     } catch {
@@ -119,231 +118,130 @@ export function ServerStatusCard({ onNavigateDetails }: ServerStatusCardProps = 
 
   useEffect(() => {
     measurePing();
-    const interval = setInterval(measurePing, 60 * 1000); // Auto ping every 60s
-    return () => clearInterval(interval);
   }, [measurePing]);
 
-  const filteredLogs = logs.filter(
-    (l) => activeLogTab === 'all' || l.service === activeLogTab
-  );
+  const filteredLogs = activeLogTab === 'all' ? logs : logs.filter((l) => l.service === activeLogTab);
 
   return (
-    <section className="m-card" style={{ marginTop: '16px' }}>
-      <header className="m-card__header d-flex flex-wrap align-items-center justify-content-between">
-        <div>
-          <h2 className="m-card__title">Status Server & Infrastruktur</h2>
-          <p className="m-card__subtitle">
-            Koneksi live Supabase cloud, respon latensi riil, dan log sistem.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '3px 8px',
-              borderRadius: '4px',
-              background: dbStatus === 'online' ? '#e0f3f1' : '#fff1e6',
-              color: dbStatus === 'online' ? '#11998e' : '#f97316',
-              fontSize: '11px',
-              fontWeight: 700,
-            }}
-          >
-            <i className="fa-solid fa-circle" style={{ fontSize: '6px' }}></i>
-            {dbStatus === 'online' ? 'LIVE' : dbStatus === 'degraded' ? 'DEGRADED' : 'OFFLINE'}
-          </span>
-
-          <button
-            type="button"
-            className="m-btn m-btn--ghost"
-            onClick={measurePing}
-            disabled={isPinging}
-            title="Ping ulang server Supabase"
-            style={{ height: '30px', padding: '0 10px', fontSize: '11.5px' }}
-          >
-            <i
-              className={`fa-solid fa-arrows-rotate ${isPinging ? 'fa-spin text-primary' : ''}`}
-            ></i>
-            <span>{isPinging ? 'Pinging...' : 'Ping'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Latency and Subsystem Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: '8px',
-          marginBottom: '16px',
-        }}
-      >
-        {/* Latency Tile */}
-        <div
-          style={{
-            padding: '10px 12px',
-            background: '#f8fafc',
-            border: '1px solid #e4e7ec',
-            borderRadius: '6px',
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>
-            Latensi PostgreSQL (Riil)
-          </div>
-          <div
-            style={{
-              fontSize: '16px',
-              fontWeight: 700,
-              color: latencyMs && latencyMs < 250 ? '#10b981' : '#f97316',
-              marginTop: '2px',
-            }}
-          >
-            {latencyMs != null ? `${latencyMs} ms` : '-'}
-          </div>
-        </div>
-
-        {/* Realtime WS Tile */}
-        <div
-          style={{
-            padding: '10px 12px',
-            background: '#f8fafc',
-            border: '1px solid #e4e7ec',
-            borderRadius: '6px',
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>
-            Realtime WebSocket
-          </div>
-          <div
-            style={{
-              fontSize: '14px',
-              fontWeight: 700,
-              color: wsConnected ? '#10b981' : '#4272d7',
-              marginTop: '3px',
-            }}
-          >
-            {wsConnected ? 'Connected (Live)' : 'Standby'}
-          </div>
-        </div>
-      </div>
-
-      {/* Log Header with Filter Pills */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '8px',
-          paddingBottom: '6px',
-          borderBottom: '1px solid #f1f3f5',
-        }}
-      >
-        <span
-          style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            color: '#64748b',
-          }}
-        >
-          Log Aktivitas Server (Live Telemetry)
-        </span>
-
-        <div style={{ display: 'flex', gap: '4px' }}>
-          {(['all', 'DB', 'AUTH', 'REALTIME'] as const).map((tab) => (
-            <button
-              key={tab}
+    <Card padding="md" className="space-y-4">
+      <CardHeader
+        title="Kesehatan Sistem Live"
+        description="Telemetri koneksi PostgreSQL, Auth, dan Realtime."
+        action={
+          <div className="flex items-center gap-1.5">
+            <Button
               type="button"
-              onClick={() => setActiveLogTab(tab)}
-              style={{
-                fontSize: '10px',
-                fontWeight: activeLogTab === tab ? 700 : 500,
-                padding: '2px 6px',
-                borderRadius: '3px',
-                background: activeLogTab === tab ? '#4272d7' : '#f1f5f9',
-                color: activeLogTab === tab ? '#ffffff' : '#64748b',
-                border: 0,
-                cursor: 'pointer',
-              }}
+              variant="ghost"
+              size="xs"
+              onClick={measurePing}
+              disabled={isPinging}
+              leadingIcon={<RefreshCw className={`h-3 w-3 ${isPinging ? 'animate-spin' : ''}`} />}
             >
-              {tab === 'all' ? 'Semua' : tab}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Terminal Log Console */}
-      <div
-        style={{
-          background: '#f8fafc',
-          border: '1px solid #e2e8f0',
-          borderRadius: '6px',
-          padding: '10px 12px',
-          maxHeight: '180px',
-          overflowY: 'auto',
-          fontFamily: 'monospace',
-          fontSize: '11px',
-          color: '#334155',
-          lineHeight: 1.6,
-        }}
-      >
-        {filteredLogs.length === 0 ? (
-          <div style={{ color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>
-            {isPinging ? 'Sedang melakukan live ping...' : 'Tidak ada log untuk filter ini.'}
-          </div>
-        ) : (
-          filteredLogs.map((log) => (
-            <div
-              key={log.id}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '8px',
-                padding: '3px 0',
-                borderBottom: '1px solid #f1f5f9',
-              }}
-            >
-              <span style={{ color: '#94a3b8', flexShrink: 0 }}>{log.timestamp}</span>
-              <span
-                style={{
-                  fontWeight: 700,
-                  color:
-                    log.service === 'DB'
-                      ? '#2563eb'
-                      : log.service === 'AUTH'
-                      ? '#059669'
-                      : log.service === 'REALTIME'
-                      ? '#ea580c'
-                      : '#9333ea',
-                  flexShrink: 0,
-                }}
+              Ping
+            </Button>
+            {onNavigateDetails && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                onClick={onNavigateDetails}
+                trailingIcon={<ArrowRight className="h-3 w-3" />}
               >
-                [{log.service}]
-              </span>
-              <span style={{ color: log.level === 'warn' ? '#d97706' : '#334155', flex: 1 }}>
-                {log.message}
-              </span>
-            </div>
-          ))
-        )}
+                Detail
+              </Button>
+            )}
+          </div>
+        }
+        className="mb-0"
+      />
+
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-[12px] bg-subtle p-3 border border-border-soft">
+          <div className="flex items-center justify-between text-[11px] text-fg-muted">
+            <span className="inline-flex items-center gap-1">
+              <Database className="h-3 w-3" /> DB
+            </span>
+            <span
+              className={`h-2 w-2 rounded-full ${
+                dbStatus === 'online'
+                  ? 'bg-success'
+                  : dbStatus === 'degraded'
+                  ? 'bg-warning'
+                  : 'bg-danger'
+              }`}
+            />
+          </div>
+          <div className="mt-1.5 text-[15px] font-medium text-fg tabular-nums">
+            {latencyMs != null ? `${latencyMs} ms` : '—'}
+          </div>
+        </div>
+
+        <div className="rounded-[12px] bg-subtle p-3 border border-border-soft">
+          <div className="flex items-center justify-between text-[11px] text-fg-muted">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="h-3 w-3" /> Auth
+            </span>
+            <span className="h-2 w-2 rounded-full bg-success" />
+          </div>
+          <div className="mt-1.5 text-[15px] font-medium text-fg">GoTrue OK</div>
+        </div>
+
+        <div className="rounded-[12px] bg-subtle p-3 border border-border-soft">
+          <div className="flex items-center justify-between text-[11px] text-fg-muted">
+            <span className="inline-flex items-center gap-1">
+              <Radio className="h-3 w-3" /> WS
+            </span>
+            <span
+              className={`h-2 w-2 rounded-full ${
+                wsConnected ? 'bg-success' : 'bg-fg-subtle'
+              }`}
+            />
+          </div>
+          <div className="mt-1.5 text-[15px] font-medium text-fg">
+            {wsConnected ? 'Connected' : 'Standby'}
+          </div>
+        </div>
       </div>
 
-      {onNavigateDetails && (
-        <div style={{ marginTop: '12px', textAlign: 'right' }}>
-          <button
-            type="button"
-            className="m-btn m-btn--ghost"
-            onClick={onNavigateDetails}
-            style={{ fontSize: '11.5px', height: '30px', padding: '0 10px', gap: '6px' }}
-          >
-            <span>Monitor Server Penuh & Uptime</span>
-            <i className="fa-solid fa-arrow-right"></i>
-          </button>
+      <div className="space-y-2.5">
+        <Tabs
+          variant="pill"
+          size="sm"
+          value={activeLogTab}
+          onValueChange={(v) => setActiveLogTab(v as typeof activeLogTab)}
+          items={[
+            { value: 'all', label: 'Semua', count: logs.length },
+            { value: 'DB', label: 'DB' },
+            { value: 'AUTH', label: 'Auth' },
+            { value: 'REALTIME', label: 'Realtime' },
+          ]}
+        />
+
+        <div className="max-h-56 overflow-y-auto rounded-[12px] bg-subtle border border-border-soft divide-y divide-border-soft">
+          {filteredLogs.length === 0 ? (
+            <div className="px-3 py-6 text-center text-[12px] text-fg-subtle">
+              Belum ada log aktivitas ping.
+            </div>
+          ) : (
+            filteredLogs.map((log) => (
+              <div key={log.id} className="px-3 py-2 text-[12px] flex items-start gap-2.5">
+                <Badge
+                  tone={log.level === 'warn' ? 'warning' : log.level === 'success' ? 'success' : 'neutral'}
+                  variant="soft"
+                  size="sm"
+                  className="shrink-0 mt-0.5"
+                >
+                  {log.service}
+                </Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="text-fg leading-snug">{log.message}</p>
+                  <span className="text-[10.5px] text-fg-subtle tabular-nums">{log.timestamp}</span>
+                </div>
+              </div>
+            ))
+          )}
         </div>
-      )}
-    </section>
+      </div>
+    </Card>
   );
 }

@@ -91,6 +91,18 @@ class _StudentNisComboboxState extends State<StudentNisCombobox> {
       }
 
       // 2. Fallback remote Supabase HANYA jika data lokal nihil
+      if (clean.length == 5) {
+        StudentRegistryService.instance.findByNisRemote(clean).then((remoteMatch) {
+          if (!mounted || widget.controller.text.trim() != clean) return;
+          if (remoteMatch != null &&
+              (widget.allowClaimed ? remoteMatch.isClaimed : !remoteMatch.isClaimed)) {
+            widget.onStudentSelected(remoteMatch);
+            _removeOverlay();
+          }
+        });
+        return;
+      }
+
       StudentRegistryService.instance.searchStudentsAsync(clean).then((remoteResults) {
         if (mounted && _focusNode.hasFocus && widget.controller.text.trim() == clean) {
           if (remoteResults.isNotEmpty) {

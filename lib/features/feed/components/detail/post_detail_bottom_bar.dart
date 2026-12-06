@@ -17,8 +17,8 @@ class PostDetailBottomBar extends StatelessWidget {
   final String? replyToUser;
   final VoidCallback onBuyClick;
   final VoidCallback onCancelReply;
-  final ValueChanged<String> onSubmitComment;
-  final void Function(String text, List<String> images)? onSubmitCommentWithMedia;
+  final Future<bool> Function(String text) onSubmitComment;
+  final Future<bool> Function(String text, List<String> images)? onSubmitCommentWithMedia;
 
   const PostDetailBottomBar({
     super.key,
@@ -77,7 +77,10 @@ class PostDetailBottomBar extends StatelessWidget {
           if (context.mounted) {
             Navigator.of(context).push(
               AppSlidePageRoute(
-                builder: (_) => ChatConversationScreen(conversation: conv),
+                builder: (_) => ChatConversationScreen(
+                  conversation: conv,
+                  sendProductOnOpen: true,
+                ),
               ),
             );
           }

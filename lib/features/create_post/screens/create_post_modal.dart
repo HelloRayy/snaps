@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/constants/app_constants.dart';
 import 'package:snapan_market/core/models/mascot_flair_model.dart';
 import 'package:snapan_market/core/services/supabase_service.dart';
@@ -12,8 +13,8 @@ import 'package:snapan_market/features/create_post/components/create_post_header
 import 'package:snapan_market/features/create_post/components/create_post_image_helper.dart';
 import 'package:snapan_market/features/create_post/components/create_post_main_input_block.dart';
 import 'package:snapan_market/features/create_post/components/create_post_media_preview.dart';
-import 'package:snapan_market/features/create_post/components/create_post_sub_threads.dart';
 import 'package:snapan_market/features/create_post/models/create_post_types.dart';
+import 'package:snapan_market/features/create_post/services/post_draft_service.dart';
 
 /// Full-Page Screen for Creating Threads & Selling Products (<250 lines orchestrator).
 class CreatePostModal extends StatefulWidget {
@@ -21,7 +22,7 @@ class CreatePostModal extends StatefulWidget {
   final String currentUserName;
   final String currentUserAvatar;
   final MascotFlairModel? initialMascotFlair;
-  final ValueChanged<Map<String, dynamic>>? onSubmitPost;
+  final Future<bool> Function(Map<String, dynamic>)? onSubmitPost;
   final bool? isVerified;
 
   const CreatePostModal({
@@ -40,7 +41,7 @@ class CreatePostModal extends StatefulWidget {
     String? currentUserName,
     String? currentUserAvatar,
     MascotFlairModel? initialMascotFlair,
-    ValueChanged<Map<String, dynamic>>? onSubmitPost,
+    Future<bool> Function(Map<String, dynamic>)? onSubmitPost,
     bool? isVerified,
   }) {
     return Navigator.of(context).push(
@@ -79,10 +80,9 @@ class _CreatePostModalState extends State<CreatePostModal> {
   final GlobalKey _mascotTriggerKey = GlobalKey();
 
   final List<String> _images = [];
-  final List<SubThreadItem> _subThreads = [];
   TopicOption? _selectedTopic;
   SchoolPlace? _selectedLocation;
-  PresetGif? _selectedGif;
+  SnapsSticker? _selectedSticker;
   MascotFlairModel? _selectedMascotFlair;
   bool _isMascotDropdownOpen = false;
   bool _showPoll = false;
@@ -118,7 +118,167 @@ class _CreatePostModalState extends State<CreatePostModal> {
       _captionController.addListener(_checkSellingIntent);
     }
     _captionController.addListener(() => setState(() {}));
+    _restoreDraftIfAvailable();
+  }
 
+  Future<void> _restoreDraftIfAvailable() async {
+    final draft = await PostDraftService.loadDraft();
+    if (draft == null || !mounted) return;
+    setState(() {
+      if (draft.caption.isNotEmpty) {
+        _captionController.text = draft.caption;
+      }
+      if (draft.imagePaths.isNotEmpty) {
+        _images
+          ..clear()
+          ..addAll(draft.imagePaths);
+      }
+      if (draft.isProduct && AppConstants.enableCommerceMode) {
+        _postMode = PostMode.product;
+      }
+    });
+  }
+
+  bool get _hasUnsavedContent =>
+      _captionController.text.trim().isNotEmpty || _images.isNotEmpty;
+
+  Future<void> _handleClose() async {
+    if (_isSubmitting) return;
+    if (!_hasUnsavedContent) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+
+    final action = await showDialog<String>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+        final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+        final dividerColor = isDark ? const Color(0xFF2E2E2E) : const Color(0xFFF1F5F9);
+
+        Widget buildItem({
+          required String label,
+          required String value,
+          Color? color,
+          FontWeight fontWeight = FontWeight.w500,
+          BorderRadius? radius,
+        }) {
+          final itemColor = color ?? textColor;
+          return InkWell(
+            onTap: () => Navigator.of(ctx).pop(value),
+            borderRadius: radius,
+            child: SizedBox(
+              width: double.infinity,
+              height: 48.0,
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: fontWeight,
+                    color: itemColor,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 240.0,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(18.0),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 24.0,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Simpan sebagai draf?',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.w700,
+                            color: textColor,
+                          ),
+                        ),
+                        const SizedBox(height: 6.0),
+                        Text(
+                          'Postingan yang belum dikirim bisa dilanjutkan nanti.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                  buildItem(
+                    label: 'Simpan',
+                    value: 'save',
+                    fontWeight: FontWeight.w700,
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                  buildItem(
+                    label: 'Jangan simpan',
+                    value: 'discard',
+                    color: const Color(0xFFEF4444),
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                  buildItem(
+                    label: 'Batal',
+                    value: 'cancel',
+                    radius: const BorderRadius.vertical(bottom: Radius.circular(18.0)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!mounted) return;
+    if (action == 'discard') {
+      await PostDraftService.clearDraft();
+      if (mounted) Navigator.of(context).pop();
+    } else if (action == 'save') {
+      await PostDraftService.saveDraft(
+        PostDraftData(
+          caption: _captionController.text,
+          topic: _selectedTopic?.name,
+          isProduct: _postMode == PostMode.product,
+          codLocation: _selectedLocation?.name,
+          imagePaths: List<String>.from(_images),
+        ),
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+        SnapsToast.success(context, 'Draf disimpan', hasBottomNav: true);
+      }
+    }
   }
 
   void _initMascotFlair() {
@@ -137,9 +297,6 @@ class _CreatePostModalState extends State<CreatePostModal> {
 
   @override
   void dispose() {
-    for (final s in _subThreads) {
-      s.dispose();
-    }
     for (final c in [_scrollController, _captionController, ..._pollOptionControllers]) {
       c.dispose();
     }
@@ -198,6 +355,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
         _pollOptionControllers.where((c) => c.text.trim().isNotEmpty).length >= 2;
     return _captionController.text.trim().isNotEmpty ||
         _images.isNotEmpty ||
+        _selectedSticker != null ||
         hasPoll;
   }
 
@@ -246,32 +404,40 @@ class _CreatePostModalState extends State<CreatePostModal> {
       return;
     }
 
-    final uploadedImages = uploadResult.uploadedUrls;
+    final uploadedImages = List<String>.from(uploadResult.uploadedUrls);
     final isProduct = _postMode == PostMode.product;
 
-    final List<Map<String, dynamic>> uploadedSubThreads = [];
-    if (!isProduct) {
-      for (final s in _subThreads) {
-        if (s.images.isEmpty) {
-          uploadedSubThreads.add({'caption': s.caption, 'images': <String>[]});
-          continue;
-        }
-        final subResult = await CreatePostImageHelper.uploadAllImages(s.images);
-        if (subResult.hasFailures) {
+    if (_selectedSticker != null) {
+      try {
+        final byteData = await rootBundle.load(_selectedSticker!.assetPath);
+        final bytes = byteData.buffer.asUint8List();
+        final stickerUrl = await SupabaseService.instance.uploadImage(
+          bytes: bytes,
+          fileName: 'sticker_${_selectedSticker!.id}_${DateTime.now().millisecondsSinceEpoch}.webp',
+          bucket: 'market-media',
+        );
+        if (stickerUrl == null) {
           if (mounted) {
             setState(() => _isSubmitting = false);
             SnapsToast.error(
               context,
-              '${subResult.failedCount} foto di utas lanjutan gagal diunggah. Coba lagi.',
+              'Gagal mengunggah stiker. Coba lagi.',
               hasBottomNav: false,
             );
           }
           return;
         }
-        uploadedSubThreads.add({
-          'caption': s.caption,
-          'images': subResult.uploadedUrls,
-        });
+        uploadedImages.add(stickerUrl);
+      } catch (e) {
+        if (mounted) {
+          setState(() => _isSubmitting = false);
+          SnapsToast.error(
+            context,
+            'Gagal mengunggah stiker. Coba lagi.',
+            hasBottomNav: false,
+          );
+        }
+        return;
       }
     }
 
@@ -313,25 +479,42 @@ class _CreatePostModalState extends State<CreatePostModal> {
       'images': uploadedImages,
       'locationTag': _selectedLocation?.name ?? 'SMKN 8 Semarang',
       'topicTag': _selectedTopic?.name,
-      'subThreads': isProduct
-          ? <Map<String, dynamic>>[]
-          : uploadedSubThreads,
+      'subThreads': <Map<String, dynamic>>[],
       'poll': isProduct ? null : pollData,
       'mascotFlair': _selectedMascotFlair?.toJson(),
       'createdAt': DateTime.now().toIso8601String(),
     };
 
-    widget.onSubmitPost?.call(payload);
+    final success = await widget.onSubmitPost?.call(payload) ?? false;
     if (mounted) {
       setState(() => _isSubmitting = false);
-      Navigator.of(context).pop();
-      SnapsToast.success(context, isProduct ? 'Produk berhasil diposting!' : 'Utas berhasil diposting!', hasBottomNav: false);
+      if (success) {
+        await PostDraftService.clearDraft();
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        SnapsToast.success(
+          context,
+          isProduct ? 'Produk berhasil diposting!' : 'Utas berhasil diposting!',
+          hasBottomNav: false,
+        );
+      } else {
+        SnapsToast.error(
+          context,
+          'Gagal memposting. Periksa koneksi lalu coba lagi.',
+          hasBottomNav: false,
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleClose();
+      },
+      child: GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
@@ -343,7 +526,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
             children: [
               CreatePostHeaderBar(
                 postMode: _postMode,
-                onCancel: () => Navigator.of(context).pop(),
+                onCancel: _handleClose,
                 onDraftsTap: () {},
                 onMoreOptionsTap: () {},
               ),
@@ -375,14 +558,14 @@ class _CreatePostModalState extends State<CreatePostModal> {
                             isVerified: _isVerified,
                             captionController: _captionController,
                             images: _images,
-                            selectedGif: _selectedGif,
+                            selectedSticker: _selectedSticker,
                             showPoll: _showPoll,
                             showEmojiBar: _showEmojiBar,
                             pollOptionControllers: _pollOptionControllers,
                             selectedTopic: _selectedTopic,
                             topicTriggerKey: _topicTriggerKey,
                             onPickImage: _handlePickImage,
-                            onGifSelected: (g) => setState(() => _selectedGif = g),
+                            onStickerSelected: (s) => setState(() => _selectedSticker = s),
                             onToggleEmoji: () => setState(() => _showEmojiBar = !_showEmojiBar),
                             onTogglePoll: () => setState(() => _showPoll = !_showPoll),
                             onTopicSelected: (t) => setState(() => _selectedTopic = t),
@@ -425,17 +608,6 @@ class _CreatePostModalState extends State<CreatePostModal> {
                               }
                             },
                           ),
-                          if (_postMode == PostMode.thread) ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: CreatePostSubThreads(
-                                subThreads: _subThreads,
-                                currentUserAvatar: widget.currentUserAvatar,
-                                onAddSubThread: () => setState(() => _subThreads.add(SubThreadItem(id: 'sub_${DateTime.now().millisecondsSinceEpoch}', caption: ''))),
-                                onRemoveSubThread: (idx) => setState(() => _subThreads.removeAt(idx)),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     );
@@ -457,6 +629,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -37,6 +37,17 @@ export interface GlobalSearchResult {
   spots: SchoolMeetingPointRow[];
 }
 
+export interface OverviewInsights {
+  pendingReportsCount: number;
+  pendingResetsCount: number;
+  verifiedUsersCount: number;
+  activeSpotsCount: number;
+  latestVersionUsersCount: number;
+  outdatedVersionUsersCount: number;
+  undetectedVersionUsersCount: number;
+  totalTrackedUsers: number;
+}
+
 export interface AdminStats {
   totalUsers: number;
   totalPosts: number;
@@ -155,10 +166,14 @@ export const adminService = {
         .select(`
           id,
           title,
+          caption,
+          description,
+          post_type,
           price,
           images,
           category,
           created_at,
+          seller_id,
           seller:seller_id (
             id,
             full_name,
@@ -168,7 +183,7 @@ export const adminService = {
           )
         `)
         .order('created_at', { ascending: false })
-        .limit(5),
+        .limit(8),
     ]);
 
     return {
@@ -178,6 +193,66 @@ export const adminService = {
       totalOrders: ordersRes.count ?? 0,
       recentUsers: (recentUsersRes.data as ProfileRow[]) ?? [],
       recentPosts: (recentPostsRes.data as (MarketPostRow & { seller?: ProfileRow | null })[]) ?? [],
+    };
+  },
+
+  /**
+   * Mengambil metrik antrean mendesak & adopsi ekosistem untuk halaman Ringkasan
+   */
+  async getOverviewInsights(latestVersion?: string | null): Promise<OverviewInsights> {
+    const [pendingReportsRes, pendingResetsRes, activeSpotsRes, profilesRes] = await Promise.all([
+      supabase
+        .from('content_reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+      (supabase as any)
+        .from('password_reset_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+      supabase
+        .from('school_meeting_points')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true),
+      supabase
+        .from('profiles')
+        .select('is_verified, last_app_version'),
+    ]);
+
+    const profiles = (profilesRes.data || []) as {
+      is_verified: boolean | null;
+      last_app_version: string | null;
+    }[];
+
+    let verifiedUsersCount = 0;
+    let latestVersionUsersCount = 0;
+    let outdatedVersionUsersCount = 0;
+    let undetectedVersionUsersCount = 0;
+
+    const cleanLatest = (latestVersion || '').trim().toLowerCase();
+
+    for (const p of profiles) {
+      if (p.is_verified) verifiedUsersCount += 1;
+      const v = (p.last_app_version || '').trim();
+      if (!v || v === '-' || v.toLowerCase() === 'null') {
+        undetectedVersionUsersCount += 1;
+      } else if (cleanLatest && v.toLowerCase() === cleanLatest) {
+        latestVersionUsersCount += 1;
+      } else if (!cleanLatest) {
+        latestVersionUsersCount += 1;
+      } else {
+        outdatedVersionUsersCount += 1;
+      }
+    }
+
+    return {
+      pendingReportsCount: pendingReportsRes.count ?? 0,
+      pendingResetsCount: pendingResetsRes?.count ?? 0,
+      verifiedUsersCount,
+      activeSpotsCount: activeSpotsRes.count ?? 0,
+      latestVersionUsersCount,
+      outdatedVersionUsersCount,
+      undetectedVersionUsersCount,
+      totalTrackedUsers: profiles.length,
     };
   },
 
@@ -429,6 +504,86 @@ export const adminService = {
   },
 
   /**
+   * Verifikasi massal dalam 1 batch query tunggal (fallback ke RPC jika terhalang RLS)
+   */
+  async bulkVerifyUsers(userIds: string[], isVerified: boolean): Promise<void> {
+    if (userIds.length === 0) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ is_verified: isVerified })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.toggleVerification(id, isVerified)));
+  },
+
+  /**
+   * Suspend / Ban massal dalam 1 batch query tunggal (fallback ke RPC jika terhalang RLS)
+   */
+  async bulkSuspendUsers(
+    userIds: string[],
+    reason: string,
+    durationHours: number | null
+  ): Promise<void> {
+    if (userIds.length === 0) return;
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
+      throw new Error('Alasan penangguhan akun wajib diisi.');
+    }
+
+    const untilDate =
+      durationHours && durationHours > 0
+        ? new Date(Date.now() + durationHours * 3600 * 1000).toISOString()
+        : null;
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        is_suspended: true,
+        suspended_at: new Date().toISOString(),
+        suspended_until: untilDate,
+        suspend_reason: trimmedReason,
+      })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.suspendUser(id, trimmedReason, durationHours)));
+  },
+
+  /**
+   * Pulihkan (unsuspend / unban) massal dalam 1 batch query tunggal
+   */
+  async bulkUnsuspendUsers(userIds: string[]): Promise<void> {
+    if (userIds.length === 0) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        is_suspended: false,
+        suspended_at: null,
+        suspended_until: null,
+        suspend_reason: null,
+      })
+      .in('id', userIds)
+      .select('id');
+
+    if (!error && data && data.length > 0) return;
+
+    await Promise.all(userIds.map((id) => this.unsuspendUser(id)));
+  },
+
+  /**
+   * Hapus akun massal melalui RPC admin_delete_user
+   */
+  async bulkDeleteUsers(userIds: string[]): Promise<void> {
+    if (userIds.length === 0) return;
+    await Promise.all(userIds.map((id) => this.deleteUser(id)));
+  },
+
+  /**
    * Toggle izin penggunaan maskot siswa (mascot flair)
    */
   async toggleMascotAccess(userId: string, canUseMascot: boolean): Promise<void> {
@@ -461,8 +616,7 @@ export const adminService = {
       query = query.eq('post_type', postType as 'thread' | 'product');
     }
 
-    const orderCol = sortBy === 'last_app_version' ? 'last_app_version' : 'created_at';
-    query = query.order(orderCol, { ascending: false, nullsFirst: false }).range(offset, offset + limit - 1);
+    query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
 
     const { data, error, count } = await query;
     if (error) throw error;
@@ -622,17 +776,25 @@ export const adminService = {
     }
 
     try {
-      const [usersRes, postsRes, spotsRes] = await Promise.all([
+      const [usersRes, registryRes, postsRes, spotsRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, full_name, username, avatar_url, role, class_group, created_at')
-          .or(`full_name.ilike.%${cleanQuery}%,username.ilike.%${cleanQuery}%,class_group.ilike.%${cleanQuery}%`)
-          .limit(4),
+          .select('id, full_name, username, nis, avatar_url, role, class_group, created_at')
+          .or(`full_name.ilike.%${cleanQuery}%,username.ilike.%${cleanQuery}%,nis.ilike.%${cleanQuery}%,class_group.ilike.%${cleanQuery}%`)
+          .limit(6),
+        (supabase as any)
+          .from('student_registry')
+          .select('nis, full_name, class_group, claimed_profile:profiles!claimed_by(id, full_name, username, nis, avatar_url, role, class_group, created_at)')
+          .or(`full_name.ilike.%${cleanQuery}%,nis.ilike.%${cleanQuery}%`)
+          .not('claimed_by', 'is', null)
+          .limit(6),
         supabase
           .from('market_posts')
           .select(`
             id,
             title,
+            caption,
+            post_type,
             price,
             images,
             category,
@@ -654,8 +816,25 @@ export const adminService = {
           .limit(4),
       ]);
 
+      const userMap = new Map<string, ProfileRow & { official_name?: string }>();
+      for (const u of (usersRes.data as ProfileRow[]) || []) {
+        userMap.set(u.id, u);
+      }
+      for (const reg of (registryRes.data as any[]) || []) {
+        const cp = reg.claimed_profile as ProfileRow | null;
+        if (cp && cp.id) {
+          const existing = userMap.get(cp.id);
+          userMap.set(cp.id, {
+            ...(existing || cp),
+            nis: cp.nis || reg.nis,
+            class_group: cp.class_group || reg.class_group,
+            official_name: reg.full_name,
+          });
+        }
+      }
+
       return {
-        users: (usersRes.data as ProfileRow[]) || [],
+        users: Array.from(userMap.values()).slice(0, 6),
         posts: (postsRes.data as (MarketPostRow & { seller?: ProfileRow | null })[]) || [],
         spots: (spotsRes.data as SchoolMeetingPointRow[]) || [],
       };

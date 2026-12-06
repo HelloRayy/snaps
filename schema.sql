@@ -1161,6 +1161,7 @@ create table if not exists public.direct_messages (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
   sender_id uuid not null references public.profiles(id) on delete cascade,
   message_text text not null,
+  media_urls text[] not null default '{}',
   is_read boolean not null default false,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );

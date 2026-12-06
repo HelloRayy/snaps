@@ -1,21 +1,90 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { supabase } from '@/services/api/supabase';
 import { adminService, type AdminStats, type ProfileRow } from '../services/adminService';
 import { AdminSidebar, type AdminTab } from '../components/AdminSidebar';
 import { AdminHeader } from '../components/AdminHeader';
-import { OverviewTab } from './OverviewTab';
-import { UsersManagementTab } from './UsersManagementTab';
-import { ContentModerationTab } from './ContentModerationTab';
-import { ContentReportsTab } from './ContentReportsTab';
-import { BroadcastNotificationTab } from './BroadcastNotificationTab';
-import { MeetingPointsTab } from './MeetingPointsTab';
-import { ServerMonitorTab } from './ServerMonitorTab';
-import { DeviceSecurityTab } from './DeviceSecurityTab';
-import { PasswordResetTab } from './PasswordResetTab';
+import { Card, Skeleton } from '../components/uistacks';
 import { useAdminSecurity } from '../hooks/useAdminSecurity';
 import { adminSecurityService, ADMIN_SESSION_STORAGE_KEY } from '../services/adminSecurityService';
-import '../styles/cooladmin.css';
-import '../styles/atlassian-design-system.css';
+import '../styles/uistacks-tokens.css';
+
+const OverviewTab = lazy(() => import('./OverviewTab').then((m) => ({ default: m.OverviewTab })));
+const UsersManagementTab = lazy(() =>
+  import('./UsersManagementTab').then((m) => ({ default: m.UsersManagementTab }))
+);
+const ContentModerationTab = lazy(() =>
+  import('./ContentModerationTab').then((m) => ({ default: m.ContentModerationTab }))
+);
+const ContentReportsTab = lazy(() =>
+  import('./ContentReportsTab').then((m) => ({ default: m.ContentReportsTab }))
+);
+const BroadcastNotificationTab = lazy(() =>
+  import('./BroadcastNotificationTab').then((m) => ({ default: m.BroadcastNotificationTab }))
+);
+const MeetingPointsTab = lazy(() =>
+  import('./MeetingPointsTab').then((m) => ({ default: m.MeetingPointsTab }))
+);
+const ServerMonitorTab = lazy(() =>
+  import('./ServerMonitorTab').then((m) => ({ default: m.ServerMonitorTab }))
+);
+const DeviceSecurityTab = lazy(() =>
+  import('./DeviceSecurityTab').then((m) => ({ default: m.DeviceSecurityTab }))
+);
+const PasswordResetTab = lazy(() =>
+  import('./PasswordResetTab').then((m) => ({ default: m.PasswordResetTab }))
+);
+
+const VALID_ADMIN_TABS: readonly AdminTab[] = [
+  'overview',
+  'users',
+  'moderation',
+  'reports',
+  'broadcast',
+  'devices',
+  'password-resets',
+  'meeting-points',
+  'server',
+];
+
+function resolveAdminTabFromLocation(): AdminTab {
+  if (typeof window === 'undefined') return 'overview';
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '').toLowerCase();
+  const source = path.startsWith('/admin/') ? path.slice('/admin/'.length) : hash.startsWith('admin/') ? hash.slice('admin/'.length) : '';
+  const candidate = source.split('/')[0] as AdminTab;
+  return VALID_ADMIN_TABS.includes(candidate) ? candidate : 'overview';
+}
+
+function TabLoadingFallback() {
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton shape="line" width={200} height={22} />
+          <Skeleton shape="line" width={300} height={13} delay={0.05} />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton shape="block" width={100} height={34} radius={10} />
+          <Skeleton shape="block" width={120} height={34} radius={10} delay={0.05} />
+        </div>
+      </div>
+      <Card padding="md" className="space-y-3">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex items-center justify-between gap-4 py-1.5">
+            <div className="flex items-center gap-3 flex-1">
+              <Skeleton shape="circle" width={34} height={34} delay={i * 0.04} />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton shape="line" width="40%" height={13} delay={i * 0.04} />
+                <Skeleton shape="line" width="26%" height={11} delay={i * 0.04} />
+              </div>
+            </div>
+            <Skeleton shape="block" width={78} height={22} radius={999} delay={i * 0.04} />
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -23,7 +92,7 @@ interface AdminDashboardProps {
 }
 
 export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => resolveAdminTabFromLocation());
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -32,26 +101,7 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
   const [adminEmail, setAdminEmail] = useState<string>('admin@snapan.id');
   const [adminRole, setAdminRole] = useState<string>('admin');
   const [adminProfile, setAdminProfile] = useState<ProfileRow | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  // Apply body.app for CoolAdmin stylesheet scoping
-  useEffect(() => {
-    document.body.classList.add('app');
-    return () => {
-      document.body.classList.remove('app');
-      document.body.classList.remove('sidebar-open');
-    };
-  }, []);
-
-  // Sync sidebar-open class on body for responsive mobile drawer
-  useEffect(() => {
-    if (isMobileSidebarOpen) {
-      document.body.classList.add('sidebar-open');
-    } else {
-      document.body.classList.remove('sidebar-open');
-    }
-  }, [isMobileSidebarOpen]);
 
   // Verify auth on mount & connect logged-in profile from Supabase DB
   useEffect(() => {
@@ -75,7 +125,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           return;
         }
 
-        // Fetch connected profile from Supabase database
         const { data: profile } = await supabase
           .from('profiles')
           .select('*')
@@ -92,7 +141,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
             setAdminRole('admin');
           }
 
-          // Inisialisasi token sesi aktif tunggal jika belum ada di browser ini
           const currentToken = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
           if (!currentToken) {
             await adminSecurityService.registerNewSessionToken(session.user.id);
@@ -116,7 +164,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     };
   }, [onNavigateLogin]);
 
-  // Load dashboard overview statistics & security alerts count
   const loadStats = useCallback(async () => {
     try {
       setIsRefreshing(true);
@@ -136,9 +183,9 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
 
   useEffect(() => {
     loadStats();
-    // Realtime channel for device security alerts
     const secChannel = adminService.subscribeToDeviceSecurityAlerts(() => {
-      adminService.getSecurityAlerts()
+      adminService
+        .getSecurityAlerts()
         .then((res) => setSecurityAlertsCount(res.total_alerts || 0))
         .catch(() => {});
     });
@@ -148,7 +195,6 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     };
   }, [loadStats]);
 
-  // Re-fetch ringkasan statistik saat tab overview dibuka
   useEffect(() => {
     if (activeTab === 'overview' || activeTab === 'devices') {
       loadStats();
@@ -171,22 +217,36 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
     }
   }, [adminProfile?.id, adminEmail, onLogout]);
 
-  // Hook Keamanan: Inactivity Auto-Lock (20 min) & Single Active Device check
   useAdminSecurity({
     userId: adminProfile?.id,
     onLogout: handleLogout,
     idleTimeoutMinutes: 20,
   });
 
+  const navigateTab = useCallback((tab: AdminTab) => {
+    setActiveTab(tab);
+    setIsMobileSidebarOpen(false);
+    if (typeof window !== 'undefined') {
+      const targetUrl = tab === 'overview' ? '/admin' : `/admin/${tab}`;
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState({}, '', targetUrl);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveTab(resolveAdminTabFromLocation());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   return (
-    <div className="page-wrapper">
-      {/* CoolAdmin Sidebar */}
+    <div className="admin-uistacks dark min-h-screen bg-bg text-fg flex">
       <AdminSidebar
         activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setIsMobileSidebarOpen(false);
-        }}
+        onTabChange={navigateTab}
         onLogout={handleLogout}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -197,9 +257,15 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
         pendingResetCount={pendingResetCount}
       />
 
-      {/* CoolAdmin Page Container */}
-      <div className="page-container">
-        {/* CoolAdmin Header Desktop */}
+      {/* Mobile Drawer Backdrop */}
+      {isMobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[var(--scrim)] backdrop-blur-[2px] lg:hidden"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
+      <div className="flex-1 min-w-0 lg:pl-[260px] flex flex-col min-h-screen">
         <AdminHeader
           activeTab={activeTab}
           adminEmail={adminEmail}
@@ -208,70 +274,50 @@ export function AdminDashboard({ onLogout, onNavigateLogin }: AdminDashboardProp
           onRefresh={loadStats}
           isRefreshing={isRefreshing}
           onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onNavigateTab={setActiveTab}
+          onNavigateTab={navigateTab}
           onLogout={handleLogout}
         />
 
-        {/* CoolAdmin Main Content */}
-        <main className="main-content" id="main-content">
-          <div className="section__content section__content--p30">
-            <div className="container-fluid">
-              <div className={activeTab === 'overview' ? 'block' : 'hidden'}>
-                <OverviewTab
-                  stats={stats}
-                  isLoading={isLoadingStats}
-                  onNavigateTab={(tab) => setActiveTab(tab)}
-                  onRefresh={loadStats}
-                  isRefreshing={isRefreshing}
-                />
-              </div>
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-7 max-w-[1440px] w-full mx-auto">
+          <Suspense fallback={<TabLoadingFallback />}>
+            {activeTab === 'overview' && (
+              <OverviewTab
+                stats={stats}
+                isLoading={isLoadingStats}
+                securityAlertsCount={securityAlertsCount}
+                onNavigateTab={navigateTab}
+                onRefresh={loadStats}
+                isRefreshing={isRefreshing}
+              />
+            )}
 
-              <div className={activeTab === 'users' ? 'block' : 'hidden'}>
-                <UsersManagementTab isActive={activeTab === 'users'} />
-              </div>
+            {activeTab === 'users' && <UsersManagementTab isActive={true} />}
 
-              <div className={activeTab === 'moderation' ? 'block' : 'hidden'}>
-                <ContentModerationTab isActive={activeTab === 'moderation'} />
-              </div>
+            {activeTab === 'moderation' && <ContentModerationTab isActive={true} />}
 
-              <div className={activeTab === 'reports' ? 'block' : 'hidden'}>
-                <ContentReportsTab isActive={activeTab === 'reports'} />
-              </div>
+            {activeTab === 'reports' && <ContentReportsTab isActive={true} />}
 
-              <div className={activeTab === 'broadcast' ? 'block' : 'hidden'}>
-                <BroadcastNotificationTab adminProfile={adminProfile} />
-              </div>
+            {activeTab === 'broadcast' && (
+              <BroadcastNotificationTab adminProfile={adminProfile} />
+            )}
 
-              <div className={activeTab === 'meeting-points' ? 'block' : 'hidden'}>
-                <MeetingPointsTab />
-              </div>
+            {activeTab === 'meeting-points' && <MeetingPointsTab />}
 
-              <div className={activeTab === 'server' ? 'block' : 'hidden'}>
-                <ServerMonitorTab onNavigateTab={(tab) => setActiveTab(tab)} />
-              </div>
+            {activeTab === 'server' && (
+              <ServerMonitorTab onNavigateTab={navigateTab} />
+            )}
 
-              <div className={activeTab === 'devices' ? 'block' : 'hidden'}>
-                <DeviceSecurityTab isActive={activeTab === 'devices'} />
-              </div>
+            {activeTab === 'devices' && <DeviceSecurityTab isActive={true} />}
 
-              <div className={activeTab === 'password-resets' ? 'block' : 'hidden'}>
-                <PasswordResetTab
-                  isActive={activeTab === 'password-resets'}
-                  onPendingCountChange={setPendingResetCount}
-                />
-              </div>
-            </div>
-          </div>
+            {activeTab === 'password-resets' && (
+              <PasswordResetTab
+                isActive={true}
+                onPendingCountChange={setPendingResetCount}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
-
-      {/* Mobile Drawer Backdrop */}
-      <div
-        className="sidebar-backdrop"
-        onClick={() => setIsMobileSidebarOpen(false)}
-      />
     </div>
   );
 }

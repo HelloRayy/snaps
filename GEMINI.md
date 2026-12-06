@@ -72,4 +72,8 @@
     - **Kunci Target Akun Penguji**: Skrip testing WAJIB mengunci akun penguji secara eksplisit (misal `@radityaray`) agar tidak salah sasaran ke HP pengguna nyata.
     - **Dilarang Eksekusi Tanpa Izin**: Jangan pernah mengeksekusi skrip simulasi/injeksi push notification tanpa perintah eksplisit ("tembak"/"eksekusi") dari pengguna.
 
+14. **Obsidian Documentation & Completion Sync (Project-Only)**:
+    - Setiap kali membuat rencana kerja (plan), laporan audit, atau menyelesaikan perbaikan/fitur di proyek Snaps ini, agen **WAJIB** menyinkronkan dan memperbarui dokumentasi/checklist terkait di **Obsidian folder `Snaps/`** via MCP Obsidian (`obsidian_put_content` / `obsidian_append_content`).
+    - Aturan ini berlaku khusus untuk proyek Snaps ini saja.
+
 
