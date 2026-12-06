@@ -663,7 +663,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                   ),
                                 ),
                               if (msg.text.trim().isNotEmpty ||
-                                  msg.mediaUrls.isNotEmpty ||
+                                  msg.images.isNotEmpty ||
                                   msg.productId == null ||
                                   msg.productId!.isEmpty)
                                 SwipeToReplyWrapper(
