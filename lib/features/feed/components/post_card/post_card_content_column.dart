@@ -17,6 +17,7 @@ class PostCardContentColumn extends StatelessWidget {
   final VoidCallback? onMoreOptionsClick;
   final ValueChanged<MarketPostModel>? onPostClick;
   final ValueChanged<MarketPostModel>? onDeletePost;
+  final ValueChanged<MarketPostModel>? onPostUpdated;
   final void Function(MarketPostModel item, int imageIndex)? onImageClick;
   final void Function(MarketPostModel item, List<String> optionIds)? onVotePoll;
   final bool isLiked;
@@ -41,6 +42,7 @@ class PostCardContentColumn extends StatelessWidget {
     this.onMoreOptionsClick,
     this.onPostClick,
     this.onDeletePost,
+    this.onPostUpdated,
     this.onImageClick,
     this.onVotePoll,
     required this.isLiked,
@@ -73,6 +75,7 @@ class PostCardContentColumn extends StatelessWidget {
             onMoreOptionsClick: onMoreOptionsClick,
             onPostClick: onPostClick,
             onDeletePost: onDeletePost,
+            onPostUpdated: onPostUpdated,
           ),
           const SizedBox(height: 2.0),
           PostCaptionText(item: item, onUserClick: onUserClick),
@@ -91,6 +94,7 @@ class PostCardContentColumn extends StatelessWidget {
                 onMoreOptionsClick: onMoreOptionsClick,
                 onPostClick: onPostClick,
                 onDeletePost: onDeletePost,
+                onPostUpdated: onPostUpdated,
               ),
             ),
           ),

@@ -271,6 +271,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
           HomeNavTabSwitcher(
             currentNavTab: _currentNavTab,
             feedTab: HomeFeedScrollableList(
+              onPostUpdated: _controller.updatePost,
               key: _feedListKey,
               activeTab: _activeTab,
               onTabChanged: (t) => setState(() => _activeTab = t),

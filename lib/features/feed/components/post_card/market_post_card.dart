@@ -20,6 +20,7 @@ class MarketPostCard extends StatefulWidget {
   final void Function(MarketPostModel item, int imageIndex)? onImageClick;
   final void Function(MarketPostModel item, List<String> optionIds)? onVotePoll;
   final ValueChanged<MarketPostModel>? onDeletePost;
+  final ValueChanged<MarketPostModel>? onPostUpdated;
   final ValueChanged<MarketPostModel>? onBuyNowClick;
   final VoidCallback? onMoreOptionsClick;
   final String variant; // 'feed' | 'detail'
@@ -38,6 +39,7 @@ class MarketPostCard extends StatefulWidget {
     this.onVotePoll,
     this.onMoreOptionsClick,
     this.onDeletePost,
+    this.onPostUpdated,
     this.onBuyNowClick,
     this.variant = 'feed',
   });
@@ -186,6 +188,7 @@ class _MarketPostCardState extends State<MarketPostCard>
           onMoreOptionsClick: widget.onMoreOptionsClick,
           onPostClick: widget.onPostClick,
           onDeletePost: widget.onDeletePost,
+      onPostUpdated: widget.onPostUpdated,
           onImageClick: widget.onImageClick,
           onVotePoll: widget.onVotePoll,
           isLiked: _isLiked,
@@ -285,6 +288,7 @@ class _MarketPostCardState extends State<MarketPostCard>
               onMoreOptionsClick: widget.onMoreOptionsClick,
               onPostClick: widget.onPostClick,
               onDeletePost: widget.onDeletePost,
+      onPostUpdated: widget.onPostUpdated,
               onImageClick: widget.onImageClick,
               onVotePoll: widget.onVotePoll,
               isLiked: _isLiked,
