@@ -145,25 +145,59 @@ class HomeBottomNavBar extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final double tabWidth = constraints.maxWidth / 4.0;
-                      return Stack(
-                        children: [
-                          // Sliding Selection Capsule - Clean borderless soft pill wash
-                          AnimatedPositioned(
-                            duration: const Duration(milliseconds: 260),
-                            curve: const Cubic(0.2, 0.9, 0.3, 1.0),
-                            left: currentTab.index * tabWidth + 3.0,
-                            top: 3.0,
-                            width: tabWidth - 6.0,
-                            height: 50.0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.12)
-                                    : AppColors.primary.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(25.0),
+                      return GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onHorizontalDragUpdate: (details) {
+                          final dx = details.localPosition.dx.clamp(0.0, constraints.maxWidth - 1);
+                          final idx = (dx / tabWidth).floor().clamp(0, 3);
+                          final targetTab = HomeNavTab.values[idx];
+                          if (targetTab != currentTab) {
+                            HapticFeedback.selectionClick();
+                            onTabSelected(targetTab);
+                          }
+                        },
+                        child: Stack(
+                          children: [
+                            // Sliding Glass Lens Capsule (GlassTabs style)
+                            AnimatedPositioned(
+                              duration: const Duration(milliseconds: 240),
+                              curve: const Cubic(0.2, 0.9, 0.3, 1.0),
+                              left: currentTab.index * tabWidth + 3.0,
+                              top: 3.0,
+                              width: tabWidth - 6.0,
+                              height: 50.0,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: isDark
+                                        ? [
+                                            Colors.white.withValues(alpha: 0.24),
+                                            Colors.white.withValues(alpha: 0.10),
+                                          ]
+                                        : [
+                                            Colors.white.withValues(alpha: 0.85),
+                                            Colors.white.withValues(alpha: 0.48),
+                                          ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(25.0),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.28)
+                                        : Colors.white.withValues(alpha: 0.92),
+                                    width: 0.8,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                                      blurRadius: 10.0,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -221,6 +255,7 @@ class HomeBottomNavBar extends StatelessWidget {
                             ],
                           ),
                         ],
+                        ),
                       );
                     },
                   ),
