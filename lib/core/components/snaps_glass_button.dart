@@ -153,39 +153,26 @@ class _SnapsGlassButtonState extends State<SnapsGlassButton> {
     );
 
     final surface = Container(
-      height: _height,
-      padding: _padding,
+      padding: const EdgeInsets.all(1.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999.0),
-        gradient: isTinted
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  baseTint.withValues(alpha: 0.94),
-                  baseTint.withValues(alpha: 0.86),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0.0, 0.35, 0.65, 1.0],
+          colors: isTinted
+              ? [
+                  Colors.white.withValues(alpha: 0.72),
+                  Colors.white.withValues(alpha: 0.12),
+                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: 0.42),
+                ]
+              : [
+                  Colors.white.withValues(alpha: isDark ? 0.65 : 0.95),
+                  Colors.white.withValues(alpha: isDark ? 0.10 : 0.25),
+                  Colors.white.withValues(alpha: isDark ? 0.08 : 0.18),
+                  Colors.white.withValues(alpha: isDark ? 0.38 : 0.70),
                 ],
-              )
-            : LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        Colors.white.withValues(alpha: 0.16 + widget.tintOpacity * 0.2),
-                        Colors.white.withValues(alpha: 0.06 + widget.tintOpacity * 0.2),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.55 + widget.tintOpacity * 0.35),
-                        Colors.white.withValues(alpha: 0.30 + widget.tintOpacity * 0.35),
-                      ],
-              ),
-        border: Border.all(
-          color: isTinted
-              ? Colors.white.withValues(alpha: 0.28)
-              : (isDark
-                  ? Colors.white.withValues(alpha: 0.24)
-                  : Colors.black.withValues(alpha: 0.10)),
-          width: 0.8,
         ),
         boxShadow: [
           BoxShadow(
@@ -195,28 +182,57 @@ class _SnapsGlassButtonState extends State<SnapsGlassButton> {
           ),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Center radial press glow (from GlassLayer's light rule)
-          AnimatedOpacity(
-            opacity: _isPressed ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 120),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999.0),
-                gradient: RadialGradient(
+      child: Container(
+        height: _height - 2.0,
+        padding: _padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999.0),
+          gradient: isTinted
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                   colors: [
-                    Colors.white.withValues(alpha: isTinted ? 0.24 : 0.35),
-                    Colors.transparent,
+                    baseTint.withValues(alpha: 0.94),
+                    baseTint.withValues(alpha: 0.86),
                   ],
-                  radius: 0.9,
+                )
+              : LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: isDark
+                      ? [
+                          Colors.white.withValues(alpha: 0.16 + widget.tintOpacity * 0.2),
+                          Colors.white.withValues(alpha: 0.06 + widget.tintOpacity * 0.2),
+                        ]
+                      : [
+                          Colors.white.withValues(alpha: 0.55 + widget.tintOpacity * 0.35),
+                          Colors.white.withValues(alpha: 0.30 + widget.tintOpacity * 0.35),
+                        ],
+                ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Center radial press glow (from GlassLayer's light rule)
+            AnimatedOpacity(
+              opacity: _isPressed ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 120),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999.0),
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: isTinted ? 0.24 : 0.35),
+                      Colors.transparent,
+                    ],
+                    radius: 0.9,
+                  ),
                 ),
               ),
             ),
-          ),
-          content,
-        ],
+            content,
+          ],
+        ),
       ),
     );
 
