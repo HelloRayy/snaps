@@ -93,6 +93,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     }
     final latestConv = DirectMessagesService.instance.findConversationById(resolvedId);
     final updated = DirectMessagesService.instance.getMessages(_activeConvId);
+    final wasLoading = _isLoadingMessages;
     setState(() {
       if (latestConv != null && latestConv.productContext != null) {
         _currentConversation = latestConv;
@@ -103,7 +104,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       }
     });
     if (updated.isNotEmpty) {
-      _scrollToBottom();
+      _scrollToBottom(0, wasLoading);
     }
   }
 
@@ -585,42 +586,47 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         child: Column(
           children: [
             Expanded(
-              child: _isLoadingMessages && _messages.isEmpty
-                  ? ListView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
-                      children: [
-                        _buildChatHeader(isDark),
-                        if (_currentConversation.productContext != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: Align(
-                              alignment: isCardFromMe ? Alignment.centerRight : Alignment.centerLeft,
-                              child: ChatProductCard(
-                                product: _currentConversation.productContext!,
-                                location: _currentConversation.productContext?.location ?? "Kantin Belakang SMKN 8 Semarang",
-                                shape: isCardFromMe ? ChatProductCardShape.sent : ChatProductCardShape.firstReceived,
-                                isMe: isCardFromMe,
-                                onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
-                                onCheckLocation: () {
-                                  Navigator.of(context).push(
-                                    AppSlidePageRoute(
-                                      builder: (_) => CampusMapScreen(
-                                        onBack: () => Navigator.pop(context),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                switchInCurve: Curves.easeOut,
+                child: _isLoadingMessages && _messages.isEmpty
+                    ? ListView(
+                        key: const ValueKey('chat_skeleton'),
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
+                        children: [
+                          _buildChatHeader(isDark),
+                          if (_currentConversation.productContext != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: Align(
+                                alignment: isCardFromMe ? Alignment.centerRight : Alignment.centerLeft,
+                                child: ChatProductCard(
+                                  product: _currentConversation.productContext!,
+                                  location: _currentConversation.productContext?.location ?? "Kantin Belakang SMKN 8 Semarang",
+                                  shape: isCardFromMe ? ChatProductCardShape.sent : ChatProductCardShape.firstReceived,
+                                  isMe: isCardFromMe,
+                                  onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
+                                  onCheckLocation: () {
+                                    Navigator.of(context).push(
+                                      AppSlidePageRoute(
+                                        builder: (_) => CampusMapScreen(
+                                          onBack: () => Navigator.pop(context),
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
+                                    );
+                                  },
+                                ),
                               ),
                             ),
+                          const SizedBox(
+                            height: 460.0,
+                            child: ChatConversationSkeleton(),
                           ),
-                        const SizedBox(
-                          height: 220.0,
-                          child: ChatConversationSkeleton(),
-                        ),
-                      ],
-                    )
-                  : ListView(
+                        ],
+                      )
+                    : ListView(
+                        key: const ValueKey('chat_messages'),
                       controller: _scrollController,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
