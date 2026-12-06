@@ -140,20 +140,7 @@ class HomeBottomNavBar extends StatelessWidget {
                               Colors.white.withValues(alpha: 0.52),
                             ],
                     ),
-                    borderRadius: BorderRadius.circular(31.0),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: isDark
-                          ? [
-                              const Color(0xFF161717).withValues(alpha: 0.94),
-                              const Color(0xFF161717).withValues(alpha: 0.88),
-                            ]
-                          : [
-                              Colors.white.withValues(alpha: 0.90),
-                              Colors.white.withValues(alpha: 0.80),
-                            ],
-                    ),
+                    borderRadius: BorderRadius.circular(30.0),
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
