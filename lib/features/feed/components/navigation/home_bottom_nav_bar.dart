@@ -115,12 +115,12 @@ class HomeBottomNavBar extends StatelessWidget {
               child: LiquidGlassLens(
                 style: const LiquidGlassStyle(
                   shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 30),
-                  specular: LiquidGlassLight.specular(thickness: 4.2, angle: 39),
+                  specular: LiquidGlassLight.specular(thickness: 4.5, angle: 39),
                   glow: LiquidGlassLight.glow(angle: 129),
-                  refractionIndex: 1.12,
-                  refractionWidth: 18.0,
-                  magnification: 1.04,
-                  blur: 12.0,
+                  refractionIndex: 1.18,
+                  refractionWidth: 22.0,
+                  magnification: 1.06,
+                  blur: 6.0,
                 ),
                 child: Container(
                 height: 60.0,
@@ -131,12 +131,12 @@ class HomeBottomNavBar extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: isDark
                         ? [
-                            const Color(0xFF222226).withValues(alpha: 0.72),
-                            const Color(0xFF18181B).withValues(alpha: 0.58),
+                            Colors.white.withValues(alpha: 0.14),
+                            Colors.white.withValues(alpha: 0.04),
                           ]
                         : [
-                            Colors.white.withValues(alpha: 0.78),
-                            Colors.white.withValues(alpha: 0.58),
+                            Colors.white.withValues(alpha: 0.18),
+                            Colors.white.withValues(alpha: 0.06),
                           ],
                   ),
                   borderRadius: BorderRadius.circular(30.0),
