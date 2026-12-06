@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 import 'package:snapan_market/core/components/notification_guide_bottom_sheet.dart';
 import 'package:snapan_market/core/components/update_info_bottom_sheet.dart';
@@ -266,8 +267,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onTitleTap: () => _currentNavTab == HomeNavTab.home ? _scrollToTop() : null,
         onSearchTap: () => Navigator.push(context, AppSlidePageRoute(builder: (_) => SearchScreen(onBack: () => Navigator.pop(context)))),
       ),
-      body: Stack(
-        children: [
+      body: LiquidGlassView(
+        backgroundWidget: Stack(
+          children: [
           HomeNavTabSwitcher(
             currentNavTab: _currentNavTab,
             feedTab: HomeFeedScrollableList(
@@ -380,6 +382,29 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
               );
             },
           ),
+        ],
+        ),
+        children: [
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+            LiquidGlass(
+              position: LiquidGlassAlignPosition(
+                alignment: Alignment.bottomCenter,
+                margin: EdgeInsets.only(
+                  left: 20.0,
+                  right: 20.0,
+                  bottom: MediaQuery.paddingOf(context).bottom > 0
+                      ? MediaQuery.paddingOf(context).bottom + 8.0
+                      : 18.0,
+                ),
+              ),
+              width: (MediaQuery.sizeOf(context).width - 40.0).clamp(0.0, 360.0),
+              height: 62.0,
+              distortion: 0.22,
+              distortionWidth: 32.0,
+              magnification: 1.04,
+              shape: const RoundedRectangleShape(cornerRadius: 31.0),
+              child: const SizedBox.expand(),
+            ),
         ],
       ),
     );
