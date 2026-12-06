@@ -172,17 +172,16 @@ class _CreatePostModalState extends State<CreatePostModal> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icon, size: 18.0, color: itemColor),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w500,
-                        color: itemColor,
-                      ),
+                  const SizedBox(width: 8.0),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w500,
+                      color: itemColor,
                     ),
                   ),
                 ],
@@ -210,11 +209,23 @@ class _CreatePostModalState extends State<CreatePostModal> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
+                    child: Text(
+                      'Simpan ke draf?',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
                     icon: LucideIcons.bookmark,
                     label: 'Simpan Draf',
                     value: 'save',
-                    radius: const BorderRadius.vertical(top: Radius.circular(18.0)),
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
