@@ -91,28 +91,55 @@ class HomeBottomNavBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 360.0),
           child: Container(
             height: 62.0,
+            padding: const EdgeInsets.all(1.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
-              border: Border.all(
-                color: isDark ? const Color(0x1AFFFFFF) : const Color(0xFFE2E8F0),
-                width: 0.8,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? [
+                        Colors.white.withValues(alpha: 0.32),
+                        Colors.white.withValues(alpha: 0.06),
+                        Colors.white.withValues(alpha: 0.16),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.90),
+                        Colors.white.withValues(alpha: 0.35),
+                        const Color(0xFFCBD5E1).withValues(alpha: 0.55),
+                      ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: isDark ? const Color(0x4D000000) : const Color(0x0F000000),
-                  blurRadius: isDark ? 12.0 : 10.0,
-                  offset: const Offset(0, 3),
+                  color: isDark
+                      ? Colors.black.withValues(alpha: 0.42)
+                      : Colors.black.withValues(alpha: 0.10),
+                  blurRadius: 24.0,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(31.0),
+              borderRadius: BorderRadius.circular(30.0),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
+                filter: ImageFilter.blur(sigmaX: 28.0, sigmaY: 28.0),
                 child: Container(
-                  height: 62.0,
+                  height: 60.0,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                   decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: isDark
+                          ? [
+                              Colors.white.withValues(alpha: 0.14),
+                              Colors.white.withValues(alpha: 0.06),
+                            ]
+                          : [
+                              Colors.white.withValues(alpha: 0.76),
+                              Colors.white.withValues(alpha: 0.52),
+                            ],
+                    ),
                     borderRadius: BorderRadius.circular(31.0),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
