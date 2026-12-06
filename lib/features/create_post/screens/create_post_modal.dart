@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:snapan_market/core/components/snaps_glass_dialog.dart';
 import 'package:snapan_market/core/constants/app_constants.dart';
 import 'package:snapan_market/core/models/mascot_flair_model.dart';
 import 'package:snapan_market/core/services/supabase_service.dart';
@@ -186,23 +187,10 @@ class _CreatePostModalState extends State<CreatePostModal> {
           );
         }
 
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              width: 240.0,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(18.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    blurRadius: 24.0,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
+        return SnapsGlassDialog(
+          width: 248.0,
+          borderRadius: 18.0,
+          child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
@@ -254,9 +242,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
                   ),
                 ],
               ),
-            ),
-          ),
-        );
+            );
       },
     );
 
