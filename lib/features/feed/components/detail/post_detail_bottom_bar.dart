@@ -77,7 +77,10 @@ class PostDetailBottomBar extends StatelessWidget {
           if (context.mounted) {
             Navigator.of(context).push(
               AppSlidePageRoute(
-                builder: (_) => ChatConversationScreen(conversation: conv),
+                builder: (_) => ChatConversationScreen(
+                  conversation: conv,
+                  sendProductOnOpen: true,
+                ),
               ),
             );
           }

@@ -30,11 +30,13 @@ import 'package:snapan_market/features/feed/screens/post_detail_screen.dart';
 class ChatConversationScreen extends StatefulWidget {
   final ConversationModel conversation;
   final String? initialDraft;
+  final bool sendProductOnOpen;
 
   const ChatConversationScreen({
     super.key,
     required this.conversation,
     this.initialDraft,
+    this.sendProductOnOpen = false,
   });
 
   @override
@@ -74,7 +76,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
 
     _initRealtimeChat();
 
-    if (widget.conversation.productContext != null &&
+    if (widget.sendProductOnOpen &&
+        widget.conversation.productContext != null &&
         widget.conversation.productId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_hasSentProductCard) {

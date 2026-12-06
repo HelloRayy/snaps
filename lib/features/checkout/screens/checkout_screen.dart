@@ -148,7 +148,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (mounted) {
       Navigator.of(context).push(
         AppSlidePageRoute(
-          builder: (_) => ChatConversationScreen(conversation: conv),
+          builder: (_) => ChatConversationScreen(
+            conversation: conv,
+            sendProductOnOpen: true,
+          ),
         ),
       );
     }
