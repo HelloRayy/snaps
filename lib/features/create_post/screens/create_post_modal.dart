@@ -127,11 +127,8 @@ class _CreatePostModalState extends State<CreatePostModal> {
       if (draft.caption.isNotEmpty) {
         _captionController.text = draft.caption;
       }
-      if (draft.price.isNotEmpty) {
-        _priceController.text = draft.price;
-      }
       if (draft.imagePaths.isNotEmpty) {
-        _selectedImages
+        _images
           ..clear()
           ..addAll(draft.imagePaths);
       }
@@ -142,9 +139,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
   }
 
   bool get _hasUnsavedContent =>
-      _captionController.text.trim().isNotEmpty ||
-      _selectedImages.isNotEmpty ||
-      _priceController.text.trim().isNotEmpty;
+      _captionController.text.trim().isNotEmpty || _images.isNotEmpty;
 
   Future<void> _handleClose() async {
     if (_isSubmitting) return;
@@ -163,7 +158,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('discard'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Buang'),
           ),
           TextButton(
@@ -188,9 +183,8 @@ class _CreatePostModalState extends State<CreatePostModal> {
           caption: _captionController.text,
           topic: _selectedTopic?.name,
           isProduct: _postMode == PostMode.product,
-          price: _priceController.text,
           codLocation: _selectedLocation?.name,
-          imagePaths: List<String>.from(_selectedImages),
+          imagePaths: List<String>.from(_images),
         ),
       );
       if (mounted) {
@@ -216,9 +210,6 @@ class _CreatePostModalState extends State<CreatePostModal> {
 
   @override
   void dispose() {
-    for (final s in _subThreads) {
-      s.dispose();
-    }
     for (final c in [_scrollController, _captionController, ..._pollOptionControllers]) {
       c.dispose();
     }

@@ -362,12 +362,6 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         existingTempId: tempMsg.id,
         replyToMessageId: replyId,
       );
-        text: text,
-        mediaUrls: uploadedUrls,
-        existingTempId: tempMsg.id,
-        conversation: _currentConversation,
-        includeProductId: shouldSendProduct,
-      );
     } catch (e) {
       debugPrint('Error uploading chat media: $e');
       if (text.trim().isEmpty) {
