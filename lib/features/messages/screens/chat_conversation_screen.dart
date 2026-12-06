@@ -75,12 +75,10 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     _initRealtimeChat();
 
     if (widget.conversation.productContext != null &&
-        widget.conversation.productId != null &&
-        widget.initialDraft != null &&
-        widget.initialDraft!.isNotEmpty) {
+        widget.conversation.productId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_hasSentProductCard) {
-          _handleSendMessage(widget.initialDraft!);
+          _handleSendMessage('');
         }
       });
     }
@@ -664,9 +662,13 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                     ),
                                   ),
                                 ),
-                              SwipeToReplyWrapper(
-                                onReply: () => setState(() => _replyingTo = msg),
-                                child: ChatMessageBubble(
+                              if (msg.text.trim().isNotEmpty ||
+                                  msg.mediaUrls.isNotEmpty ||
+                                  msg.productId == null ||
+                                  msg.productId!.isEmpty)
+                                SwipeToReplyWrapper(
+                                  onReply: () => setState(() => _replyingTo = msg),
+                                  child: ChatMessageBubble(
                                   message: msg,
                                   repliedMessage: msg.replyToMessageId != null
                                       ? _messages.cast<ChatMessageModel?>().firstWhere(

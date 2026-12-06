@@ -209,6 +209,8 @@ class SupabaseChatService {
         'is_read': false,
         if (replyToMessageId != null && replyToMessageId.isNotEmpty)
           'reply_to_message_id': replyToMessageId,
+        if (productId != null && productId.isNotEmpty)
+          'product_id': productId,
       };
 
       Map<String, dynamic> inserted;
@@ -219,8 +221,9 @@ class SupabaseChatService {
             .select('*, sender:profiles!direct_messages_sender_id_fkey(*)')
             .single();
       } catch (_) {
-        // Fallback jika kolom reply_to_message_id belum dimigrasi di DB
+        // Fallback jika kolom reply_to_message_id / product_id belum dimigrasi di DB
         payload.remove('reply_to_message_id');
+        payload.remove('product_id');
         inserted = await _client
             .from('direct_messages')
             .insert(payload)
@@ -236,6 +239,8 @@ class SupabaseChatService {
         previewText = mediaUrls.length > 1
             ? 'Mengirim ${mediaUrls.length} foto'
             : 'Mengirim foto';
+      } else if (productId != null && productId.isNotEmpty) {
+        previewText = 'Menanyakan produk';
       } else {
         previewText = '';
       }
