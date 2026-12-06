@@ -485,7 +485,7 @@ export function usePwaLandingEffects({
         triggerHaptic('medium');
         
         // Direct APK download instant trigger
-        const downloadUrl = 'https://github.com/HelloRayy/snaps/releases/latest/download/app-release.apk';
+        const downloadUrl = 'https://github.com/HelloRayy/snaps_download/releases/latest/download/app-release.apk';
         const a = document.createElement('a');
         a.href = downloadUrl;
         a.download = 'app-release.apk';
@@ -506,7 +506,7 @@ export function usePwaLandingEffects({
         if (downloadBtn) {
           downloadBtn.click();
         } else {
-          window.location.href = 'https://github.com/HelloRayy/snaps/releases/latest';
+          window.location.href = 'https://github.com/HelloRayy/snaps_download/releases/latest';
         }
       } else if (text.includes('fitur') || text === 'fitur') {
         e.preventDefault();
