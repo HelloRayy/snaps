@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,29 +46,50 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
           child: Container(
             width: 60.0,
             height: 44.0,
+            padding: const EdgeInsets.all(1.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16.0),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
                 colors: [
-                  primaryTop,
-                  primaryBase,
+                  Colors.white.withValues(alpha: 0.72),
+                  Colors.white.withValues(alpha: 0.14),
+                  primaryBase.withValues(alpha: 0.65),
                 ],
               ),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x333D38F5), // Soft indigo brand glow
-                  blurRadius: 10.0,
-                  offset: Offset(0, 3),
+                  color: Color(0x403D38F5),
+                  blurRadius: 16.0,
+                  offset: Offset(0, 6),
                 ),
               ],
             ),
-            child: const Center(
-              child: Icon(
-                CupertinoIcons.plus,
-                color: Colors.white,
-                size: 26.0,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15.0),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15.0),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        primaryTop.withValues(alpha: 0.84),
+                        primaryBase.withValues(alpha: 0.70),
+                      ],
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      CupertinoIcons.plus,
+                      color: Colors.white,
+                      size: 26.0,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
