@@ -198,9 +198,12 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                           child: i == _selectedIndex
                               ? LiquidGlassLens(
                                   style: LiquidGlassStyle(
-                                    refractionIndex: 1.15,
+                                    shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 999),
+                                    specular: const LiquidGlassLight.specular(thickness: 3.5, angle: 39),
+                                    glow: const LiquidGlassLight.glow(angle: 129),
+                                    refractionIndex: 1.12,
                                     refractionWidth: 14.0,
-                                    magnification: 1.05,
+                                    magnification: 1.04,
                                     blur: 10.0,
                                     color: AppColors.primary.withValues(alpha: 0.86),
                                   ),
@@ -279,9 +282,12 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                         borderRadius: BorderRadius.circular(999.0),
                         child: LiquidGlassLens(
                           style: LiquidGlassStyle(
-                            refractionIndex: 1.15,
+                            shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 999),
+                            specular: const LiquidGlassLight.specular(thickness: 3.5, angle: 39),
+                            glow: const LiquidGlassLight.glow(angle: 129),
+                            refractionIndex: 1.12,
                             refractionWidth: 14.0,
-                            magnification: 1.05,
+                            magnification: 1.04,
                             blur: 10.0,
                             color: AppColors.primary.withValues(alpha: _isDragging ? 0.72 : 0.88),
                           ),

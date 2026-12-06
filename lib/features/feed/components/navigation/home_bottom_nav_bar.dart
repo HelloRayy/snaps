@@ -114,10 +114,13 @@ class HomeBottomNavBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(30.0),
               child: LiquidGlassLens(
                 style: const LiquidGlassStyle(
-                  refractionIndex: 1.15,
-                  refractionWidth: 16.0,
+                  shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 30),
+                  specular: LiquidGlassLight.specular(thickness: 4.2, angle: 39),
+                  glow: LiquidGlassLight.glow(angle: 129),
+                  refractionIndex: 1.12,
+                  refractionWidth: 18.0,
                   magnification: 1.04,
-                  blur: 14.0,
+                  blur: 12.0,
                 ),
                 child: Container(
                 height: 60.0,
