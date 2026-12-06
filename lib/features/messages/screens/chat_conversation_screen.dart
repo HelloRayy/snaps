@@ -610,15 +610,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                   shape: isCardFromMe ? ChatProductCardShape.sent : ChatProductCardShape.firstReceived,
                                   isMe: isCardFromMe,
                                   onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
-                                  onCheckLocation: () {
-                                    Navigator.of(context).push(
-                                      AppSlidePageRoute(
-                                        builder: (_) => CampusMapScreen(
-                                          onBack: () => Navigator.pop(context),
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                  onCheckLocation: null,
                                 ),
                               ),
                             ),
@@ -658,15 +650,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                           : ChatProductCardShape.firstReceived,
                                       isMe: msg.isMe,
                                       onViewProduct: _isLoadingProduct ? null : _handleViewProduct,
-                                      onCheckLocation: () {
-                                        Navigator.of(context).push(
-                                          AppSlidePageRoute(
-                                            builder: (_) => CampusMapScreen(
-                                              onBack: () => Navigator.pop(context),
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onCheckLocation: null,
                                     ),
                                   ),
                                 ),
