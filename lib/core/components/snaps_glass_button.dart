@@ -191,22 +191,30 @@ class _SnapsGlassButtonState extends State<SnapsGlassButton> {
               ? LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.25, 0.85, 1.0],
                   colors: [
-                    baseTint.withValues(alpha: 0.94),
-                    baseTint.withValues(alpha: 0.86),
+                    Color.lerp(baseTint, Colors.white, 0.22)!.withValues(alpha: 0.96),
+                    baseTint.withValues(alpha: 0.92),
+                    baseTint.withValues(alpha: 0.88),
+                    Color.lerp(baseTint, Colors.black, 0.14)!.withValues(alpha: 0.92),
                   ],
                 )
               : LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.28, 0.86, 1.0],
                   colors: isDark
                       ? [
-                          Colors.white.withValues(alpha: 0.16 + widget.tintOpacity * 0.2),
+                          Colors.white.withValues(alpha: 0.24 + widget.tintOpacity * 0.2),
+                          Colors.white.withValues(alpha: 0.12 + widget.tintOpacity * 0.2),
                           Colors.white.withValues(alpha: 0.06 + widget.tintOpacity * 0.2),
+                          Colors.black.withValues(alpha: 0.18),
                         ]
                       : [
-                          Colors.white.withValues(alpha: 0.55 + widget.tintOpacity * 0.35),
-                          Colors.white.withValues(alpha: 0.30 + widget.tintOpacity * 0.35),
+                          Colors.white.withValues(alpha: 0.82),
+                          Colors.white.withValues(alpha: 0.45 + widget.tintOpacity * 0.25),
+                          Colors.white.withValues(alpha: 0.32 + widget.tintOpacity * 0.25),
+                          Colors.black.withValues(alpha: 0.05),
                         ],
                 ),
         ),

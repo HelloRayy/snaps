@@ -55,9 +55,24 @@ class SnapsGlassDialog extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 24.0, sigmaY: 24.0),
               child: Container(
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E1E1E).withValues(alpha: 0.52)
-                      : Colors.white.withValues(alpha: 0.58),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.28, 0.88, 1.0],
+                    colors: isDark
+                        ? [
+                            Colors.white.withValues(alpha: 0.14),
+                            const Color(0xFF1E1E1E).withValues(alpha: 0.56),
+                            const Color(0xFF1E1E1E).withValues(alpha: 0.62),
+                            Colors.black.withValues(alpha: 0.28),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.85),
+                            Colors.white.withValues(alpha: 0.58),
+                            Colors.white.withValues(alpha: 0.52),
+                            Colors.black.withValues(alpha: 0.05),
+                          ],
+                  ),
                   borderRadius: BorderRadius.circular(borderRadius - 1.0),
                 ),
                 child: child,
