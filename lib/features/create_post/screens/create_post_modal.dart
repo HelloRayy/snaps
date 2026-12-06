@@ -210,15 +210,32 @@ class _CreatePostModalState extends State<CreatePostModal> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
-                    child: Text(
-                      'Simpan ke draf?',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Simpan sebagai draf?',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.w700,
+                            color: textColor,
+                          ),
+                        ),
+                        const SizedBox(height: 6.0),
+                        Text(
+                          'Postingan yang belum dikirim bisa dilanjutkan nanti.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
@@ -226,6 +243,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
                     icon: LucideIcons.bookmark,
                     label: 'Simpan Draf',
                     value: 'save',
+                    color: AppColors.primary,
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
