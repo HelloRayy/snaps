@@ -24,6 +24,7 @@ class PostCardHeader extends StatelessWidget {
   final ValueChanged<String>? onTopicClick;
   final VoidCallback? onMoreOptionsClick;
   final ValueChanged<MarketPostModel>? onPostClick;
+  final ValueChanged<MarketPostModel>? onPostUpdated;
   final ValueChanged<MarketPostModel>? onDeletePost;
 
   const PostCardHeader({
@@ -36,6 +37,7 @@ class PostCardHeader extends StatelessWidget {
     this.onTopicClick,
     this.onMoreOptionsClick,
     this.onPostClick,
+    this.onPostUpdated,
     this.onDeletePost,
   });
 
@@ -58,9 +60,18 @@ class PostCardHeader extends StatelessWidget {
       isOwner: isOwner,
       isAdmin: isAdmin,
       position: tapPosition,
-      onToggleSave: () {
-        final updated = item.copyWith(isSaved: !item.isSaved);
-        onPostClick?.call(updated);
+      onToggleSave: () async {
+        final nextSaved = !item.isSaved;
+        await SupabaseService.instance.togglePostBookmark(item.id, item.isSaved);
+        final updated = item.copyWith(isSaved: nextSaved);
+        onPostUpdated?.call(updated);
+        if (context.mounted) {
+          SnapsToast.success(
+            context,
+            nextSaved ? 'Disimpan ke bookmark' : 'Dihapus dari bookmark',
+            hasBottomNav: !isDetail,
+          );
+        }
       },
       onDeletePost: () async {
         final confirmed = await DeletePostBottomSheet.show(
@@ -72,11 +83,11 @@ class PostCardHeader extends StatelessWidget {
           onDeletePost?.call(item);
         }
       },
-      onClosePoll: () {
-        SupabaseService.instance.closePoll(item.id);
+      onClosePoll: () async {
+        await SupabaseService.instance.closePoll(item.id);
         if (item.poll != null) {
           final updated = item.copyWith(poll: item.poll!.copyWith(isClosed: true));
-          onPostClick?.call(updated);
+          onPostUpdated?.call(updated);
         }
       },
       onToggleProductAvailability: () async {
@@ -87,12 +98,22 @@ class PostCardHeader extends StatelessWidget {
           if (soldResult == null || !context.mounted) return;
         }
         final newStock = markingSold ? 0 : 1;
-        await SupabaseService.instance.updatePostStock(
+        final ok = await SupabaseService.instance.updatePostStock(
           item.id,
           newStock,
           soldToUserId: soldResult?.userId,
           soldToName: soldResult?.displayName,
         );
+        if (!ok) {
+          if (context.mounted) {
+            SnapsToast.error(
+              context,
+              'Gagal memperbarui status produk',
+              hasBottomNav: !isDetail,
+            );
+          }
+          return;
+        }
         final updated = markingSold
             ? item.copyWith(
                 stock: 0,
@@ -100,12 +121,12 @@ class PostCardHeader extends StatelessWidget {
                 soldToName: soldResult?.displayName,
               )
             : item.copyWith(stock: 1, clearSoldTo: true);
-        onPostClick?.call(updated);
+        onPostUpdated?.call(updated);
         if (context.mounted) {
           SnapsToast.success(
             context,
             markingSold ? 'Produk ditandai terjual' : 'Produk ditandai tersedia',
-            hasBottomNav: true,
+            hasBottomNav: !isDetail,
           );
         }
       },

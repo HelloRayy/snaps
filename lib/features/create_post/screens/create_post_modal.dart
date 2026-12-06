@@ -13,6 +13,7 @@ import 'package:snapan_market/features/create_post/components/create_post_image_
 import 'package:snapan_market/features/create_post/components/create_post_main_input_block.dart';
 import 'package:snapan_market/features/create_post/components/create_post_media_preview.dart';
 import 'package:snapan_market/features/create_post/models/create_post_types.dart';
+import 'package:snapan_market/features/create_post/services/post_draft_service.dart';
 
 /// Full-Page Screen for Creating Threads & Selling Products (<250 lines orchestrator).
 class CreatePostModal extends StatefulWidget {
@@ -116,7 +117,87 @@ class _CreatePostModalState extends State<CreatePostModal> {
       _captionController.addListener(_checkSellingIntent);
     }
     _captionController.addListener(() => setState(() {}));
+    _restoreDraftIfAvailable();
+  }
 
+  Future<void> _restoreDraftIfAvailable() async {
+    final draft = await PostDraftService.loadDraft();
+    if (draft == null || !mounted) return;
+    setState(() {
+      if (draft.caption.isNotEmpty) {
+        _captionController.text = draft.caption;
+      }
+      if (draft.price.isNotEmpty) {
+        _priceController.text = draft.price;
+      }
+      if (draft.imagePaths.isNotEmpty) {
+        _selectedImages
+          ..clear()
+          ..addAll(draft.imagePaths);
+      }
+      if (draft.isProduct && AppConstants.enableCommerceMode) {
+        _postMode = PostMode.product;
+      }
+    });
+  }
+
+  bool get _hasUnsavedContent =>
+      _captionController.text.trim().isNotEmpty ||
+      _selectedImages.isNotEmpty ||
+      _priceController.text.trim().isNotEmpty;
+
+  Future<void> _handleClose() async {
+    if (_isSubmitting) return;
+    if (!_hasUnsavedContent) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Simpan sebagai draf?'),
+        content: const Text(
+          'Postingan yang belum dikirim bisa disimpan ke draf dan dilanjutkan nanti.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('discard'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: const Text('Buang'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('cancel'),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop('save'),
+            child: const Text('Simpan Draf'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (action == 'discard') {
+      await PostDraftService.clearDraft();
+      if (mounted) Navigator.of(context).pop();
+    } else if (action == 'save') {
+      await PostDraftService.saveDraft(
+        PostDraftData(
+          caption: _captionController.text,
+          topic: _selectedTopic?.name,
+          isProduct: _postMode == PostMode.product,
+          price: _priceController.text,
+          codLocation: _selectedLocation?.name,
+          imagePaths: List<String>.from(_selectedImages),
+        ),
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+        SnapsToast.success(context, 'Draf disimpan', hasBottomNav: true);
+      }
+    }
   }
 
   void _initMascotFlair() {
@@ -330,6 +411,8 @@ class _CreatePostModalState extends State<CreatePostModal> {
     if (mounted) {
       setState(() => _isSubmitting = false);
       if (success) {
+        await PostDraftService.clearDraft();
+        if (!mounted) return;
         Navigator.of(context).pop();
         SnapsToast.success(
           context,
@@ -348,7 +431,12 @@ class _CreatePostModalState extends State<CreatePostModal> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleClose();
+      },
+      child: GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
@@ -360,7 +448,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
             children: [
               CreatePostHeaderBar(
                 postMode: _postMode,
-                onCancel: () => Navigator.of(context).pop(),
+                onCancel: _handleClose,
                 onDraftsTap: () {},
                 onMoreOptionsTap: () {},
               ),
@@ -463,6 +551,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

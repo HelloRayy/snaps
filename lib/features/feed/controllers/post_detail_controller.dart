@@ -171,24 +171,12 @@ class PostDetailController extends ChangeNotifier {
       final isNowSuspended = await SuspensionService.instance.checkStatus();
       if (isNowSuspended) return false;
 
-      final user = SupabaseService.instance.currentUser;
-      final fallbackComment = PostCommentModel(
-        id: 'comment-local-${DateTime.now().millisecondsSinceEpoch}',
-        postId: post.id,
-        user: CommentUserModel(
-          id: user?.id ?? 'user-current',
-          name: 'Akun Anda',
-          avatar: '',
-        ),
-        content: content.trim(),
-        images: uploadedImages,
-        timestamp: 'Baru saja',
-      );
-
-      comments.insert(0, fallbackComment);
-      replyToUser = null;
-      replyToCommentId = null;
-      notifyListeners();
+      if (context.mounted) {
+        SnapsToast.error(
+          context,
+          'Gagal mengirim komentar. Periksa koneksi dan coba lagi.',
+        );
+      }
       return false;
     }
   }

@@ -23,8 +23,9 @@ class CommentInputBar extends StatefulWidget {
   final String? replyToUser;
   final String? targetAuthor;
   final String? userAvatar;
-  final ValueChanged<String> onSubmitComment;
-  final void Function(String text, List<String> images)? onSubmitCommentWithMedia;
+  final Future<bool> Function(String text) onSubmitComment;
+  final Future<bool> Function(String text, List<String> images)?
+      onSubmitCommentWithMedia;
   final VoidCallback? onCancelReply;
   final ValueChanged<String>? onDraftChange;
 
@@ -160,7 +161,10 @@ class _CommentInputBarState extends State<CommentInputBar> {
   }
 
 
-  void _handleSubmit() {
+  bool _isSubmitting = false;
+
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
     var text = _textController.text.trim();
     if (widget.replyToUser != null) {
       final clean = _cleanUsername(widget.replyToUser!);
@@ -171,19 +175,29 @@ class _CommentInputBarState extends State<CommentInputBar> {
     }
     if (text.isEmpty && _attachedImages.isEmpty) return;
 
+    setState(() => _isSubmitting = true);
     final imagesToSend = List<String>.from(_attachedImages);
-    if (widget.onSubmitCommentWithMedia != null) {
-      widget.onSubmitCommentWithMedia!(text, imagesToSend);
-    } else {
-      widget.onSubmitComment(text);
+    bool success = false;
+    try {
+      if (widget.onSubmitCommentWithMedia != null) {
+        success = await widget.onSubmitCommentWithMedia!(text, imagesToSend);
+      } else {
+        success = await widget.onSubmitComment(text);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
     }
 
-    _textController.clear();
-    setState(() {
-      _attachedImages.clear();
-      _activeMentionToken = null;
-    });
-    _focusNode.unfocus();
+    if (success && mounted) {
+      _textController.clear();
+      setState(() {
+        _attachedImages.clear();
+        _activeMentionToken = null;
+      });
+      _focusNode.unfocus();
+    }
   }
 
   @override
