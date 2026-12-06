@@ -152,7 +152,7 @@ class _CreatePostModalState extends State<CreatePostModal> {
 
     final action = await showDialog<String>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.14),
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
