@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
 class SnapsGlassTabOption<T> {
@@ -185,35 +186,41 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                                 ),
                                 boxShadow: const [
                                   BoxShadow(
-                                    color: Color(0x283D38F5),
-                                    blurRadius: 10.0,
-                                    offset: Offset(0, 2),
+                                    color: Color(0x0F000000),
+                                    blurRadius: 4.0,
+                                    offset: Offset(0, 1),
                                   ),
                                 ],
                               )
                             : null,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          height: i == _selectedIndex ? _itemHeight - 2.0 : _itemHeight,
-                          padding: _itemPadding,
-                          decoration: BoxDecoration(
-                            gradient: i == _selectedIndex
-                                ? const LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Color(0xFF4F46E5),
-                                      AppColors.primary,
-                                    ],
-                                  )
-                                : null,
-                            borderRadius: BorderRadius.circular(999.0),
-                          ),
-                          child: _buildLabelContent(
-                            widget.options[i],
-                            i == _selectedIndex ? activeTextColor : inactiveTextColor,
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(999.0),
+                          child: i == _selectedIndex
+                              ? LiquidGlassLens(
+                                  style: LiquidGlassStyle(
+                                    refractionIndex: 1.15,
+                                    refractionWidth: 14.0,
+                                    magnification: 1.05,
+                                    blur: 10.0,
+                                    color: AppColors.primary.withValues(alpha: 0.86),
+                                  ),
+                                  child: Container(
+                                    height: _itemHeight - 2.0,
+                                    padding: _itemPadding,
+                                    child: _buildLabelContent(
+                                      widget.options[i],
+                                      activeTextColor,
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  height: _itemHeight,
+                                  padding: _itemPadding,
+                                  child: _buildLabelContent(
+                                    widget.options[i],
+                                    inactiveTextColor,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -262,28 +269,23 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                         ),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x283D38F5),
-                            blurRadius: 10.0,
-                            offset: Offset(0, 2),
+                            color: Color(0x0F000000),
+                            blurRadius: 4.0,
+                            offset: Offset(0, 1),
                           ),
                         ],
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999.0),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: _isDragging
-                                ? [
-                                    const Color(0xFF4F46E5).withValues(alpha: 0.85),
-                                    AppColors.primary.withValues(alpha: 0.75),
-                                  ]
-                                : const [
-                                    Color(0xFF4F46E5),
-                                    AppColors.primary,
-                                  ],
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(999.0),
+                        child: LiquidGlassLens(
+                          style: LiquidGlassStyle(
+                            refractionIndex: 1.15,
+                            refractionWidth: 14.0,
+                            magnification: 1.05,
+                            blur: 10.0,
+                            color: AppColors.primary.withValues(alpha: _isDragging ? 0.72 : 0.88),
                           ),
+                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),
