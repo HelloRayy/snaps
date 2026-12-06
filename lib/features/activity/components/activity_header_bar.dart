@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:snapan_market/core/components/snaps_glass_tabs.dart';
 import 'package:flutter/services.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -93,31 +94,18 @@ class ActivityHeaderBar extends StatelessWidget {
             const SizedBox(height: 12.0),
           ],
 
-          // Category Chips: 3 Focused Tabs (left-aligned matching Messages filter pills)
+          // Category Chips: 3 Focused Tabs (GlassTabs 1:1)
           Align(
             alignment: Alignment.centerLeft,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: [
-                  _ActivityFilterChip(
-                    label: 'Semua',
-                    isActive: activeTabIndex == 0,
-                    onTap: () => onTabChanged(0),
-                  ),
-                  _ActivityFilterChip(
-                    label: 'Balasan',
-                    isActive: activeTabIndex == 1,
-                    onTap: () => onTabChanged(1),
-                  ),
-                  _ActivityFilterChip(
-                    label: 'Pengumuman',
-                    isActive: activeTabIndex == 2,
-                    onTap: () => onTabChanged(2),
-                  ),
-                ],
-              ),
+            child: SnapsGlassTabs<int>(
+              size: SnapsGlassTabsSize.md,
+              value: activeTabIndex,
+              onValueChange: onTabChanged,
+              options: const [
+                SnapsGlassTabOption(value: 0, label: 'Semua'),
+                SnapsGlassTabOption(value: 1, label: 'Balasan'),
+                SnapsGlassTabOption(value: 2, label: 'Pengumuman'),
+              ],
             ),
           ),
         ],
