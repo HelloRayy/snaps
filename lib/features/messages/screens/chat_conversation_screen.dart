@@ -728,6 +728,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       ),
                     ],
                     ),
+              ),
             ),
             ChatComposerBar(
               initialText: null,
