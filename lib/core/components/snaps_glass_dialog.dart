@@ -56,8 +56,8 @@ class SnapsGlassDialog extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF1E1E1E).withValues(alpha: 0.82)
-                      : Colors.white.withValues(alpha: 0.88),
+                      ? const Color(0xFF1E1E1E).withValues(alpha: 0.52)
+                      : Colors.white.withValues(alpha: 0.58),
                   borderRadius: BorderRadius.circular(borderRadius - 1.0),
                 ),
                 child: child,
