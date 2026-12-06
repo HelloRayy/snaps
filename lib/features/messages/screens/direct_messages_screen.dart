@@ -168,31 +168,75 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
           child: Column(
             children: [
               if (widget.showAppBar)
-                GlassToolbarTop(
-                  leadingText: (widget.showBackButton || widget.onBack != null) ? 'Kembali' : 'Edit',
-                  leadingTooltip: (widget.showBackButton || widget.onBack != null) ? 'Kembali' : 'Edit Obrolan',
-                  onLeadingTap: () {
-                    if (widget.onBack != null) {
-                      widget.onBack!();
-                    } else if (widget.showBackButton) {
-                      Navigator.of(context).pop();
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Mode edit obrolan aktif'),
-                          behavior: SnackBarBehavior.floating,
-                          duration: Duration(seconds: 2),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 16.0, 10.0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          if (widget.onBack != null) {
+                            widget.onBack!();
+                          } else if (widget.showBackButton) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        icon: Icon(
+                          CupertinoIcons.back,
+                          size: 22.0,
+                          color: isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
-                      );
-                    }
-                  },
-                  title: 'Chat',
-                  showVerifiedBadge: false,
-                  trailingText: 'Cari',
-                  trailingTooltip: 'Cari pesan',
-                  onTrailingTap: () => setState(() => _showSearchBar = !_showSearchBar),
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 38.0,
+                          decoration: BoxDecoration(
+                            color: searchBg,
+                            borderRadius: BorderRadius.circular(19.0),
+                            border: Border.all(color: searchBorder, width: 0.8),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                          child: Row(
+                            children: [
+                              Icon(CupertinoIcons.search, size: 18.0, color: searchIconColor),
+                              const SizedBox(width: 8.0),
+                              Expanded(
+                                child: TextField(
+                                  controller: _searchController,
+                                  style: TextStyle(
+                                    fontFamily: 'SFPro',
+                                    fontSize: 13.5,
+                                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Cari obrolan atau produk...',
+                                    hintStyle: TextStyle(
+                                      fontFamily: 'SFPro',
+                                      fontSize: 13.5,
+                                      color: searchIconColor,
+                                    ),
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                  onChanged: (val) => setState(() => _searchQuery = val),
+                                ),
+                              ),
+                              if (_searchQuery.isNotEmpty)
+                                GestureDetector(
+                                  onTap: () {
+                                    _searchController.clear();
+                                    setState(() => _searchQuery = '');
+                                  },
+                                  child: Icon(CupertinoIcons.clear_circled_solid, size: 16.0, color: searchIconColor),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              if (_showSearchBar || _searchQuery.isNotEmpty || !widget.showAppBar)
+              if (!widget.showAppBar)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 10.0),
                   child: Container(
