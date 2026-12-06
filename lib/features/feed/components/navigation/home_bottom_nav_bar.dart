@@ -120,15 +120,16 @@ class HomeBottomNavBar extends StatelessWidget {
                 ),
               ],
             ),
-            child: LiquidGlassLens(
-              style: LiquidGlassStyle(
-                shape: RoundedRectangleShape(cornerRadius: 30.0),
-                refractionIndex: 1.15,
-                refractionWidth: 16.0,
-                magnification: 1.04,
-                blur: 14.0,
-              ),
-              child: Container(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30.0),
+              child: LiquidGlassLens(
+                style: const LiquidGlassStyle(
+                  refractionIndex: 1.15,
+                  refractionWidth: 16.0,
+                  magnification: 1.04,
+                  blur: 14.0,
+                ),
+                child: Container(
                 height: 60.0,
                 padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                 decoration: BoxDecoration(
@@ -269,6 +270,7 @@ class HomeBottomNavBar extends StatelessWidget {
             ),
           ),
         ),
+      ),
     );
   }
 }
