@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 import 'package:snapan_market/features/feed/components/navigation/nav_glyphs/home_nav_glyph.dart';
 import 'package:snapan_market/features/feed/components/navigation/nav_glyphs/paper_plane_nav_glyph.dart';
@@ -119,29 +120,30 @@ class HomeBottomNavBar extends StatelessWidget {
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(30.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
-                child: Container(
-                  height: 60.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: isDark
-                          ? [
-                              Colors.white.withValues(alpha: 0.16),
-                              Colors.white.withValues(alpha: 0.05),
-                            ]
-                          : [
-                              Colors.white.withValues(alpha: 0.42),
-                              Colors.white.withValues(alpha: 0.18),
-                            ],
-                    ),
-                    borderRadius: BorderRadius.circular(30.0),
+            child: LiquidGlassLens(
+              shape: RoundedRectangleShape(cornerRadius: 30.0),
+              distortion: 0.22,
+              distortionWidth: 32.0,
+              magnification: 1.04,
+              child: Container(
+                height: 60.0,
+                padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isDark
+                        ? [
+                            Colors.white.withValues(alpha: 0.14),
+                            Colors.white.withValues(alpha: 0.04),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.36),
+                            Colors.white.withValues(alpha: 0.14),
+                          ],
                   ),
+                  borderRadius: BorderRadius.circular(30.0),
+                ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final double tabWidth = constraints.maxWidth / 4.0;
