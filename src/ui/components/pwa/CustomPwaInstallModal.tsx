@@ -26,7 +26,7 @@ export const CustomPwaInstallModal: React.FC<CustomPwaInstallModalProps> = ({
     versionCode: 8,
     title: 'Snaps Beta Release',
     changelog: 'Stabilitas feed, performa COD campus meeting point, dan optimasi chat realtime.',
-    downloadUrl: 'https://github.com/HelloRayy/snaps/releases/latest/download/app-release.apk',
+    downloadUrl: 'https://github.com/HelloRayy/snaps_download/releases/latest/download/app-release.apk',
   });
   const [loadingRelease, setLoadingRelease] = useState(false);
 
@@ -51,7 +51,7 @@ export const CustomPwaInstallModal: React.FC<CustomPwaInstallModalProps> = ({
             versionCode: row.version_code || 8,
             title: row.title || 'Snaps Beta Release',
             changelog: row.changelog || 'Peningkatan performa dan penambahan fitur terbaru.',
-            downloadUrl: row.download_url || 'https://github.com/HelloRayy/snaps/releases/latest/download/app-release.apk',
+            downloadUrl: row.download_url || 'https://github.com/HelloRayy/snaps_download/releases/latest/download/app-release.apk',
           });
         }
       } catch (e) {
@@ -144,7 +144,7 @@ export const CustomPwaInstallModal: React.FC<CustomPwaInstallModalProps> = ({
         {/* Primary Download CTA Button (Permanent Latest Release) */}
         <div className="space-y-2 pt-1">
           <a
-            href="https://github.com/HelloRayy/snaps/releases/latest/download/app-release.apk"
+            href="https://github.com/HelloRayy/snaps_download/releases/latest/download/app-release.apk"
             target="_blank"
             rel="noopener noreferrer"
             download="app-release.apk"
