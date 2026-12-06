@@ -28,7 +28,6 @@ class DirectMessagesFilterTabs extends StatelessWidget {
 
     final tabs = [
       (key: 'inbox', label: 'Obrolan', count: null),
-      (key: 'requests', label: 'Pembeli', count: buyerUnreadCount > 0 ? buyerUnreadCount : null),
       (key: 'unread', label: 'Belum Dibaca', count: totalUnreadCount > 0 ? totalUnreadCount : null),
     ];
 

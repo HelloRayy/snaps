@@ -78,7 +78,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         widget.conversation.productId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_hasSentProductCard) {
-          _handleSendMessage('');
+          _hasSentProductCard = true;
+          _handleSendMessage('', includeProduct: true);
         }
       });
     }
@@ -278,9 +279,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     }
   }
 
-  void _handleSendMessage(String text) {
-    final shouldSendProduct = !_hasSentProductCard;
-    _hasSentProductCard = true;
+  void _handleSendMessage(String text, {bool includeProduct = false}) {
     final replyId = _replyingTo?.id;
     if (_replyingTo != null) {
       setState(() => _replyingTo = null);
@@ -289,7 +288,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       conversationId: _activeConvId,
       text: text,
       conversation: _currentConversation,
-      includeProductId: shouldSendProduct,
+      includeProductId: includeProduct,
       replyToMessageId: replyId,
     );
     _scrollToBottom();
@@ -355,7 +354,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         conversationId: _activeConvId,
         text: text,
         conversation: _currentConversation,
-        includeProductId: shouldSendProduct,
+        includeProductId: false,
         mediaUrls: uploadedUrls,
         existingTempId: tempMsg.id,
         replyToMessageId: replyId,
