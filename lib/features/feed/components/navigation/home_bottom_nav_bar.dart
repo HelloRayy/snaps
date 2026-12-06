@@ -92,31 +92,21 @@ class HomeBottomNavBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 360.0),
           child: Container(
             height: 62.0,
-            padding: const EdgeInsets.all(1.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [
-                        Colors.white.withValues(alpha: 0.32),
-                        Colors.white.withValues(alpha: 0.06),
-                        Colors.white.withValues(alpha: 0.16),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.90),
-                        Colors.white.withValues(alpha: 0.35),
-                        const Color(0xFFCBD5E1).withValues(alpha: 0.55),
-                      ],
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.18)
+                    : Colors.black.withValues(alpha: 0.08),
+                width: 0.8,
               ),
               boxShadow: [
                 BoxShadow(
                   color: isDark
-                      ? Colors.black.withValues(alpha: 0.42)
-                      : Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 24.0,
-                  offset: const Offset(0, 8),
+                      ? Colors.black.withValues(alpha: 0.35)
+                      : Colors.black.withValues(alpha: 0.07),
+                  blurRadius: 18.0,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
@@ -138,12 +128,12 @@ class HomeBottomNavBar extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: isDark
                         ? [
-                            Colors.white.withValues(alpha: 0.14),
-                            Colors.white.withValues(alpha: 0.04),
+                            const Color(0xFF18181B).withValues(alpha: 0.68),
+                            const Color(0xFF18181B).withValues(alpha: 0.48),
                           ]
                         : [
-                            Colors.white.withValues(alpha: 0.36),
-                            Colors.white.withValues(alpha: 0.14),
+                            Colors.white.withValues(alpha: 0.72),
+                            Colors.white.withValues(alpha: 0.50),
                           ],
                   ),
                   borderRadius: BorderRadius.circular(30.0),
@@ -174,33 +164,16 @@ class HomeBottomNavBar extends StatelessWidget {
                               height: 50.0,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: isDark
-                                        ? [
-                                            Colors.white.withValues(alpha: 0.24),
-                                            Colors.white.withValues(alpha: 0.10),
-                                          ]
-                                        : [
-                                            Colors.white.withValues(alpha: 0.85),
-                                            Colors.white.withValues(alpha: 0.48),
-                                          ],
-                                  ),
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.16)
+                                      : AppColors.primary.withValues(alpha: 0.11),
                                   borderRadius: BorderRadius.circular(25.0),
                                   border: Border.all(
                                     color: isDark
-                                        ? Colors.white.withValues(alpha: 0.28)
-                                        : Colors.white.withValues(alpha: 0.92),
+                                        ? Colors.white.withValues(alpha: 0.22)
+                                        : AppColors.primary.withValues(alpha: 0.16),
                                     width: 0.8,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                                      blurRadius: 10.0,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),

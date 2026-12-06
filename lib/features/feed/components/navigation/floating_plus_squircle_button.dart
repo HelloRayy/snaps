@@ -46,50 +46,33 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
           child: Container(
             width: 60.0,
             height: 44.0,
-            padding: const EdgeInsets.all(1.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16.0),
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
                 colors: [
-                  Colors.white.withValues(alpha: 0.72),
-                  Colors.white.withValues(alpha: 0.14),
-                  primaryBase.withValues(alpha: 0.65),
+                  primaryTop.withValues(alpha: 0.95),
+                  primaryBase.withValues(alpha: 0.92),
                 ],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.24),
+                width: 0.8,
               ),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x1A000000),
-                  blurRadius: 8.0,
-                  offset: Offset(0, 2),
+                  color: Color(0x1F000000),
+                  blurRadius: 10.0,
+                  offset: Offset(0, 3),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(15.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15.0),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        primaryTop.withValues(alpha: 0.84),
-                        primaryBase.withValues(alpha: 0.70),
-                      ],
-                    ),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      CupertinoIcons.plus,
-                      color: Colors.white,
-                      size: 26.0,
-                    ),
-                  ),
-                ),
+            child: const Center(
+              child: Icon(
+                CupertinoIcons.plus,
+                color: Colors.white,
+                size: 26.0,
               ),
             ),
           ),
