@@ -159,32 +159,28 @@ class _CreatePostModalState extends State<CreatePostModal> {
         final dividerColor = isDark ? const Color(0xFF2E2E2E) : const Color(0xFFF1F5F9);
 
         Widget buildItem({
-          required IconData icon,
           required String label,
           required String value,
           Color? color,
+          FontWeight fontWeight = FontWeight.w500,
           BorderRadius? radius,
         }) {
           final itemColor = color ?? textColor;
           return InkWell(
             onTap: () => Navigator.of(ctx).pop(value),
             borderRadius: radius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 18.0, color: itemColor),
-                  const SizedBox(width: 8.0),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w500,
-                      color: itemColor,
-                    ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48.0,
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: fontWeight,
+                    color: itemColor,
                   ),
-                ],
+                ),
               ),
             ),
           );
@@ -240,21 +236,18 @@ class _CreatePostModalState extends State<CreatePostModal> {
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
-                    icon: LucideIcons.bookmark,
-                    label: 'Simpan Draf',
+                    label: 'Simpan',
                     value: 'save',
-                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
-                    icon: LucideIcons.trash2,
-                    label: 'Buang Postingan',
+                    label: 'Jangan simpan',
                     value: 'discard',
                     color: const Color(0xFFEF4444),
                   ),
                   Divider(height: 1.0, thickness: 1.0, color: dividerColor),
                   buildItem(
-                    icon: LucideIcons.x,
                     label: 'Batal',
                     value: 'cancel',
                     radius: const BorderRadius.vertical(bottom: Radius.circular(18.0)),
