@@ -148,29 +148,130 @@ class _CreatePostModalState extends State<CreatePostModal> {
       return;
     }
 
-    final action = await showDialog<String>(
+    final action = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Simpan sebagai draf?'),
-        content: const Text(
-          'Postingan yang belum dikirim bisa disimpan ke draf dan dilanjutkan nanti.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('discard'),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Buang'),
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final bgColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
+        final cardColor = isDark ? const Color(0xFF262626) : const Color(0xFFF3F4F6);
+        final textColor = isDark ? Colors.white : const Color(0xFF111827);
+        final mutedColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+        final dividerColor = isDark ? const Color(0xFF333333) : const Color(0xFFE5E7EB);
+
+        return Container(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('cancel'),
-            child: const Text('Batal'),
+          padding: EdgeInsets.fromLTRB(
+            16.0,
+            10.0,
+            16.0,
+            MediaQuery.of(ctx).padding.bottom + 16.0,
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop('save'),
-            child: const Text('Simpan Draf'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36.0,
+                height: 4.0,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF404040) : const Color(0xFFD1D5DB),
+                  borderRadius: BorderRadius.circular(2.0),
+                ),
+              ),
+              const SizedBox(height: 16.0),
+              Text(
+                'Simpan sebagai draf?',
+                style: TextStyle(
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
+              const SizedBox(height: 4.0),
+              Text(
+                'Postingan yang belum dikirim bisa dilanjutkan nanti.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13.0, color: mutedColor),
+              ),
+              const SizedBox(height: 16.0),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.of(ctx).pop('save'),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(16.0)),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 50.0,
+                        child: Center(
+                          child: Text(
+                            'Simpan Draf',
+                            style: TextStyle(
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Divider(height: 1.0, thickness: 1.0, color: dividerColor),
+                    InkWell(
+                      onTap: () => Navigator.of(ctx).pop('discard'),
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16.0)),
+                      child: const SizedBox(
+                        width: double.infinity,
+                        height: 50.0,
+                        child: Center(
+                          child: Text(
+                            'Buang',
+                            style: TextStyle(
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFEF4444),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10.0),
+              InkWell(
+                onTap: () => Navigator.of(ctx).pop('cancel'),
+                borderRadius: BorderRadius.circular(16.0),
+                child: Container(
+                  width: double.infinity,
+                  height: 50.0,
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  child: Center(
+                    child: Text(
+                      'Batal',
+                      style: TextStyle(
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
 
     if (!mounted) return;
