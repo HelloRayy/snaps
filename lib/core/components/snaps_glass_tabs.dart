@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:snapan_market/core/theme/app_colors.dart';
 
 class SnapsGlassTabOption<T> {
   final T value;
@@ -113,15 +114,20 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
     final trackBg = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.black.withValues(alpha: 0.05);
-    final restingPillBg = isDark ? const Color(0xFF404040) : Colors.white;
-    final activeTextColor = isDark ? Colors.white : const Color(0xFF171717);
-    final inactiveTextColor = isDark ? const Color(0xFFA3A3A3) : const Color(0xFF737373);
+    final activeTextColor = Colors.white;
+    final inactiveTextColor = isDark ? const Color(0xFFA3A3A3) : const Color(0xFF64748B);
 
     return Container(
       padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
         color: trackBg,
         borderRadius: BorderRadius.circular(999.0),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.black.withValues(alpha: 0.06),
+          width: 0.8,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -145,7 +151,6 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
           );
 
           if (!hasBoundedWidth || itemWidth == null) {
-            // Fallback for intrinsic width: use AnimatedContainer per item
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -158,27 +163,58 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                       }
                     },
                     behavior: HitTestBehavior.opaque,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      height: _itemHeight,
-                      padding: _itemPadding,
-                      decoration: BoxDecoration(
-                        color: i == _selectedIndex ? restingPillBg : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999.0),
-                        boxShadow: i == _selectedIndex
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                                  blurRadius: 6.0,
-                                  offset: const Offset(0, 1),
+                    child: AnimatedScale(
+                      scale: i == _selectedIndex ? 1.02 : 1.0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutBack,
+                      child: Container(
+                        padding: i == _selectedIndex ? const EdgeInsets.all(1.0) : EdgeInsets.zero,
+                        decoration: i == _selectedIndex
+                            ? BoxDecoration(
+                                borderRadius: BorderRadius.circular(999.0),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  stops: const [0.0, 0.35, 0.65, 1.0],
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.78),
+                                    Colors.white.withValues(alpha: 0.14),
+                                    Colors.white.withValues(alpha: 0.10),
+                                    Colors.white.withValues(alpha: 0.48),
+                                  ],
                                 ),
-                              ]
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x283D38F5),
+                                    blurRadius: 10.0,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              )
                             : null,
-                      ),
-                      child: _buildLabelContent(
-                        widget.options[i],
-                        i == _selectedIndex ? activeTextColor : inactiveTextColor,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          height: i == _selectedIndex ? _itemHeight - 2.0 : _itemHeight,
+                          padding: _itemPadding,
+                          decoration: BoxDecoration(
+                            gradient: i == _selectedIndex
+                                ? const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFF4F46E5),
+                                      AppColors.primary,
+                                    ],
+                                  )
+                                : null,
+                            borderRadius: BorderRadius.circular(999.0),
+                          ),
+                          child: _buildLabelContent(
+                            widget.options[i],
+                            i == _selectedIndex ? activeTextColor : inactiveTextColor,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -197,7 +233,7 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
             onHorizontalDragCancel: _handleDragEnd,
             child: Stack(
               children: [
-                // Sliding GlassLens
+                // Sliding Liquid Glass Lens (Blue tinted + specular corner rim light)
                 AnimatedPositioned(
                   duration: Duration(milliseconds: _isDragging ? 0 : 240),
                   curve: const Cubic(0.2, 0.9, 0.3, 1.0),
@@ -206,30 +242,49 @@ class _SnapsGlassTabsState<T> extends State<SnapsGlassTabs<T>> {
                   bottom: 0,
                   width: itemWidth,
                   child: AnimatedScale(
-                    scale: _isDragging ? 1.04 : 1.0,
+                    scale: _isDragging ? 1.045 : 1.0,
                     duration: const Duration(milliseconds: 140),
                     curve: Curves.easeOutBack,
                     child: Container(
+                      padding: const EdgeInsets.all(1.0),
                       decoration: BoxDecoration(
-                        color: _isDragging
-                            ? (isDark
-                                ? Colors.white.withValues(alpha: 0.22)
-                                : Colors.white.withValues(alpha: 0.78))
-                            : restingPillBg,
                         borderRadius: BorderRadius.circular(999.0),
-                        border: _isDragging
-                            ? Border.all(
-                                color: Colors.white.withValues(alpha: isDark ? 0.35 : 0.95),
-                                width: 0.8,
-                              )
-                            : null,
-                        boxShadow: [
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          stops: const [0.0, 0.35, 0.65, 1.0],
+                          colors: [
+                            Colors.white.withValues(alpha: 0.78),
+                            Colors.white.withValues(alpha: 0.14),
+                            Colors.white.withValues(alpha: 0.10),
+                            Colors.white.withValues(alpha: 0.48),
+                          ],
+                        ),
+                        boxShadow: const [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                            blurRadius: _isDragging ? 10.0 : 6.0,
-                            offset: const Offset(0, 1),
+                            color: Color(0x283D38F5),
+                            blurRadius: 10.0,
+                            offset: Offset(0, 2),
                           ),
                         ],
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999.0),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: _isDragging
+                                ? [
+                                    const Color(0xFF4F46E5).withValues(alpha: 0.85),
+                                    AppColors.primary.withValues(alpha: 0.75),
+                                  ]
+                                : const [
+                                    Color(0xFF4F46E5),
+                                    AppColors.primary,
+                                  ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
