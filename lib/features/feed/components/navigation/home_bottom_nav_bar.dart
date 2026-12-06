@@ -78,7 +78,7 @@ class HomeBottomNavBar extends StatelessWidget {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = isDark ? Colors.white : AppColors.primary;
-    final inactiveColor = isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B);
+    final inactiveColor = isDark ? const Color(0xCCFFFFFF) : const Color(0xFF1E293B);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -117,10 +117,10 @@ class HomeBottomNavBar extends StatelessWidget {
                   shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 30),
                   specular: LiquidGlassLight.specular(thickness: 4.5, angle: 39),
                   glow: LiquidGlassLight.glow(angle: 129),
-                  refractionIndex: 1.18,
-                  refractionWidth: 22.0,
-                  magnification: 1.06,
-                  blur: 6.0,
+                  refractionIndex: 1.16,
+                  refractionWidth: 20.0,
+                  magnification: 1.05,
+                  blur: 10.0,
                 ),
                 child: Container(
                 height: 60.0,
@@ -131,12 +131,12 @@ class HomeBottomNavBar extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: isDark
                         ? [
-                            Colors.white.withValues(alpha: 0.14),
-                            Colors.white.withValues(alpha: 0.04),
+                            Colors.white.withValues(alpha: 0.16),
+                            Colors.white.withValues(alpha: 0.06),
                           ]
                         : [
-                            Colors.white.withValues(alpha: 0.18),
-                            Colors.white.withValues(alpha: 0.06),
+                            Colors.white.withValues(alpha: 0.28),
+                            Colors.white.withValues(alpha: 0.14),
                           ],
                   ),
                   borderRadius: BorderRadius.circular(30.0),
@@ -276,7 +276,7 @@ class _DockTabItemState extends State<_DockTabItem> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = isDark ? Colors.white : AppColors.primary;
-    final inactiveColor = isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B);
+    final inactiveColor = isDark ? const Color(0xCCFFFFFF) : const Color(0xFF1E293B);
 
     return Expanded(
       child: GestureDetector(

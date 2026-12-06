@@ -1,7 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
 /// Floating Plus Rectangle Button
 /// Sliced from the user's layout sketch:
@@ -43,36 +43,29 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
           scale: _isPressed ? 0.94 : 1.0,
           duration: const Duration(milliseconds: 80),
           curve: Curves.easeOutCubic,
-          child: Container(
-            width: 60.0,
-            height: 44.0,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16.0),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  primaryTop.withValues(alpha: 0.95),
-                  primaryBase.withValues(alpha: 0.92),
-                ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16.0),
+            child: LiquidGlassLens(
+              style: LiquidGlassStyle(
+                shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 16),
+                specular: const LiquidGlassLight.specular(thickness: 3.5, angle: 39),
+                glow: const LiquidGlassLight.glow(angle: 129),
+                refractionIndex: 1.15,
+                refractionWidth: 16.0,
+                magnification: 1.05,
+                blur: 8.0,
+                color: primaryBase.withValues(alpha: 0.72),
               ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.24),
-                width: 0.8,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1F000000),
-                  blurRadius: 10.0,
-                  offset: Offset(0, 3),
+              child: const SizedBox(
+                width: 60.0,
+                height: 44.0,
+                child: Center(
+                  child: Icon(
+                    CupertinoIcons.plus,
+                    color: Colors.white,
+                    size: 26.0,
+                  ),
                 ),
-              ],
-            ),
-            child: const Center(
-              child: Icon(
-                CupertinoIcons.plus,
-                color: Colors.white,
-                size: 26.0,
               ),
             ),
           ),
