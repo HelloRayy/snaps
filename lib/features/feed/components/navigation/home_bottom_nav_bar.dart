@@ -122,7 +122,7 @@ class HomeBottomNavBar extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(30.0),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 28.0, sigmaY: 28.0),
+                filter: ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
                 child: Container(
                   height: 60.0,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
@@ -132,12 +132,12 @@ class HomeBottomNavBar extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: isDark
                           ? [
-                              Colors.white.withValues(alpha: 0.14),
-                              Colors.white.withValues(alpha: 0.06),
+                              Colors.white.withValues(alpha: 0.16),
+                              Colors.white.withValues(alpha: 0.05),
                             ]
                           : [
-                              Colors.white.withValues(alpha: 0.76),
-                              Colors.white.withValues(alpha: 0.52),
+                              Colors.white.withValues(alpha: 0.42),
+                              Colors.white.withValues(alpha: 0.18),
                             ],
                     ),
                     borderRadius: BorderRadius.circular(30.0),
