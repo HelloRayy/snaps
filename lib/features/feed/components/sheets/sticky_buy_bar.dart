@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:flutter/services.dart';
 import 'package:snapan_market/core/theme/tactile_shadows.dart';
 import 'package:snapan_market/core/utils/formatters.dart';
@@ -43,25 +44,19 @@ class StickyBuyBar extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(32.0),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
-            child: Container(
+          child: LiquidGlassLens(
+            style: LiquidGlassStyle(
+              shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 32),
+              specular: const LiquidGlassLight.specular(thickness: 4.0, angle: 39),
+              glow: const LiquidGlassLight.glow(angle: 129),
+              refractionIndex: 1.15,
+              refractionWidth: 18.0,
+              magnification: 1.04,
+              blur: 10.0,
+              color: Colors.white.withValues(alpha: 0.45),
+            ),
+            child: Padding(
               padding: const EdgeInsets.all(6.0),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(32.0),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.75),
-                    Colors.white.withValues(alpha: 0.48),
-                  ],
-                ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.90),
-                  width: 1.2,
-                ),
-              ),
               child: Row(
                 children: [
                   // Left Secondary Button: "Tanya Penjual" (Chat icon)

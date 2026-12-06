@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:snapan_market/core/utils/formatters.dart';
 import 'package:snapan_market/features/feed/components/post_card/market_feed_icons.dart';
 import 'package:snapan_market/features/feed/models/market_post_model.dart';
@@ -60,8 +61,15 @@ class LightboxActionBar extends StatelessWidget {
       child: Center(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30.0),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+          child: LiquidGlassLens(
+            style: const LiquidGlassStyle(
+              shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 24),
+              specular: LiquidGlassLight.specular(thickness: 3.0, angle: 39),
+              glow: LiquidGlassLight.glow(angle: 129),
+              refractionIndex: 1.12,
+              refractionWidth: 14.0,
+              blur: 10.0,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
               decoration: BoxDecoration(

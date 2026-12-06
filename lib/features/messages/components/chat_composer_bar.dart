@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/services/snaps_asset_picker.dart';
@@ -176,22 +177,21 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16.0),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
-                  child: Container(
+                child: LiquidGlassLens(
+                  style: LiquidGlassStyle(
+                    shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 16),
+                    specular: const LiquidGlassLight.specular(thickness: 3.2, angle: 39),
+                    glow: const LiquidGlassLight.glow(angle: 129),
+                    refractionIndex: 1.12,
+                    refractionWidth: 14.0,
+                    magnification: 1.03,
+                    blur: 12.0,
+                    color: isDark
+                        ? AppColors.darkSurfaceElevated.withValues(alpha: 0.68)
+                        : Colors.white.withValues(alpha: 0.68),
+                  ),
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16.0),
-                      color: isDark
-                          ? AppColors.darkSurfaceElevated.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.85),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.white.withValues(alpha: 0.90),
-                        width: 1.2,
-                      ),
-                    ),
                     child: Row(
                       children: [
                         Container(

@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:flutter/services.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -323,31 +324,22 @@ class _GlassActionsPill extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(19.0),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
+        child: LiquidGlassLens(
+          style: LiquidGlassStyle(
+            shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 19),
+            specular: const LiquidGlassLight.specular(thickness: 3.0, angle: 39),
+            glow: const LiquidGlassLight.glow(angle: 129),
+            refractionIndex: 1.12,
+            refractionWidth: 14.0,
+            magnification: 1.03,
+            blur: 10.0,
+            color: isDark
+                ? AppColors.darkSurfaceElevated.withValues(alpha: 0.65)
+                : Colors.white.withValues(alpha: 0.65),
+          ),
           child: Container(
             height: 38.0,
             padding: const EdgeInsets.symmetric(horizontal: 3.0),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(19.0),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        AppColors.darkSurfaceElevated,
-                        AppColors.darkSurface,
-                      ]
-                    : const [
-                        Color(0xFFFFFFFF),
-                        Color(0xFFF8FAFC),
-                      ],
-              ),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
-                width: 1.0,
-              ),
-            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: actions.map((action) {

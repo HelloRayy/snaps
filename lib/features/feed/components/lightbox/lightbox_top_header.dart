@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
 /// Top header bar for Media Lightbox:
 /// Circular close button (top-left) + image counter badge (top-right).
@@ -38,8 +39,15 @@ class LightboxTopHeader extends StatelessWidget {
               child: isDark
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20.0),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                      child: LiquidGlassLens(
+                        style: const LiquidGlassStyle(
+                          shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 20),
+                          specular: LiquidGlassLight.specular(thickness: 2.5, angle: 39),
+                          glow: LiquidGlassLight.glow(angle: 129),
+                          refractionIndex: 1.12,
+                          refractionWidth: 12.0,
+                          blur: 8.0,
+                        ),
                         child: Container(
                           width: 40.0,
                           height: 40.0,
@@ -91,8 +99,15 @@ class LightboxTopHeader extends StatelessWidget {
             isDark
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(16.0),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                    child: LiquidGlassLens(
+                      style: const LiquidGlassStyle(
+                        shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 20),
+                        specular: LiquidGlassLight.specular(thickness: 2.5, angle: 39),
+                        glow: LiquidGlassLight.glow(angle: 129),
+                        refractionIndex: 1.12,
+                        refractionWidth: 12.0,
+                        blur: 8.0,
+                      ),
                       child: Container(
                         height: 32.0,
                         padding: const EdgeInsets.symmetric(horizontal: 12.0),
