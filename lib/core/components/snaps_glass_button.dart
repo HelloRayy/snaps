@@ -152,87 +152,11 @@ class _SnapsGlassButtonState extends State<SnapsGlassButton> {
       ],
     );
 
-    final surface = Container(
-      padding: const EdgeInsets.all(1.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999.0),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          stops: const [0.0, 0.35, 0.65, 1.0],
-          colors: isTinted
-              ? [
-                  Colors.white.withValues(alpha: 0.72),
-                  Colors.white.withValues(alpha: 0.12),
-                  Colors.white.withValues(alpha: 0.08),
-                  Colors.white.withValues(alpha: 0.42),
-                ]
-              : [
-                  Colors.white.withValues(alpha: isDark ? 0.65 : 0.95),
-                  Colors.white.withValues(alpha: isDark ? 0.10 : 0.25),
-                  Colors.white.withValues(alpha: isDark ? 0.08 : 0.18),
-                  Colors.white.withValues(alpha: isDark ? 0.38 : 0.70),
-                ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.07),
-            blurRadius: 12.0,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Container(
-        height: _height - 2.0,
+    final surface = SizedBox(
+      height: _height,
+      child: Padding(
         padding: _padding,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999.0),
-          gradient: isTinted
-              ? LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color.lerp(baseTint, Colors.white, 0.14)!.withValues(alpha: 0.96),
-                    baseTint.withValues(alpha: 0.92),
-                  ],
-                )
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? [
-                          Colors.white.withValues(alpha: 0.20 + widget.tintOpacity * 0.2),
-                          Colors.white.withValues(alpha: 0.10 + widget.tintOpacity * 0.2),
-                        ]
-                      : [
-                          Colors.white.withValues(alpha: 0.75),
-                          Colors.white.withValues(alpha: 0.52),
-                        ],
-                ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Center radial press glow (from GlassLayer's light rule)
-            AnimatedOpacity(
-              opacity: _isPressed ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 120),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999.0),
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: isTinted ? 0.24 : 0.35),
-                      Colors.transparent,
-                    ],
-                    radius: 0.9,
-                  ),
-                ),
-              ),
-            ),
-            content,
-          ],
-        ),
+        child: Center(child: content),
       ),
     );
 
@@ -245,23 +169,28 @@ class _SnapsGlassButtonState extends State<SnapsGlassButton> {
         onTap: disabled ? null : _handleTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedScale(
-          // GlassButton swells outward on press (growX/growY spring)
           scale: _isPressed ? 1.045 : 1.0,
           duration: Duration(milliseconds: _isPressed ? 110 : 220),
           curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999.0),
-            child: isTinted
-                ? surface
-                : LiquidGlassLens(
-                    style: const LiquidGlassStyle(
-                      refractionIndex: 1.12,
-                      refractionWidth: 14.0,
-                      magnification: 1.03,
-                      blur: 12.0,
-                    ),
-                    child: surface,
-                  ),
+            child: LiquidGlassLens(
+              style: LiquidGlassStyle(
+                shape: const LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 999),
+                specular: const LiquidGlassLight.specular(thickness: 3.5, angle: 39),
+                glow: const LiquidGlassLight.glow(angle: 129),
+                refractionIndex: 1.14,
+                refractionWidth: 16.0,
+                magnification: 1.04,
+                blur: 10.0,
+                color: isTinted
+                    ? baseTint.withValues(alpha: 0.78)
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.16)
+                        : Colors.white.withValues(alpha: 0.35)),
+              ),
+              child: surface,
+            ),
           ),
         ),
       ),

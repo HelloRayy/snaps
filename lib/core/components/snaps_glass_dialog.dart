@@ -1,8 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
-/// Compact centered Liquid Glass dialog container with subtle specular rim
-/// and minimal ambient shadow.
+/// Compact centered Liquid Glass dialog powered purely by `LiquidGlassLens`.
 class SnapsGlassDialog extends StatelessWidget {
   final Widget child;
   final double width;
@@ -21,57 +20,26 @@ class SnapsGlassDialog extends StatelessWidget {
     return Center(
       child: Material(
         color: Colors.transparent,
-        child: Container(
+        child: SizedBox(
           width: width,
-          padding: const EdgeInsets.all(1.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(borderRadius),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      Colors.white.withValues(alpha: 0.28),
-                      Colors.white.withValues(alpha: 0.06),
-                      Colors.white.withValues(alpha: 0.16),
-                    ]
-                  : [
-                      Colors.white.withValues(alpha: 0.90),
-                      Colors.white.withValues(alpha: 0.35),
-                      Colors.white.withValues(alpha: 0.60),
-                    ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
-                blurRadius: 16.0,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(borderRadius - 1.0),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24.0, sigmaY: 24.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isDark
-                        ? [
-                            const Color(0xFF262626).withValues(alpha: 0.72),
-                            const Color(0xFF1A1A1A).withValues(alpha: 0.64),
-                          ]
-                        : [
-                            Colors.white.withValues(alpha: 0.86),
-                            Colors.white.withValues(alpha: 0.72),
-                          ],
-                  ),
-                  borderRadius: BorderRadius.circular(borderRadius - 1.0),
+            borderRadius: BorderRadius.circular(borderRadius),
+            child: LiquidGlassLens(
+              style: LiquidGlassStyle(
+                shape: LiquidGlassShape.continuousRoundedRectangle(
+                  cornerRadius: borderRadius,
                 ),
-                child: child,
+                specular: const LiquidGlassLight.specular(thickness: 4.0, angle: 39),
+                glow: const LiquidGlassLight.glow(angle: 129),
+                refractionIndex: 1.12,
+                refractionWidth: 18.0,
+                magnification: 1.03,
+                blur: 14.0,
+                color: isDark
+                    ? const Color(0xFF1E1E1E).withValues(alpha: 0.62)
+                    : Colors.white.withValues(alpha: 0.68),
               ),
+              child: child,
             ),
           ),
         ),
