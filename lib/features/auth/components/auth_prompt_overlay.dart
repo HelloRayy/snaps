@@ -51,9 +51,12 @@ class AuthPromptOverlay extends StatelessWidget {
                       glow: const LiquidGlassLight.glow(angle: 129),
                       refractionIndex: 1.12,
                       refractionWidth: 18.0,
-                      tint: Colors.white.withValues(alpha: 0.72),
                     ),
-                    child: Padding(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.72),
+                      ),
+                      child: Padding(
                     padding: const EdgeInsets.fromLTRB(28.0, 38.0, 28.0, 34.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -120,7 +123,9 @@ class AuthPromptOverlay extends StatelessWidget {
               ),
             ),
           ),
-        ],
+        ),
+      ),
+    ],
       ),
     );
   }
