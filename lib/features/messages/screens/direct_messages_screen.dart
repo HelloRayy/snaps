@@ -329,6 +329,7 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                   ),
                 ),
               ),
+                ),
             ],
           ),
         ),
