@@ -121,29 +121,19 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: borderColor,
-            width: 0.5,
-          ),
-        ),
+    return LiquidGlassLens(
+      style: LiquidGlassStyle(
+        shape: LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 0.0),
+        specular: const LiquidGlassLight.specular(thickness: 0.0, angle: 39),
+        glow: const LiquidGlassLight.glow(angle: 129),
+        refractionIndex: 1.08,
+        refractionWidth: 12.0,
       ),
-      child: LiquidGlassLens(
-        style: LiquidGlassStyle(
-          shape: LiquidGlassShape.rectangle(),
-          specular: const LiquidGlassLight.specular(thickness: 0.0, angle: 39),
-          glow: const LiquidGlassLight.glow(angle: 129),
-          refractionIndex: 1.08,
-          refractionWidth: 12.0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: bgColor.withValues(alpha: 0.72),
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: bgColor.withValues(alpha: 0.72),
-          ),
-          child: headerContent,
-        ),
+        child: headerContent,
       ),
     );
   }
@@ -227,38 +217,6 @@ class _LiquidGlassHeaderButtonState extends State<_LiquidGlassHeaderButton> {
               ),
             ),
           ),
-        ),
-      );
-
-    if (!isScrolled) {
-      return Container(
-        color: bgColor,
-        child: headerContent,
-      );
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: borderColor,
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: LiquidGlassLens(
-        style: LiquidGlassStyle(
-          shape: LiquidGlassShape.rectangle(),
-          specular: const LiquidGlassLight.specular(thickness: 0.0, angle: 39),
-          glow: const LiquidGlassLight.glow(angle: 129),
-          refractionIndex: 1.08,
-          refractionWidth: 12.0,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: bgColor.withValues(alpha: 0.72),
-          ),
-          child: headerContent,
         ),
       ),
     );
