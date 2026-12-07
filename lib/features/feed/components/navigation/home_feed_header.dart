@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:snapan_market/core/components/snaps_logo.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -52,67 +54,153 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // 1. LEADING ICON (Menu / Kembali) - Pure icon only, no bg, no border
+              // 1. LEADING ICON (Menu / Kembali) - Liquid Glass Pill
               Positioned(
                 left: 0,
-                child: IconButton(
-                  icon: AnimatedSwitcher(
+                child: _LiquidGlassHeaderButton(
+                  tooltip: onBackTap != null ? 'Kembali' : 'Menu Navigasi',
+                  onTap: onBackTap ?? onMenuTap,
+                  isDark: effectiveDark,
+                  child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: Icon(
                       onBackTap != null ? CupertinoIcons.chevron_back : CupertinoIcons.bars,
                       key: ValueKey(onBackTap != null),
-                      size: 22.0,
+                      size: 20.0,
                       color: iconColor,
                     ),
                   ),
-                  onPressed: onBackTap ?? onMenuTap,
-                  tooltip: onBackTap != null ? 'Kembali' : 'Menu Navigasi',
-                  splashRadius: 20.0,
-                  highlightColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
                 ),
               ),
 
               // 2. CENTER LOGO (Snaps Official Vector Logo) OR TITLE
+              // Horizontal padding prevents any collision with the 40dp glass buttons
               Center(
-                child: GestureDetector(
-                  onTap: onTitleTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: title == 'Snaps.'
-                      ? SnapsLogo(
-                          height: 34.0,
-                          color: effectiveDark ? const Color(0xFFF8FAFC) : null,
-                        )
-                      : Text(
-                          title,
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                            color: textColor,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 52.0),
+                  child: GestureDetector(
+                    onTap: onTitleTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: title == 'Snaps.'
+                        ? SnapsLogo(
+                            height: 34.0,
+                            color: effectiveDark ? const Color(0xFFF8FAFC) : null,
+                          )
+                        : Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              color: textColor,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
 
-              // 3. TRAILING ICON (Cari) - Pure icon only, no bg, no border
+              // 3. TRAILING ICON (Cari) - Liquid Glass Pill
               Positioned(
                 right: 0,
-                child: IconButton(
-                  icon: Icon(
+                child: _LiquidGlassHeaderButton(
+                  tooltip: 'Cari Produk & Diskusi',
+                  onTap: onSearchTap,
+                  isDark: effectiveDark,
+                  child: Icon(
                     CupertinoIcons.search,
-                    size: 22.0,
+                    size: 20.0,
                     color: iconColor,
                   ),
-                  onPressed: onSearchTap,
-                  tooltip: 'Cari Produk & Diskusi',
-                  splashRadius: 20.0,
-                  highlightColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiquidGlassHeaderButton extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final String tooltip;
+  final bool isDark;
+
+  const _LiquidGlassHeaderButton({
+    required this.child,
+    required this.onTap,
+    required this.tooltip,
+    required this.isDark,
+  });
+
+  @override
+  State<_LiquidGlassHeaderButton> createState() => _LiquidGlassHeaderButtonState();
+}
+
+class _LiquidGlassHeaderButtonState extends State<_LiquidGlassHeaderButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final fillColor = widget.isDark
+        ? Colors.white.withValues(alpha: _isPressed ? 0.14 : 0.08)
+        : Colors.white.withValues(alpha: _isPressed ? 0.92 : 0.72);
+    final borderColor = widget.isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : Colors.black.withValues(alpha: 0.07);
+    final shadowColor = widget.isDark
+        ? Colors.black.withValues(alpha: 0.28)
+        : Colors.black.withValues(alpha: 0.06);
+
+    return Tooltip(
+      message: widget.tooltip,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapUp: (_) => setState(() => _isPressed = false),
+        onTapCancel: () => setState(() => _isPressed = false),
+        onTap: widget.onTap == null
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                widget.onTap!();
+              },
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 44.0,
+          height: 44.0,
+          child: Center(
+            child: AnimatedScale(
+              scale: _isPressed ? 0.93 : 1.0,
+              duration: const Duration(milliseconds: 120),
+              curve: Curves.easeOutCubic,
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 120),
+                    width: 38.0,
+                    height: 38.0,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: fillColor,
+                      border: Border.all(color: borderColor, width: 0.8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: shadowColor,
+                          blurRadius: 10.0,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Center(child: widget.child),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
