@@ -49,9 +49,9 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
               borderRadius: BorderRadius.circular(16.0),
               boxShadow: [
                 BoxShadow(
-                  color: primaryBase.withValues(alpha: 0.34),
-                  blurRadius: 14.0,
-                  offset: const Offset(0, 5),
+                  color: Colors.black.withValues(alpha: 0.14),
+                  blurRadius: 6.0,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
