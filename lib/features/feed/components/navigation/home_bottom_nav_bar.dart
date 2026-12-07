@@ -80,12 +80,36 @@ class HomeBottomNavBar extends StatelessWidget {
     final activeColor = isDark ? Colors.white : AppColors.primary;
     final inactiveColor = isDark ? const Color(0xCCFFFFFF) : const Color(0xFF1E293B);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20.0,
-        right: 20.0,
-        bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 18.0,
-      ),
+    final scrimColor = isDark ? Colors.black : Colors.white;
+
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        // Soft bottom scrim gradient so dark/busy photos behind the glass nav don't crush text contrast
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    scrimColor.withValues(alpha: 0.0),
+                    scrimColor.withValues(alpha: 0.55),
+                    scrimColor.withValues(alpha: 0.85),
+                  ],
+                  stops: const [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            left: 20.0,
+            right: 20.0,
+            bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 18.0,
+          ),
       child: Center(
         heightFactor: 1.0,
         child: ConstrainedBox(
@@ -247,6 +271,8 @@ class HomeBottomNavBar extends StatelessWidget {
           ),
         ),
       ),
+    ),
+      ],
     );
   }
 }
@@ -337,6 +363,8 @@ class _DockTabItemState extends State<_DockTabItem> {
           ),
         ),
       ),
+    ),
+      ],
     );
   }
 }

@@ -28,24 +28,21 @@ class HomeFeedFabGroup extends StatelessWidget {
         animation: fabAnimationController,
         builder: (context, _) {
           final double fabProgress = fabAnimation?.value ?? 1.0;
-          final double fabOffsetY = (1.0 - fabProgress) * 48.0;
-          final double fabScale = 0.6 + 0.4 * fabProgress;
-          final double fabOpacity = fabProgress.clamp(0.0, 1.0);
           final bool isHomeTab = currentNavTab == HomeNavTab.home;
+          final double effectiveProgress = isHomeTab ? fabProgress : 0.0;
+          final double fabOffsetY = (1.0 - effectiveProgress) * 32.0;
+          final double fabScale = 0.72 + 0.28 * effectiveProgress;
+          final double fabOpacity = effectiveProgress.clamp(0.0, 1.0);
 
-          return AnimatedOpacity(
-            opacity: isHomeTab ? fabOpacity : 0.0,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            child: AnimatedScale(
-              scale: isHomeTab ? fabScale : 0.6,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.bottomRight,
+          return IgnorePointer(
+            ignoring: !isHomeTab || fabProgress < 0.2,
+            child: Opacity(
+              opacity: fabOpacity,
               child: Transform.translate(
                 offset: Offset(0, fabOffsetY),
-                child: IgnorePointer(
-                  ignoring: !isHomeTab || fabProgress < 0.2,
+                child: Transform.scale(
+                  scale: fabScale,
+                  alignment: Alignment.bottomRight,
                   child: FloatingPlusSquircleButton(
                     onTap: () => onCreatePost(PostMode.thread),
                   ),
