@@ -66,8 +66,8 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        primaryTop.withValues(alpha: 0.55),
-                        primaryBase.withValues(alpha: 0.45),
+                        primaryTop.withValues(alpha: 0.72),
+                        primaryBase.withValues(alpha: 0.65),
                       ],
                     ),
                     border: Border.all(
