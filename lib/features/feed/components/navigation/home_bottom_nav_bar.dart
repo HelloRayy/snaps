@@ -363,8 +363,6 @@ class _DockTabItemState extends State<_DockTabItem> {
           ),
         ),
       ),
-    ),
-      ],
     );
   }
 }
