@@ -238,62 +238,29 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                   ),
                 ),
               if (!widget.showAppBar)
-                SafeArea(
-                  bottom: false,
-                  child: SizedBox(
-                    height: 52.0,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).maybePop(),
-                            behavior: HitTestBehavior.opaque,
-                            child: ClipOval(
-                              child: LiquidGlassLens(
-                                style: LiquidGlassStyle(
-                                  shape: LiquidGlassShape.continuousRoundedRectangle(
-                                    cornerRadius: 20.0,
-                                  ),
-                                  specular: const LiquidGlassLight.specular(thickness: 2.0, angle: 39),
-                                  glow: const LiquidGlassLight.glow(angle: 129),
-                                  refractionIndex: 1.08,
-                                  refractionWidth: 12.0,
-                                ),
-                                child: Container(
-                                  width: 40.0,
-                                  height: 40.0,
-                                  color: searchBg.withValues(alpha: 0.68),
-                                  child: Icon(
-                                    CupertinoIcons.chevron_back,
-                                    size: 20.0,
-                                    color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                                  ),
-                                ),
-                              ),
-                            ),
+                SizedBox(
+                  height: 52.0,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20.0),
+                      child: LiquidGlassLens(
+                        style: LiquidGlassStyle(
+                          shape: LiquidGlassShape.continuousRoundedRectangle(
+                            cornerRadius: 20.0,
                           ),
-                          const SizedBox(width: 10.0),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(20.0),
-                              child: LiquidGlassLens(
-                                style: LiquidGlassStyle(
-                                  shape: LiquidGlassShape.continuousRoundedRectangle(
-                                    cornerRadius: 20.0,
-                                  ),
-                                  specular: const LiquidGlassLight.specular(thickness: 2.0, angle: 39),
-                                  glow: const LiquidGlassLight.glow(angle: 129),
-                                  refractionIndex: 1.08,
-                                  refractionWidth: 12.0,
-                                ),
-                                child: Container(
-                                  height: 40.0,
-                                  decoration: BoxDecoration(
-                                    color: searchBg.withValues(alpha: 0.68),
-                                    borderRadius: BorderRadius.circular(20.0),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                          specular: const LiquidGlassLight.specular(thickness: 2.0, angle: 39),
+                          glow: const LiquidGlassLight.glow(angle: 129),
+                          refractionIndex: 1.08,
+                          refractionWidth: 12.0,
+                        ),
+                        child: Container(
+                          height: 40.0,
+                          decoration: BoxDecoration(
+                            color: searchBg.withValues(alpha: 0.68),
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
                     child: Row(
                       children: [
                         Icon(CupertinoIcons.search, size: 18.0, color: searchIconColor),
@@ -328,13 +295,9 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                     ),
                   ),
                 ),
-              ),
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ),
-    ),
+              ),
               DirectMessagesFilterTabs(
                 activeFilter: _activeFilter,
                 onSelectFilter: (key) => setState(() => _activeFilter = key),

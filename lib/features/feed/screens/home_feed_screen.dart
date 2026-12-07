@@ -251,9 +251,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onLogout: widget.onLogout,
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      appBar: _currentNavTab == HomeNavTab.messages
-          ? null
-          : HomeFeedHeader(
+      appBar: HomeFeedHeader(
         isDark: isDark,
         title: switch (_currentNavTab) {
           HomeNavTab.home => 'Snaps.',
