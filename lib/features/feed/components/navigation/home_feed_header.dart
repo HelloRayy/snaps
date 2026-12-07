@@ -147,14 +147,14 @@ class _LiquidGlassHeaderButtonState extends State<_LiquidGlassHeaderButton> {
   @override
   Widget build(BuildContext context) {
     final fillColor = widget.isDark
-        ? Colors.white.withValues(alpha: _isPressed ? 0.14 : 0.08)
-        : Colors.white.withValues(alpha: _isPressed ? 0.92 : 0.72);
+        ? Colors.white.withValues(alpha: _isPressed ? 0.16 : 0.10)
+        : const Color(0xFFF3F4F6).withValues(alpha: _isPressed ? 0.95 : 0.85);
     final borderColor = widget.isDark
-        ? Colors.white.withValues(alpha: 0.16)
-        : Colors.black.withValues(alpha: 0.07);
+        ? Colors.white.withValues(alpha: 0.18)
+        : Colors.black.withValues(alpha: 0.12);
     final shadowColor = widget.isDark
         ? Colors.black.withValues(alpha: 0.28)
-        : Colors.black.withValues(alpha: 0.06);
+        : Colors.black.withValues(alpha: 0.08);
 
     return Tooltip(
       message: widget.tooltip,
@@ -191,8 +191,8 @@ class _LiquidGlassHeaderButtonState extends State<_LiquidGlassHeaderButton> {
                       boxShadow: [
                         BoxShadow(
                           color: shadowColor,
-                          blurRadius: 10.0,
-                          offset: const Offset(0, 2),
+                          blurRadius: 5.0,
+                          offset: const Offset(0, 1.5),
                         ),
                       ],
                     ),
