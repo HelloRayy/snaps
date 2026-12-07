@@ -200,11 +200,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                                 padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 6.0),
                                 color: AppColors.adaptiveCanvas(context),
                                 child: Text(
-                                  item.label.toUpperCase(),
+                                  item.label,
                                   style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.6,
+                                    fontSize: 13.0,
+                                    fontWeight: FontWeight.w500,
                                     color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
                                   ),
                                 ),
