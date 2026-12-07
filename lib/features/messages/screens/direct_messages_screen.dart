@@ -238,28 +238,29 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                   ),
                 ),
               if (!widget.showAppBar)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 10.0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(19.0),
-                    child: LiquidGlassLens(
-                      style: LiquidGlassStyle(
-                        shape: LiquidGlassShape.continuousRoundedRectangle(
-                          cornerRadius: 19.0,
+                SizedBox(
+                  height: 52.0,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20.0),
+                      child: LiquidGlassLens(
+                        style: LiquidGlassStyle(
+                          shape: LiquidGlassShape.continuousRoundedRectangle(
+                            cornerRadius: 20.0,
+                          ),
+                          specular: const LiquidGlassLight.specular(thickness: 2.0, angle: 39),
+                          glow: const LiquidGlassLight.glow(angle: 129),
+                          refractionIndex: 1.08,
+                          refractionWidth: 12.0,
                         ),
-                        specular: const LiquidGlassLight.specular(thickness: 2.0, angle: 39),
-                        glow: const LiquidGlassLight.glow(angle: 129),
-                        refractionIndex: 1.08,
-                        refractionWidth: 12.0,
-                      ),
-                      child: Container(
-                        height: 38.0,
-                        decoration: BoxDecoration(
-                          color: searchBg.withValues(alpha: 0.68),
-                          borderRadius: BorderRadius.circular(19.0),
-                          border: Border.all(color: searchBorder, width: 0.8),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                        child: Container(
+                          height: 40.0,
+                          decoration: BoxDecoration(
+                            color: searchBg.withValues(alpha: 0.68),
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
                     child: Row(
                       children: [
                         Icon(CupertinoIcons.search, size: 18.0, color: searchIconColor),
