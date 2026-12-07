@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:snapan_market/core/components/snaps_logo.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -14,6 +15,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onSearchTap;
   final VoidCallback? onBackTap;
   final bool isDark;
+  final bool isScrolled;
 
   const HomeFeedHeader({
     super.key,
@@ -23,6 +25,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onSearchTap,
     this.onBackTap,
     this.isDark = false,
+    this.isScrolled = false,
   });
 
   @override
@@ -36,17 +39,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
     final Color textColor = effectiveDark ? AppColors.darkTextPrimary : const Color(0xFF111827);
     final Color borderColor = AppColors.adaptiveDivider(context);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(
-          bottom: BorderSide(
-            color: borderColor,
-            width: 0.8,
-          ),
-        ),
-      ),
-      child: SafeArea(
+    final headerContent = SafeArea(
         bottom: false,
         child: Container(
           height: 52.0,
@@ -118,6 +111,38 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ],
           ),
+        ),
+      );
+
+    if (!isScrolled) {
+      return Container(
+        color: bgColor,
+        child: headerContent,
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: borderColor,
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: LiquidGlassLens(
+        style: LiquidGlassStyle(
+          shape: LiquidGlassShape.rectangle(),
+          specular: const LiquidGlassLight.specular(thickness: 0.0, angle: 39),
+          glow: const LiquidGlassLight.glow(angle: 129),
+          refractionIndex: 1.08,
+          refractionWidth: 12.0,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: bgColor.withValues(alpha: 0.72),
+          ),
+          child: headerContent,
         ),
       ),
     );
@@ -202,6 +227,38 @@ class _LiquidGlassHeaderButtonState extends State<_LiquidGlassHeaderButton> {
               ),
             ),
           ),
+        ),
+      );
+
+    if (!isScrolled) {
+      return Container(
+        color: bgColor,
+        child: headerContent,
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: borderColor,
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: LiquidGlassLens(
+        style: LiquidGlassStyle(
+          shape: LiquidGlassShape.rectangle(),
+          specular: const LiquidGlassLight.specular(thickness: 0.0, angle: 39),
+          glow: const LiquidGlassLight.glow(angle: 129),
+          refractionIndex: 1.08,
+          refractionWidth: 12.0,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: bgColor.withValues(alpha: 0.72),
+          ),
+          child: headerContent,
         ),
       ),
     );
