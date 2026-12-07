@@ -1,6 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:snapan_market/core/components/snaps_glass_tabs.dart';
 import 'package:flutter/services.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -94,19 +93,27 @@ class ActivityHeaderBar extends StatelessWidget {
             const SizedBox(height: 12.0),
           ],
 
-          // Category Chips: 3 Focused Tabs (GlassTabs 1:1)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SnapsGlassTabs<int>(
-              size: SnapsGlassTabsSize.md,
-              value: activeTabIndex,
-              onValueChange: onTabChanged,
-              options: const [
-                SnapsGlassTabOption(value: 0, label: 'Semua'),
-                SnapsGlassTabOption(value: 1, label: 'Balasan'),
-                SnapsGlassTabOption(value: 2, label: 'Pengumuman'),
-              ],
-            ),
+          // Category Tabs: Clean underline text tabs matching Chat
+          Row(
+            children: [
+              _ActivityUnderlineTabItem(
+                label: 'Semua',
+                isActive: activeTabIndex == 0,
+                onTap: () => onTabChanged(0),
+              ),
+              const SizedBox(width: 24.0),
+              _ActivityUnderlineTabItem(
+                label: 'Balasan',
+                isActive: activeTabIndex == 1,
+                onTap: () => onTabChanged(1),
+              ),
+              const SizedBox(width: 24.0),
+              _ActivityUnderlineTabItem(
+                label: 'Pengumuman',
+                isActive: activeTabIndex == 2,
+                onTap: () => onTabChanged(2),
+              ),
+            ],
           ),
         ],
       ),
@@ -114,12 +121,12 @@ class ActivityHeaderBar extends StatelessWidget {
   }
 }
 
-class _ActivityFilterChip extends StatelessWidget {
+class _ActivityUnderlineTabItem extends StatelessWidget {
   final String label;
   final bool isActive;
   final VoidCallback onTap;
 
-  const _ActivityFilterChip({
+  const _ActivityUnderlineTabItem({
     required this.label,
     required this.isActive,
     required this.onTap,
@@ -128,46 +135,33 @@ class _ActivityFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = isDark ? Colors.white : const Color(0xFF0F172A);
-    final activeText = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final inactiveBg = isDark ? AppColors.darkSurface : Colors.white;
-    final inactiveBorder = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
-    final inactiveText = isDark ? AppColors.darkTextSecondary : const Color(0xFF475569);
+    final activeColor = isDark ? Colors.white : const Color(0xFF111827);
+    final inactiveColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final indicatorColor = isDark ? Colors.white : AppColors.primary;
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: GestureDetector(
-        onTap: () {
-          onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
-          decoration: BoxDecoration(
-            color: isActive ? activeBg : inactiveBg,
-            borderRadius: BorderRadius.circular(20.0),
-            border: Border.all(
-              color: isActive ? activeBg : inactiveBorder,
-              width: 1.0,
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.only(top: 6.0, bottom: 10.0),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isActive ? indicatorColor : Colors.transparent,
+              width: 2.0,
             ),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: (isDark ? Colors.black : const Color(0xFF0F172A)).withValues(alpha: 0.12),
-                      blurRadius: 6.0,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? activeText : inactiveText,
-              letterSpacing: -0.2,
-            ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14.5,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+            color: isActive ? activeColor : inactiveColor,
+            letterSpacing: -0.1,
           ),
         ),
       ),
