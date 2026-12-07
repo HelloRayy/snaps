@@ -297,6 +297,7 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                 ),
                   ),
                 ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 10.0),
                 child: DirectMessagesFilterTabs(
