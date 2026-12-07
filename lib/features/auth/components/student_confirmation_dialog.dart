@@ -44,17 +44,11 @@ class StudentConfirmationDialog extends StatelessWidget {
       },
       transitionBuilder: (context, anim1, anim2, child) {
         final curve = CurvedAnimation(parent: anim1, curve: Curves.easeOutCubic);
-        return BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 16.0 * curve.value,
-            sigmaY: 16.0 * curve.value,
-          ),
-          child: FadeTransition(
-            opacity: curve,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.94, end: 1.0).animate(curve),
-              child: child,
-            ),
+        return FadeTransition(
+          opacity: curve,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curve),
+            child: child,
           ),
         );
       },

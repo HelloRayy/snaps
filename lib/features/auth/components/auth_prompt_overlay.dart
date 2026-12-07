@@ -1,9 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:snapan_market/core/components/snaps_logo.dart';
-import 'package:snapan_market/core/theme/tactile_shadows.dart';
 
 /// Authentic Threads Light UI Auth Popover Overlay
 ///
@@ -28,34 +27,33 @@ class AuthPromptOverlay extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Fullscreen Frosted Backdrop (covers the entire screen including header)
+          // 1. Fullscreen Scrim Backdrop (covers the entire screen including header)
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.40),
-              ),
+            child: Container(
+              color: Colors.black.withValues(alpha: 0.40),
             ),
           ),
 
-          // 2. Centered Authentic Threads Light Card
+          // 2. Centered Liquid Glass Card
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28.0),
-                    border: Border.all(
-                      color: const Color(0xFFE5E7EB),
-                      width: 1.0,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28.0),
+                  child: LiquidGlassLens(
+                    style: LiquidGlassStyle(
+                      shape: LiquidGlassShape.continuousRoundedRectangle(
+                        cornerRadius: 28.0,
+                      ),
+                      specular: const LiquidGlassLight.specular(thickness: 4.0, angle: 39),
+                      glow: const LiquidGlassLight.glow(angle: 129),
+                      refractionIndex: 1.12,
+                      refractionWidth: 18.0,
+                      tint: Colors.white.withValues(alpha: 0.72),
                     ),
-                    boxShadow: TactileShadows.lightOverlay,
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Padding(
+                    child: Padding(
                     padding: const EdgeInsets.fromLTRB(28.0, 38.0, 28.0, 34.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
