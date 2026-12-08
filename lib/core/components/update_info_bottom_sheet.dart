@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ota_update/ota_update.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:snapan_market/core/models/app_version_model.dart';
 import 'package:snapan_market/core/services/app_update_service.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
@@ -60,22 +62,96 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
   int _downloadProgress = 0;
   String? _errorMessage;
   bool _isInstalling = false;
+  bool _showBrowserFallback = false;
+  int _elapsedSeconds = 0;
+  int _lastProgressTick = 0;
+  Timer? _progressTimer;
+  StreamSubscription<OtaEvent>? _otaSubscription;
+
+  @override
+  void dispose() {
+    _progressTimer?.cancel();
+    _otaSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _startProgressTimer() {
+    _progressTimer?.cancel();
+    _elapsedSeconds = 0;
+    _lastProgressTick = 0;
+    _showBrowserFallback = false;
+
+    _progressTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || !_isDownloading) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _elapsedSeconds++;
+        final secondsSinceProgress = _elapsedSeconds - _lastProgressTick;
+        if ((_downloadProgress == 0 && _elapsedSeconds >= 12) ||
+            secondsSinceProgress >= 20) {
+          _showBrowserFallback = true;
+        }
+      });
+    });
+  }
+
+  String get _phaseLabel {
+    if (_isInstalling) return 'Menyiapkan pemasang...';
+    if (_downloadProgress == 0) return 'Menghubungkan ke server...';
+    return 'Mengunduh pembaruan...';
+  }
+
+  String get _etaLabel {
+    if (_isInstalling) return 'Hampir selesai';
+    if (_downloadProgress < 3 || _elapsedSeconds < 2) return 'Menghitung waktu...';
+    final remainingSeconds =
+        ((_elapsedSeconds * (100 - _downloadProgress)) / _downloadProgress)
+            .ceil()
+            .clamp(1, 999);
+    if (remainingSeconds >= 60) {
+      final mins = (remainingSeconds / 60).ceil();
+      return '~$mins mnt lagi';
+    }
+    return '~$remainingSeconds dtk lagi';
+  }
+
+  Future<void> _openInBrowser() async {
+    final uri = Uri.tryParse(widget.update.downloadUrl);
+    if (uri == null) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void _failDownload(String message) {
+    _progressTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _isDownloading = false;
+      _isInstalling = false;
+      _showBrowserFallback = true;
+      _errorMessage = message;
+    });
+  }
 
   void _startOtaUpdate() {
     if (_isDownloading) return;
+    _otaSubscription?.cancel();
 
     setState(() {
       _isDownloading = true;
       _downloadProgress = 0;
       _errorMessage = null;
       _isInstalling = false;
+      _showBrowserFallback = false;
     });
+    _startProgressTimer();
 
     try {
       // Use single static filename so subsequent updates overwrite previous installer automatically (SNAPS-36)
       const filename = 'snaps_app_update.apk';
 
-      OtaUpdate().execute(
+      _otaSubscription = OtaUpdate().execute(
         widget.update.downloadUrl,
         destinationFilename: filename,
         androidProviderAuthority: 'com.snapan.market.snapan_market.ota_update_provider',
@@ -87,12 +163,16 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
           switch (event.status) {
             case OtaStatus.DOWNLOADING:
               final int progress = int.tryParse(event.value ?? '') ?? _downloadProgress;
+              if (progress != _downloadProgress) {
+                _lastProgressTick = _elapsedSeconds;
+              }
               setState(() {
-                _downloadProgress = progress;
+                _downloadProgress = progress.clamp(0, 100);
               });
               break;
 
             case OtaStatus.INSTALLING:
+              _progressTimer?.cancel();
               AppUpdateService.instance.clearCache();
               setState(() {
                 _isDownloading = false;
@@ -108,57 +188,45 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
               break;
 
             case OtaStatus.ALREADY_RUNNING_ERROR:
-              setState(() {
-                _isDownloading = false;
-                _isInstalling = false;
-                _errorMessage = 'Proses unduhan sedang berjalan di latar belakang. Silakan tunggu sejenak atau tekan "Coba Lagi".';
-              });
+              _failDownload('Proses unduhan sedang berjalan di latar belakang. Tunggu sebentar atau tekan "Coba Lagi".');
               break;
 
             case OtaStatus.PERMISSION_NOT_GRANTED_ERROR:
-              setState(() {
-                _isDownloading = false;
-                _isInstalling = false;
-                _errorMessage = 'Izin pemasangan aplikasi belum aktif. Buka Pengaturan HP > Aplikasi > Snaps > Aktifkan "Instal aplikasi tidak dikenal", lalu tekan "Coba Lagi".';
-              });
+              _failDownload('Izin pemasangan aplikasi belum aktif. Buka Pengaturan HP > Aplikasi > Snaps > Aktifkan "Instal aplikasi tidak dikenal", lalu tekan "Coba Lagi".');
+              break;
+
+            case OtaStatus.DOWNLOAD_ERROR:
+              _failDownload('Unduhan terputus atau gagal. Pastikan koneksi internet stabil lalu coba lagi.');
+              break;
+
+            case OtaStatus.CHECKSUM_ERROR:
+              _failDownload('Berkas pembaruan rusak saat diunduh. Silakan tekan "Coba Lagi".');
+              break;
+
+            case OtaStatus.CANCELED:
+              _failDownload('Unduhan dibatalkan. Tekan "Coba Lagi" untuk mengulang.');
               break;
 
             case OtaStatus.INTERNAL_ERROR:
-              setState(() {
-                _isDownloading = false;
-                _isInstalling = false;
-                _errorMessage = 'Gagal mengunduh berkas pembaruan. Pastikan koneksi internet stabil lalu tekan "Coba Lagi".';
-              });
+              _failDownload('Gagal mengunduh berkas pembaruan. Pastikan koneksi internet stabil lalu tekan "Coba Lagi".');
               break;
 
             case OtaStatus.INSTALLATION_DONE:
+              _progressTimer?.cancel();
               setState(() {
                 _isDownloading = false;
                 _isInstalling = false;
               });
               Navigator.of(context, rootNavigator: true).maybePop();
               break;
-
-            default:
-              break;
           }
         },
         onError: (e) {
-          if (!mounted) return;
-          setState(() {
-            _isDownloading = false;
-            _isInstalling = false;
-            _errorMessage = 'Terjadi kendala saat mengunduh pembaruan. Silakan periksa jaringan lalu tekan "Coba Lagi".';
-          });
+          _failDownload('Terjadi kendala saat mengunduh pembaruan. Periksa jaringan lalu tekan "Coba Lagi".');
         },
       );
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isDownloading = false;
-        _isInstalling = false;
-        _errorMessage = 'Gagal memulai unduhan pembaruan. Silakan tekan "Coba Lagi".';
-      });
+      _failDownload('Gagal memulai unduhan pembaruan. Silakan tekan "Coba Lagi".');
     }
   }
 
@@ -396,6 +464,28 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
                             ),
                           ),
                           const SizedBox(width: 8.0),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _openInBrowser,
+                              icon: const Icon(Icons.open_in_browser_rounded, size: 16.0),
+                              label: const Text('Browser'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: isDark ? Colors.white : AppColors.primary,
+                                side: BorderSide(
+                                  color: isDark ? AppColors.darkBorder : AppColors.primary.withValues(alpha: 0.4),
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8.0),
                           IconButton(
                             onPressed: () {
                               SystemNavigator.pop();
@@ -421,43 +511,115 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
 
               // 4. Download Progress Bar (When active)
               if (_isDownloading || _isInstalling) ...[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          _isInstalling ? 'Mempersiapkan pemasangan...' : 'Mengunduh pembaruan...',
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w500,
-                            color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                Container(
+                  padding: const EdgeInsets.all(14.0),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkBackground
+                        : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(14.0),
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _phaseLabel,
+                                  style: TextStyle(
+                                    fontSize: 13.0,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? Colors.white
+                                        : const Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 2.0),
+                                Text(
+                                  _etaLabel,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w500,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                    color: isDark
+                                        ? AppColors.darkTextSecondary
+                                        : const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          Text(
+                            '$_downloadProgress%',
+                            style: const TextStyle(
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10.0),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6.0),
+                        child: LinearProgressIndicator(
+                          value: _downloadProgress > 0
+                              ? (_downloadProgress / 100.0)
+                              : null,
+                          backgroundColor: isDark
+                              ? AppColors.darkBorder
+                              : const Color(0xFFE2E8F0),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.primary,
+                          ),
+                          minHeight: 8.0,
                         ),
-                        Text(
-                          '$_downloadProgress%',
-                          style: const TextStyle(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                      ),
+                      if (_showBrowserFallback && !_isInstalling) ...[
+                        const SizedBox(height: 10.0),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: _openInBrowser,
+                            icon: const Icon(
+                              Icons.open_in_browser_rounded,
+                              size: 15.0,
+                            ),
+                            label: const Text(
+                              'Koneksi lambat? Unduh lewat Browser',
+                            ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8.0,
+                                vertical: 4.0,
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 12.0,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8.0),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6.0),
-                      child: LinearProgressIndicator(
-                        value: _downloadProgress > 0 ? (_downloadProgress / 100.0) : null,
-                        backgroundColor: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
-                        minHeight: 8.0,
-                      ),
-                    ),
-                    const SizedBox(height: 16.0),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 16.0),
               ],
 
               // 5. Action Buttons
