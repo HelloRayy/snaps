@@ -19,19 +19,19 @@ class AppColors {
   static const Color gradientLavender = gradientMid;
   static const Color gradientSky = gradientBottom;
 
-  // Neutral Canvas & Ink (Unified Pure White #FFFFFF Canvas & Paper White Accent)
+  // Neutral Canvas & Ink (Standardized Zinc Scale matching taste/snaps)
   static const Color canvas = Colors.white;
   static const Color white = Colors.white;
-  static const Color ink = Color(0xFF1A1A1A);
+  static const Color ink = Color(0xFF09090B);
   static const Color slateInk = Color(0xFF334155);
-  static const Color muted = Color(0xFF727272);
+  static const Color muted = Color(0xFF71717A);
   static const Color mutedGray = muted;
-  static const Color lightMuted = Color(0xFF999999);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color separator = Color(0xFFF1F5F9);
-  static const Color divider = Color(0xFFF1F5F9);
+  static const Color lightMuted = Color(0xFFA1A1AA);
+  static const Color border = Color(0xFFE4E4E7);
+  static const Color separator = Color(0xFFF4F4F5);
+  static const Color divider = Color(0xFFF4F4F5);
   static const Color selectionBg = Color(0xFFEDEDED);
-  static const Color inputBg = Color(0xFFF8FAFC);
+  static const Color inputBg = Color(0xFFF4F4F5);
 
   // Status & Highlights
   static const Color success = Color(0xFF10B981);
