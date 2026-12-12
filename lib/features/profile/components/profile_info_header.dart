@@ -36,6 +36,14 @@ class ProfileInfoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A);
+    final textSecondary = isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B);
+    final textMuted = isDark ? AppColors.darkTextMuted : const Color(0xFF94A3B8);
+    final dotColor = isDark ? AppColors.darkTextMuted : const Color(0xFFCBD5E1);
+    final chipBg = isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF4F4F5);
+    final chipBorder = isDark ? AppColors.darkBorder : const Color(0xFFE4E4E7);
+    final chipText = isDark ? AppColors.darkTextPrimary : const Color(0xFF1E293B);
     final hasIncompleteAvatar =
         isOwnProfile && (user.avatar.trim().isEmpty || user.avatar.startsWith('assets/'));
 
@@ -59,10 +67,10 @@ class ProfileInfoHeader extends StatelessWidget {
                         Flexible(
                           child: Text(
                             user.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22.0,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: textPrimary,
                               letterSpacing: -0.4,
                               height: 1.2,
                             ),
@@ -72,10 +80,10 @@ class ProfileInfoHeader extends StatelessWidget {
                         ),
                         if (user.isVerified) ...[
                           const SizedBox(width: 4.5),
-                          const Icon(
+                          Icon(
                             CupertinoIcons.checkmark_seal_fill,
                             size: 19.0,
-                            color: AppColors.verifiedBlue,
+                            color: isDark ? AppColors.darkPrimary : AppColors.verifiedBlue,
                           ),
                         ],
                         // Mascot Flair Badge right next to Verified icon (SNAPS-13)
@@ -94,10 +102,10 @@ class ProfileInfoHeader extends StatelessWidget {
                         Flexible(
                           child: Text(
                             '@${user.username.replaceAll('@', '')} · ${user.classGroup}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14.0,
                               fontWeight: FontWeight.normal,
-                              color: Color(0xFF64748B),
+                              color: textSecondary,
                               letterSpacing: -0.1,
                             ),
                             maxLines: 1,
@@ -140,7 +148,10 @@ class ProfileInfoHeader extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: const Color(0xFFF59E0B), // Warm amber yellow
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2.0),
+                            border: Border.all(
+                              color: isDark ? AppColors.darkCanvas : Colors.white,
+                              width: 2.0,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: const Text(
@@ -183,11 +194,11 @@ class ProfileInfoHeader extends StatelessWidget {
                 children: MentionTextSpanHelper.buildSpans(
                   context: context,
                   text: user.bio,
-                  accentColor: AppColors.primary,
-                  defaultStyle: const TextStyle(
+                  accentColor: AppColors.adaptivePrimary(context),
+                  defaultStyle: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.normal,
-                    color: Color(0xFF0F172A),
+                    color: textPrimary,
                     height: 1.35,
                     letterSpacing: -0.1,
                   ),
@@ -200,10 +211,10 @@ class ProfileInfoHeader extends StatelessWidget {
               (user.avatar.trim().isEmpty || user.avatar.startsWith('assets/'))
                   ? 'Sentuh foto untuk menambahkan foto profil Anda...'
                   : 'Ketuk Edit Profil untuk menambahkan bio Anda...',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontStyle: FontStyle.italic,
-                color: Color(0xFF94A3B8),
+                color: textMuted,
                 height: 1.35,
               ),
             ),
@@ -230,40 +241,40 @@ class ProfileInfoHeader extends StatelessWidget {
                 ],
                 Text(
                   '${user.followersCount} pengikut',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.0,
-                    color: Color(0xFF64748B),
+                    color: textSecondary,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
 
                 // Sold & Rating stats if applicable
                 if (user.soldCount > 0) ...[
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 5.0),
-                    child: Text('·', style: TextStyle(color: Color(0xFFCBD5E1))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                    child: Text('·', style: TextStyle(color: dotColor)),
                   ),
                   RichText(
                     text: TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14.0,
-                        color: Color(0xFF64748B),
+                        color: textSecondary,
                       ),
                       children: [
                         TextSpan(
                           text: '${user.soldCount} ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: textPrimary,
                           ),
                         ),
                         const TextSpan(text: 'terjual'),
                       ],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 5.0),
-                    child: Text('·', style: TextStyle(color: Color(0xFFCBD5E1))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                    child: Text('·', style: TextStyle(color: dotColor)),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -276,16 +287,16 @@ class ProfileInfoHeader extends StatelessWidget {
                       const SizedBox(width: 2.0),
                       RichText(
                         text: TextSpan(
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.0,
-                            color: Color(0xFF64748B),
+                            color: textSecondary,
                           ),
                           children: [
                             TextSpan(
                               text: '${user.rating} ',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
+                                color: textPrimary,
                               ),
                             ),
                             TextSpan(text: '(${user.reviewsCount})'),
@@ -312,16 +323,16 @@ class ProfileInfoHeader extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 11.0, vertical: 4.0),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F4F5),
+                    color: chipBg,
                     borderRadius: BorderRadius.circular(20.0),
-                    border: Border.all(color: const Color(0xFFE4E4E7), width: 0.8),
+                    border: Border.all(color: chipBorder, width: 0.8),
                   ),
                   child: Text(
                     tag,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.0,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF1E293B),
+                      color: chipText,
                     ),
                   ),
                 );
@@ -333,16 +344,16 @@ class ProfileInfoHeader extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F5),
+                      color: chipBg,
                       borderRadius: BorderRadius.circular(20.0),
-                      border: Border.all(color: const Color(0xFFE4E4E7), width: 0.8),
+                      border: Border.all(color: chipBorder, width: 0.8),
                     ),
-                    child: const Text(
+                    child: Text(
                       '+',
                       style: TextStyle(
                         fontSize: 13.0,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF475569),
+                        color: textSecondary,
                       ),
                     ),
                   ),

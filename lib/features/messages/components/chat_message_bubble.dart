@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:snapan_market/core/theme/app_colors.dart';
 import 'package:snapan_market/core/utils/mention_text_span_helper.dart';
 import 'package:snapan_market/features/feed/components/lightbox/media_lightbox_dialog.dart';
 import 'package:snapan_market/features/messages/models/chat_message_model.dart';
@@ -40,17 +41,21 @@ class ChatMessageBubble extends StatelessWidget {
         ? (target.isMe ? 'Anda' : (repliedSenderName ?? 'Pengguna'))
         : (message.replyToSenderName ?? 'Pengguna');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 6.0),
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
       decoration: BoxDecoration(
         color: isMe
             ? Colors.white.withValues(alpha: 0.16)
-            : const Color(0xFFF1F5F9),
+            : (isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9)),
         borderRadius: BorderRadius.circular(10.0),
         border: Border(
           left: BorderSide(
-            color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
+            color: isMe
+                ? const Color(0xFFBAE6FD)
+                : (isDark ? AppColors.darkPrimaryLight : const Color(0xFF1D64EC)),
             width: 3.0,
           ),
         ),
@@ -66,7 +71,9 @@ class ChatMessageBubble extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: isMe ? const Color(0xFFBAE6FD) : const Color(0xFF1D64EC),
+              color: isMe
+                  ? const Color(0xFFBAE6FD)
+                  : (isDark ? AppColors.darkPrimaryLight : const Color(0xFF1D64EC)),
             ),
           ),
           const SizedBox(height: 1.0),
@@ -78,7 +85,7 @@ class ChatMessageBubble extends StatelessWidget {
               fontSize: 12.0,
               color: isMe
                   ? Colors.white.withValues(alpha: 0.85)
-                  : const Color(0xFF475569),
+                  : (isDark ? AppColors.darkTextSecondary : const Color(0xFF475569)),
             ),
           ),
         ],
@@ -315,8 +322,10 @@ class ChatMessageBubble extends StatelessWidget {
       );
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (message.isMe) {
-      // Outgoing message (Me) - Kumo Blue #1D64EC
+      // Outgoing message (Me) - WCAG AA compliant button blue in dark mode
       return GestureDetector(
         onLongPress: onLongPress,
         behavior: HitTestBehavior.opaque,
@@ -331,15 +340,15 @@ class ChatMessageBubble extends StatelessWidget {
                 maxWidth: MediaQuery.of(context).size.width * 0.72,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1D64EC),
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkPrimaryButton : const Color(0xFF1D64EC),
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20.0),
                   topRight: Radius.circular(20.0),
                   bottomLeft: Radius.circular(20.0),
                   bottomRight: Radius.circular(4.0),
                 ),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: Color(0x101D64EC),
                     blurRadius: 4.0,
@@ -414,7 +423,7 @@ class ChatMessageBubble extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 13.0, vertical: 9.0),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20.0),
                   topRight: Radius.circular(20.0),
@@ -422,16 +431,18 @@ class ChatMessageBubble extends StatelessWidget {
                   bottomLeft: Radius.circular(4.0),
                 ),
                 border: Border.all(
-                  color: const Color(0xFFE2E8F0),
+                  color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
                   width: 0.8,
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x06000000),
-                    blurRadius: 4.0,
-                    offset: Offset(0, 1),
-                  ),
-                ],
+                boxShadow: isDark
+                    ? null
+                    : const [
+                        BoxShadow(
+                          color: Color(0x06000000),
+                          blurRadius: 4.0,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,11 +465,11 @@ class ChatMessageBubble extends StatelessWidget {
                             children: MentionTextSpanHelper.buildSpans(
                               context: context,
                               text: message.text,
-                              accentColor: const Color(0xFF1D64EC),
-                              defaultStyle: const TextStyle(
+                              accentColor: isDark ? AppColors.darkPrimaryLight : const Color(0xFF1D64EC),
+                              defaultStyle: TextStyle(
                                 fontFamily: 'SFPro',
                                 fontSize: 14.5,
-                                color: Color(0xFF0F172A),
+                                color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
                                 height: 1.36,
                                 letterSpacing: -0.1,
                               ),
@@ -469,10 +480,10 @@ class ChatMessageBubble extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 1.0),
                         child: Text(
                           message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'SFPro',
                             fontSize: 10.5,
-                            color: Color(0xFF94A3B8),
+                            color: isDark ? AppColors.darkTextMuted : const Color(0xFF94A3B8),
                             fontWeight: FontWeight.w400,
                           ),
                         ),

@@ -107,11 +107,24 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? AppColors.darkSurface : Colors.white;
+    final handleColor = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
+    final textPrimary = isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A);
+    final textSecondary = isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B);
+    final textMuted = isDark ? AppColors.darkTextMuted : const Color(0xFF94A3B8);
+    final cardDefaultBg = isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF8FAFC);
+    final cardSelectedBg = isDark ? const Color(0xFF331B1C) : const Color(0xFFFEF2F2);
+    final cardBorderDefault = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
+    final cardBorderSelected = isDark ? AppColors.darkError : const Color(0xFFFCA5A5);
+    final dangerAccent = isDark ? AppColors.darkError : const Color(0xFFDC2626);
+    final dangerTitle = isDark ? const Color(0xFFFECACA) : const Color(0xFF991B1B);
+    final dangerDesc = isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+      decoration: BoxDecoration(
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
       ),
       padding: EdgeInsets.fromLTRB(20.0, 14.0, 20.0, 20.0 + bottomInset),
       child: Column(
@@ -124,7 +137,7 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
               width: 38.0,
               height: 4.5,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: handleColor,
                 borderRadius: BorderRadius.circular(10.0),
               ),
             ),
@@ -138,12 +151,12 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                 width: 36.0,
                 height: 36.0,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEE2E2),
+                  color: isDark ? const Color(0xFF3A1E20) : const Color(0xFFFEE2E2),
                   borderRadius: BorderRadius.circular(10.0),
                 ),
-                child: const Icon(
+                child: Icon(
                   CupertinoIcons.flag_fill,
-                  color: Color(0xFFDC2626),
+                  color: dangerAccent,
                   size: 18.0,
                 ),
               ),
@@ -152,20 +165,20 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Laporkan Postingan',
                       style: TextStyle(
                         fontSize: 17.0,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
+                        color: textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
                     Text(
                       'Laporan untuk @${widget.post.seller.username ?? widget.post.seller.name}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF64748B),
+                        color: textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -177,12 +190,12 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
           ),
           const SizedBox(height: 16.0),
 
-          const Text(
+          Text(
             'PILIH ALASAN PELANGGARAN',
             style: TextStyle(
               fontSize: 11.0,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF94A3B8),
+              color: textMuted,
               letterSpacing: 0.8,
             ),
           ),
@@ -200,10 +213,10 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                 margin: const EdgeInsets.only(bottom: 8.0),
                 padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 11.0),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFFEF2F2) : const Color(0xFFF8FAFC),
+                  color: isSelected ? cardSelectedBg : cardDefaultBg,
                   borderRadius: BorderRadius.circular(12.0),
                   border: Border.all(
-                    color: isSelected ? const Color(0xFFFCA5A5) : const Color(0xFFE2E8F0),
+                    color: isSelected ? cardBorderSelected : cardBorderDefault,
                     width: isSelected ? 1.4 : 0.8,
                   ),
                 ),
@@ -212,7 +225,7 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                     Icon(
                       r['icon'] as IconData,
                       size: 19.0,
-                      color: isSelected ? const Color(0xFFDC2626) : const Color(0xFF64748B),
+                      color: isSelected ? dangerAccent : textSecondary,
                     ),
                     const SizedBox(width: 12.0),
                     Expanded(
@@ -224,7 +237,7 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                              color: isSelected ? const Color(0xFF991B1B) : const Color(0xFF1E293B),
+                              color: isSelected ? dangerTitle : textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2.0),
@@ -232,16 +245,16 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                             r['desc'] as String,
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: isSelected ? const Color(0xFFB91C1C) : const Color(0xFF64748B),
+                              color: isSelected ? dangerDesc : textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
                     if (isSelected)
-                      const Icon(
+                      Icon(
                         CupertinoIcons.checkmark_circle_fill,
-                        color: Color(0xFFDC2626),
+                        color: dangerAccent,
                         size: 19.0,
                       ),
                   ],
@@ -256,24 +269,24 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
           TextField(
             controller: _detailsController,
             maxLines: 2,
-            style: const TextStyle(fontSize: 13.5),
+            style: TextStyle(fontSize: 13.5, color: textPrimary),
             decoration: InputDecoration(
               hintText: 'Tambahkan catatan atau bukti (opsional)...',
-              hintStyle: const TextStyle(fontSize: 13.0, color: Color(0xFF94A3B8)),
+              hintStyle: TextStyle(fontSize: 13.0, color: textMuted),
               filled: true,
-              fillColor: const Color(0xFFF8FAFC),
+              fillColor: isDark ? AppColors.darkInputBg : const Color(0xFFF8FAFC),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12.0),
-                borderSide: const BorderSide(color: Color(0xFFE2E8F0), width: 0.8),
+                borderSide: BorderSide(color: cardBorderDefault, width: 0.8),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12.0),
-                borderSide: const BorderSide(color: Color(0xFFE2E8F0), width: 0.8),
+                borderSide: BorderSide(color: cardBorderDefault, width: 0.8),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12.0),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+                borderSide: BorderSide(color: AppColors.adaptivePrimary(context), width: 1.2),
               ),
             ),
           ),
@@ -291,12 +304,12 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                       borderRadius: BorderRadius.circular(12.0),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Batal',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
+                      color: textSecondary,
                     ),
                   ),
                 ),
@@ -307,7 +320,7 @@ class _ReportContentBottomSheetState extends State<ReportContentBottomSheet> {
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _handleSubmit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDC2626),
+                    backgroundColor: isDark ? AppColors.darkErrorButton : const Color(0xFFDC2626),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 13.0),
