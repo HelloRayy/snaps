@@ -71,7 +71,7 @@ class SnapsTheme {
   }
 
   // ---------------------------------------------------------------------------
-  // DARK THEME (Meta Threads Barcelona WDS OLED Pure Black + Layered Charcoal)
+  // DARK THEME (Telegram Soft Dark × Snaps Brand — WCAG AA Verified)
   // ---------------------------------------------------------------------------
   static ThemeData get darkTheme {
     return ThemeData(
@@ -89,7 +89,7 @@ class SnapsTheme {
       inputDecorationTheme: const InputDecorationTheme(
         hintStyle: TextStyle(
           fontFamily: 'SFPro',
-          color: AppColors.darkTextDisabled,
+          color: AppColors.darkTextMuted,
         ),
         labelStyle: TextStyle(
           fontFamily: 'SFPro',
@@ -98,11 +98,11 @@ class SnapsTheme {
       ),
       colorScheme: const ColorScheme(
         brightness: Brightness.dark,
-        primary: AppColors.darkPrimary,
+        primary: AppColors.darkPrimaryButton,
         onPrimary: Colors.white,
         secondary: AppColors.darkPrimary,
         onSecondary: Colors.white,
-        error: Color(0xFFFB5061),
+        error: AppColors.darkErrorButton,
         onError: Colors.white,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkTextPrimary,

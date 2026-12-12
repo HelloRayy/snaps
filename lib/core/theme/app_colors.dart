@@ -71,44 +71,62 @@ class AppColors {
   );
 
   // ===========================================================================
-  // PRODUCTION META THREADS DARK MODE TOKENS (PROJECT BARCELONA / WDS)
+  // TELEGRAM SOFT DARK × SNAPS BRAND TOKENS (WCAG AA VERIFIED)
   // ===========================================================================
 
-  /// Canvas / Root OLED pure black background (--surface-background)
-  static const Color darkCanvas = Color(0xFF000000);
+  /// Canvas / Root soft dark background (--background-color)
+  static const Color darkCanvas = Color(0xFF181818);
 
-  /// Card Surface default for feed posts (--WDS-surface-default)
-  static const Color darkSurface = Color(0xFF161717);
+  /// Card & panel default surface (--surface-color)
+  static const Color darkSurface = Color(0xFF212121);
 
-  /// Elevated containers for modal sheets, dialogs (--WDS-surface-elevated-default)
-  static const Color darkSurfaceElevated = Color(0xFF1D1F1F);
+  /// Elevated containers, hover states, modal sheets (--light-filled-secondary)
+  static const Color darkSurfaceElevated = Color(0xFF2B2B2B);
 
-  /// Floating popover menus and tooltips (--WDS-surface-elevated-emphasized)
-  static const Color darkSurfaceEmphasized = Color(0xFF242626);
+  /// Floating popover menus and tooltips
+  static const Color darkSurfaceEmphasized = Color(0xFF333333);
 
-  /// State hover / highlight touch feedback (--WDS-surface-highlight)
-  static const Color darkSurfaceHighlight = Color(0x1AFFFFFF); // 10% white
+  /// Search & text input background on dark surface
+  static const Color darkInputBg = Color(0xFF181818);
 
-  /// State pressed / active touch feedback (--WDS-surface-pressed)
-  static const Color darkSurfacePressed = Color(0x33FFFFFF); // 20% white
+  /// State hover / highlight touch feedback
+  static const Color darkSurfaceHighlight = Color(0x14FFFFFF); // 8% white
 
-  /// Primary high-contrast text on dark surface
-  static const Color darkTextPrimary = Color(0xFFF8FAFC);
+  /// State pressed / active touch feedback
+  static const Color darkSurfacePressed = Color(0x26FFFFFF); // 15% white
 
-  /// Secondary muted text (60% white - prevents glare & halation)
-  static const Color darkTextSecondary = Color(0x99FFFFFF); // ~60% white
+  /// Primary high-contrast text on dark surface (17.76:1 on #181818, 16.10:1 on #212121)
+  static const Color darkTextPrimary = Color(0xFFFFFFFF);
 
-  /// Disabled text and input placeholders (--WDS-content-disabled)
-  static const Color darkTextDisabled = Color(0xFF424445);
+  /// Secondary muted text (7.64:1 on #181818, 6.93:1 on #212121)
+  static const Color darkTextSecondary = Color(0xFFAAAAAA);
 
-  /// Subtle border lines & feed dividers (--WDS-lines-divider / --card-border-color)
-  static const Color darkBorder = Color(0x1AFFFFFF); // 10% white
-  static const Color darkDivider = Color(0x1AFFFFFF);
+  /// Muted metadata, timestamps & placeholders (5.38:1 on #181818, 4.94:1 on #212121 - WCAG AA)
+  static const Color darkTextMuted = Color(0xFF8E8E93);
 
-  /// Dark mode brand accent adjustment (softer luminance glow on dark background)
-  static const Color darkPrimary = Color(0xFF6366F1);
-  static const Color darkPrimaryDark = Color(0xFF4F46E5);
-  static const Color darkPrimaryPastel = Color(0xFF1E1B4B);
+  /// Disabled text & input hints (WCAG AA compliant on #181818 & #212121)
+  static const Color darkTextDisabled = Color(0xFF8E8E93);
+
+  /// Input & card borders (--input-search-border-color)
+  static const Color darkBorder = Color(0xFF2F2F2F);
+
+  /// Global hairline separator (--border-color)
+  static const Color darkDivider = Color(0xFF0F0F0F);
+
+  /// Dark mode brand accents (Snaps Azure on Telegram Dark)
+  /// Use darkPrimary / darkPrimaryLight for icons, links & text on dark surfaces (5.19:1 / 6.21:1)
+  static const Color darkPrimary = Color(0xFF008BFF);
+  static const Color darkPrimaryLight = Color(0xFF269DFF);
+
+  /// Use darkPrimaryButton / darkPrimaryDark for solid buttons with white text (4.59:1 / 4.90:1 WCAG AA)
+  static const Color darkPrimaryButton = Color(0xFF0074E0);
+  static const Color darkPrimaryDark = Color(0xFF0070D6);
+  static const Color darkPrimaryPastel = Color(0xFF172738);
+
+  /// Dark mode semantic status tokens (WCAG AA verified)
+  static const Color darkSuccess = Color(0xFF5CC85E);
+  static const Color darkError = Color(0xFFFF595A);
+  static const Color darkErrorButton = Color(0xFFD9383A);
 
   /// Context-Aware Adaptive Color Helpers
   static Color adaptiveCanvas(BuildContext context) =>
@@ -120,11 +138,29 @@ class AppColors {
   static Color adaptiveSurfaceElevated(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkSurfaceElevated : Colors.white;
 
+  static Color adaptiveInputBg(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkInputBg : inputBg;
+
+  static Color adaptiveHover(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkSurfaceElevated : separator;
+
   static Color adaptiveText(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkTextPrimary : ink;
 
   static Color adaptiveMuted(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkTextSecondary : muted;
+
+  static Color adaptivePrimary(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkPrimary : primary;
+
+  static Color adaptivePrimaryButton(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkPrimaryButton : primary;
+
+  static Color adaptiveError(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkError : error;
+
+  static Color adaptiveSuccess(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkSuccess : success;
 
   static Color adaptiveBorder(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkBorder : border;
