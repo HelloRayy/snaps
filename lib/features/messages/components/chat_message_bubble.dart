@@ -330,14 +330,14 @@ class ChatMessageBubble extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.of(context).size.width * 0.72,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.5),
               decoration: const BoxDecoration(
-                color: Color(0xFF1D64EC),
+                color: Color(0xFF008BFF),
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20.0),
-                  topRight: Radius.circular(20.0),
-                  bottomLeft: Radius.circular(20.0),
-                  bottomRight: Radius.circular(4.0),
+                  topLeft: Radius.circular(15.0),
+                  topRight: Radius.circular(15.0),
+                  bottomLeft: Radius.circular(15.0),
+                  bottomRight: Radius.circular(5.0),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -412,14 +412,14 @@ class ChatMessageBubble extends StatelessWidget {
                 minWidth: 48.0,
                 maxWidth: MediaQuery.of(context).size.width * 0.72,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 13.0, vertical: 9.0),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.5),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20.0),
-                  topRight: Radius.circular(20.0),
-                  bottomRight: Radius.circular(20.0),
-                  bottomLeft: Radius.circular(4.0),
+                  topLeft: Radius.circular(15.0),
+                  topRight: Radius.circular(15.0),
+                  bottomRight: Radius.circular(15.0),
+                  bottomLeft: Radius.circular(5.0),
                 ),
                 border: Border.all(
                   color: const Color(0xFFE2E8F0),

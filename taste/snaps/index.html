@@ -11,11 +11,11 @@
   :root {
     --taste-ground: #ffffff;
     --taste-surface: #fafafa;
-    --taste-ink: #1a1a1a;
-    --taste-ink-soft: #727272;
-    --taste-ink-muted: #999999;
-    --taste-line: #e2e8f0;
-    --taste-separator: #f1f5f9;
+    --taste-ink: #09090b;
+    --taste-ink-soft: #71717a;
+    --taste-ink-muted: #a1a1aa;
+    --taste-line: #e4e4e7;
+    --taste-separator: #f4f4f5;
     --taste-accent: #3d38f5;
     --taste-accent-dark: #312bd9;
     --taste-accent-pastel: #eef0ff;
@@ -44,178 +44,40 @@ Swaps:  SFPro (iOS/macOS system) -> Inter (Google Fonts) for cross-platform canv
 Avoid:  blurry diffuse drop shadows, 100px capsule buttons, saturated accents on neutral cards
 -->
 
-<template id="palette" data-name="Palette · Snaps light & dark" data-w="560">
+<template id="buttons" data-name="Component · Primary &amp; Secondary (Light)" data-w="420">
   <style>
-    :host { display: block; background: var(--taste-ground); padding: 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .strip { display: flex; height: 48px; border-radius: 8px; overflow: hidden; border: 1px solid var(--taste-line); }
-    .band { height: 100%; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin-top: 16px; }
-    .item { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.35; }
-    .dot { width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
-    .hex { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--taste-ink); }
-    .role { color: var(--taste-ink-soft); }
-  </style>
-  <div class="strip">
-    <div class="band" style="width: 34%; background: #ffffff;"></div>
-    <div class="band" style="width: 18%; background: #1a1a1a;"></div>
-    <div class="band" style="width: 14%; background: #3d38f5;"></div>
-    <div class="band" style="width: 12%; background: #f1f5f9;"></div>
-    <div class="band" style="width: 12%; background: #000000;"></div>
-    <div class="band" style="width: 10%; background: #161717;"></div>
-  </div>
-  <div class="grid">
-    <div class="item"><span class="dot" style="background:#ffffff"></span><div><div class="hex">#FFFFFF</div><div class="role">Canvas · light ground</div></div></div>
-    <div class="item"><span class="dot" style="background:#1a1a1a"></span><div><div class="hex">#1A1A1A</div><div class="role">Ink · primary text</div></div></div>
-    <div class="item"><span class="dot" style="background:#3d38f5"></span><div><div class="hex">#3D38F5</div><div class="role">Primary · electric indigo</div></div></div>
-    <div class="item"><span class="dot" style="background:#727272"></span><div><div class="hex">#727272</div><div class="role">Muted · secondary meta</div></div></div>
-    <div class="item"><span class="dot" style="background:#000000"></span><div><div class="hex">#000000</div><div class="role">Dark Canvas · OLED</div></div></div>
-    <div class="item"><span class="dot" style="background:#161717"></span><div><div class="hex">#161717</div><div class="role">Dark Surface · card</div></div></div>
-  </div>
-</template>
-
-<template id="fonts" data-name="Fonts · SFPro / Inter" data-w="460">
-  <style>
-    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
-    .aa { font-size: 48px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
-    .meta { font-size: 12px; color: var(--taste-ink-soft); text-align: right; }
-    .alpha { font-size: 14px; color: var(--taste-ink-soft); letter-spacing: 0.01em; margin-bottom: 16px; }
-    .weights { display: grid; gap: 6px; border-top: 1px solid var(--taste-separator); padding-top: 12px; font-size: 13px; }
-    .row { display: flex; justify-content: space-between; }
-  </style>
-  <div class="head">
-    <div class="aa">Aa</div>
-    <div class="meta">SFPro (app)<br>Inter (canvas swap)</div>
-  </div>
-  <div class="alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
-  <div class="weights">
-    <div class="row"><span style="font-weight:400">400 Regular</span><span style="color:var(--taste-ink-soft)">Body, thread copy, timestamps</span></div>
-    <div class="row"><span style="font-weight:500">500 Medium</span><span style="color:var(--taste-ink-soft)">Snackbar, pills, tab labels</span></div>
-    <div class="row"><span style="font-weight:600">600 Semibold</span><span style="color:var(--taste-ink-soft)">Usernames, prices, buttons</span></div>
-  </div>
-</template>
-
-<template id="type-scale" data-name="Type scale · Snaps mobile" data-w="520">
-  <style>
-    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .item { padding: 10px 0; border-bottom: 1px solid var(--taste-separator); }
-    .item:last-child { border-bottom: none; }
-    .spec { font-size: 11px; color: var(--taste-ink-soft); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-  </style>
-  <div class="item">
-    <div class="spec">title · 600 · 20/26 · -0.02em</div>
-    <div style="font-size:20px; line-height:26px; font-weight:600; letter-spacing:-0.02em;">Pasar vokasi siswa SMKN 8</div>
-  </div>
-  <div class="item">
-    <div class="spec">price · 600 · 16/22 · tabular-nums</div>
-    <div style="font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">Rp 35.000</div>
-  </div>
-  <div class="item">
-    <div class="spec">body · 400 · 14/20 · 0em</div>
-    <div style="font-size:14px; line-height:20px; font-weight:400;">COD aman di area kantin atau lobi utama setelah jam pulang.</div>
-  </div>
-  <div class="item">
-    <div class="spec">caption · 500 · 12/16 · 0em</div>
-    <div style="font-size:12px; line-height:16px; font-weight:500; color:var(--taste-ink-soft);">XI PPLG 2 · 14m lalu</div>
-  </div>
-</template>
-
-<template id="signature" data-name="Signature · Tactile thread & listing card" data-w="440">
-  <style>
-    :host { display: block; background: var(--taste-ground); padding: 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .card { display: flex; gap: 12px; }
-    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--taste-accent-pastel); color: var(--taste-accent); display: grid; place-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0; border: 1px solid #d8dbfe; }
-    .body { flex: 1; min-width: 0; }
-    .top { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-    .name { font-weight: 600; }
-    .badge { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--taste-separator); color: var(--taste-ink-soft); }
-    .time { margin-left: auto; font-size: 12px; color: var(--taste-ink-muted); }
-    .copy { font-size: 14px; line-height: 20px; margin: 4px 0 10px; }
-    .listing { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--taste-radius-card); background: var(--taste-surface); box-shadow: 0 0 0 1px rgba(17,24,39,0.08), 0 1px 2px rgba(17,24,39,0.12); }
-    .prod-title { font-size: 13.5px; font-weight: 600; }
-    .prod-sub { font-size: 12px; color: var(--taste-ink-soft); margin-top: 2px; }
-    .price { font-size: 14px; font-weight: 600; color: var(--taste-accent); font-variant-numeric: tabular-nums; }
-    .actions { display: flex; gap: 18px; margin-top: 12px; font-size: 12.5px; color: var(--taste-ink-soft); }
-    .act { cursor: pointer; transition: color 160ms var(--taste-ease); }
-    .act:hover { color: var(--taste-ink); }
-    @media (prefers-reduced-motion: reduce) { .act { transition: none; } }
-  </style>
-  <div class="card">
-    <div class="avatar">RA</div>
-    <div class="body">
-      <div class="top">
-        <span class="name">raka_dkv</span>
-        <span class="badge">XI DKV 1</span>
-        <span class="time">12m</span>
-      </div>
-      <div class="copy">Jual sisa kertas art carton A3 (isi 18 lembar), masih mulus banget buat tugas cetak.</div>
-      <div class="listing">
-        <div>
-          <div class="prod-title">Art Carton A3 260gsm</div>
-          <div class="prod-sub">COD · Depan Lab DKV</div>
-        </div>
-        <div class="price">Rp 25.000</div>
-      </div>
-      <div class="actions">
-        <span class="act">Suka · 14</span>
-        <span class="act">Balas · 3</span>
-        <span class="act">Simpan</span>
-      </div>
-    </div>
-  </div>
-</template>
-
-<template id="buttons" data-name="Component · TactileButton variants & press" data-w="460">
-  <style>
-    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .btn { height: 46px; border-radius: var(--taste-radius); font-family: var(--taste-sans); font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: transform 160ms var(--taste-ease), background-color 160ms var(--taste-ease); display: inline-flex; align-items: center; justify-content: center; }
-    .btn:active { transform: scale(0.97); }
-    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
-    .primary { background: var(--taste-accent); color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
-    .primary:hover { background: var(--taste-accent-dark); }
-    .black { background: #1a1a1a; color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
-    .secondary { background: #ffffff; color: #1a1a1a; box-shadow: 0 0 0 1px rgba(17,24,39,0.08), 0 1px 2px rgba(17,24,39,0.12); }
-    .outline { background: transparent; color: #1a1a1a; border: 1px solid var(--taste-line); }
+    :host { display: block; background: var(--taste-ground); padding: 24px; font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { height: 44px; padding: 0 18px; border-radius: 999px; font-family: var(--taste-sans); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 140ms var(--taste-ease), background-color 140ms var(--taste-ease), filter 140ms var(--taste-ease); }
+    .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: 2px solid #5b6bff; outline-offset: 2px; }
+    .primary { background: #5b6bff; color: #ffffff; border: none; box-shadow: 0 2px 10px rgba(91,107,255,0.28); }
+    .primary:hover { filter: brightness(1.06); }
+    .secondary { background: #f2f2f7; color: var(--taste-ink); border: 1px solid rgba(15,23,42,0.08); }
+    .secondary:hover { background: #e5e5ea; }
     @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
   </style>
-  <div class="grid">
-    <button type="button" class="btn primary">Beli COD</button>
-    <button type="button" class="btn black">Kirim Pesan</button>
-    <button type="button" class="btn secondary">Lihat Detail</button>
-    <button type="button" class="btn outline">Batal</button>
-  </div>
-</template>
-
-<template id="surfaces" data-name="Surface · raised, overlay & dark OLED" data-w="520">
-  <style>
-    :host { display: block; background: var(--taste-ground); padding: 20px; font-family: var(--taste-sans); }
-    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .tile { padding: 16px; border-radius: var(--taste-radius-card); font-size: 12.5px; }
-    .t-title { font-weight: 600; margin-bottom: 4px; }
-    .t-sub { font-size: 11.5px; opacity: 0.72; }
-    .raised { background: #ffffff; color: var(--taste-ink); box-shadow: 0 0 0 1px rgba(17,24,39,0.08), 0 1px 2px rgba(17,24,39,0.12); }
-    .overlay { background: #ffffff; color: var(--taste-ink); box-shadow: 0 0 0 1px rgba(17,24,39,0.07), 0 4px 8px -2px rgba(17,24,39,0.10); }
-    .dark { background: var(--taste-dark-surface); color: var(--taste-dark-ink); box-shadow: 0 0 0 0.5px rgba(255,255,255,0.15), 0 1px 2px rgba(0,0,0,0.5); }
-  </style>
   <div class="row">
-    <div class="tile raised"><div class="t-title">Light Raised</div><div class="t-sub">1px ring + 1px drop</div></div>
-    <div class="tile overlay"><div class="t-title">Light Overlay</div><div class="t-sub">1px ring + 4px drop</div></div>
-    <div class="tile dark"><div class="t-title">Dark OLED</div><div class="t-sub">#161717 + 10% line</div></div>
+    <button type="button" class="btn primary">Primary</button>
+    <button type="button" class="btn secondary">Secondary</button>
   </div>
 </template>
 
-<template id="motion" data-name="Motion · tab snap & like bounce" data-w="420">
+<template id="motion" data-name="Motion · Tab Snap &amp; Like Bounce" data-w="420">
   <style>
-    :host { display: block; background: var(--taste-ground); padding: 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .bar { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--taste-separator); border-radius: var(--taste-radius); padding: 4px; }
-    .pill { position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); background: #ffffff; border-radius: 7px; box-shadow: 0 1px 2px rgba(17,24,39,0.1); transition: transform 280ms var(--taste-ease); }
+    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .bar { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--taste-separator); border-radius: 999px; padding: 4px; border: 1px solid var(--taste-line); }
+    .pill { position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); background: #ffffff; border-radius: 999px; box-shadow: 0 1px 3px rgba(9,9,11,0.08); transition: transform 280ms var(--taste-ease); }
     .bar.alt .pill { transform: translateX(100%); }
-    .tab { position: relative; z-index: 1; text-align: center; padding: 8px 0; font-size: 13px; font-weight: 600; }
-    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--taste-ink-soft); }
-    .pause { background: transparent; border: 1px solid var(--taste-line); border-radius: 6px; padding: 4px 10px; font-size: 11.5px; cursor: pointer; color: var(--taste-ink); }
-    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+    .tab { position: relative; z-index: 1; text-align: center; padding: 8px 0; font-size: 13px; font-weight: 600; color: var(--taste-ink); }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .like-btn { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--taste-line); background: #ffffff; display: inline-flex; align-items: center; gap: 6px; font-family: var(--taste-sans); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--taste-ink-soft); cursor: pointer; transition: border-color 160ms var(--taste-ease), color 160ms var(--taste-ease), background-color 160ms var(--taste-ease); }
+    .like-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .like-btn.liked { color: #ef4444; border-color: #fecaca; background: #fef2f2; }
+    .like-btn.liked svg { fill: #ef4444; stroke: #ef4444; transform: scale(1.22); }
+    .pause { background: transparent; border: 1px solid var(--taste-line); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--taste-ink); }
+    .pause:focus-visible, .like-btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .pill, .like-btn svg { transition: none; } }
   </style>
   <div class="bar" id="tab-bar">
     <div class="pill"></div>
@@ -223,7 +85,10 @@ Avoid:  blurry diffuse drop shadows, 100px capsule buttons, saturated accents on
     <div class="tab">Jualan</div>
   </div>
   <div class="foot">
-    <span>280ms cubic-bezier(0.22, 1, 0.36, 1)</span>
+    <button type="button" class="like-btn" id="like-btn">
+      <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      <span id="like-count">24</span>
+    </button>
     <button type="button" class="pause" id="pause-btn">Pause</button>
   </div>
 </template>
@@ -231,40 +96,717 @@ Avoid:  blurry diffuse drop shadows, 100px capsule buttons, saturated accents on
   taste.setup('motion', (root) => {
     const bar = root.getElementById('tab-bar');
     const btn = root.getElementById('pause-btn');
+    const likeBtn = root.getElementById('like-btn');
+    const likeCount = root.getElementById('like-count');
     let paused = false;
     const id = setInterval(() => {
-      if (!paused) bar.classList.toggle('alt');
+      if (!paused) {
+        bar.classList.toggle('alt');
+        const liked = likeBtn.classList.toggle('liked');
+        likeCount.textContent = liked ? '25' : '24';
+      }
     }, 1600);
     btn.addEventListener('click', () => {
       paused = !paused;
       btn.textContent = paused ? 'Resume' : 'Pause';
     });
+    likeBtn.addEventListener('click', () => {
+      const liked = likeBtn.classList.toggle('liked');
+      likeCount.textContent = liked ? '25' : '24';
+    });
     return () => clearInterval(id);
   });
 </script>
 
-<template id="application" data-name="Application · COD spot confirmation sheet" data-w="400">
+<template id="dialog-confirm" data-name="Dialog · AlertDialog (Threads / iOS Style)" data-w="340">
   <style>
-    :host { display: block; background: var(--taste-ground); padding: 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
-    .sheet { padding: 18px; border-radius: var(--taste-radius-card); background: #ffffff; box-shadow: 0 0 0 1px rgba(17,24,39,0.07), 0 4px 8px -2px rgba(17,24,39,0.10); }
-    .title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-    .sub { font-size: 13px; color: var(--taste-ink-soft); margin: 4px 0 14px; }
-    .spot { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: var(--taste-radius); background: var(--taste-accent-pastel); border: 1px solid #d8dbfe; margin-bottom: 14px; }
-    .spot-name { font-size: 13.5px; font-weight: 600; color: var(--taste-accent); }
-    .spot-time { font-size: 12px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
-    .cta { width: 100%; height: 46px; border-radius: var(--taste-radius); background: var(--taste-accent); color: #ffffff; border: none; font-family: var(--taste-sans); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 160ms var(--taste-ease); }
-    .cta:active { transform: scale(0.97); }
-    .cta:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }
+    :host { display: block; background: var(--taste-ground); padding: 24px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .dialog { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(15,23,42,0.08), 0 12px 28px -6px rgba(15,23,42,0.12); text-align: center; }
+    .head { padding: 22px 20px 18px; }
+    .title { font-size: 16.5px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .body { font-size: 13.5px; line-height: 1.45; color: var(--taste-ink-soft); }
+    .actions { display: grid; border-top: 1px solid var(--taste-line); }
+    .act { width: 100%; height: 48px; border: none; background: transparent; font-family: var(--taste-sans); font-size: 15px; cursor: pointer; transition: background-color 120ms var(--taste-ease); }
+    .act + .act { border-top: 1px solid var(--taste-line); }
+    .act:hover { background: var(--taste-separator); }
+    .act:active { background: #e4e4e7; }
+    .act:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: -2px; }
+    .danger { color: #ef4444; font-weight: 600; }
+    .cancel { color: var(--taste-ink); font-weight: 400; }
+    @media (prefers-reduced-motion: reduce) { .act { transition: none; } }
   </style>
-  <div class="sheet">
-    <div class="title">Konfirmasi Titik Temu</div>
-    <div class="sub">Pastikan kamu dan penjual sepakat sebelum berangkat.</div>
-    <div class="spot">
-      <span class="spot-name">Kantin Utama · Meja Tengah</span>
-      <span class="spot-time">15:15 WIB</span>
+  <div class="dialog" role="dialog" aria-label="Keluar dari Snaps">
+    <div class="head">
+      <div class="title">Keluar dari akun?</div>
+      <div class="body">Kamu perlu masuk lagi untuk posting, chat, atau belanja.</div>
     </div>
-    <button type="button" class="cta">Konfirmasi COD</button>
+    <div class="actions">
+      <button type="button" class="act danger">Keluar</button>
+      <button type="button" class="act cancel">Batal</button>
+    </div>
+  </div>
+</template>
+
+<template id="sheet-destructive" data-name="Dialog · Hapus Postingan (Threads / iOS Style)" data-w="340">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 24px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .dialog { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(15,23,42,0.08), 0 12px 28px -6px rgba(15,23,42,0.12); text-align: center; }
+    .head { padding: 22px 20px 18px; }
+    .title { font-size: 16.5px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .body { font-size: 13.5px; line-height: 1.45; color: var(--taste-ink-soft); }
+    .actions { display: grid; border-top: 1px solid var(--taste-line); }
+    .act { width: 100%; height: 48px; border: none; background: transparent; font-family: var(--taste-sans); font-size: 15px; cursor: pointer; transition: background-color 120ms var(--taste-ease); }
+    .act + .act { border-top: 1px solid var(--taste-line); }
+    .act:hover { background: var(--taste-separator); }
+    .act:active { background: #e4e4e7; }
+    .act:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: -2px; }
+    .danger { color: #ef4444; font-weight: 600; }
+    .cancel { color: var(--taste-ink); font-weight: 400; }
+    @media (prefers-reduced-motion: reduce) { .act { transition: none; } }
+  </style>
+  <div class="dialog" role="dialog" aria-label="Hapus postingan">
+    <div class="head">
+      <div class="title">Hapus postingan?</div>
+      <div class="body">Postingan dan semua komentarnya akan dihapus permanen.</div>
+    </div>
+    <div class="actions">
+      <button type="button" class="act danger">Hapus</button>
+      <button type="button" class="act cancel">Batal</button>
+    </div>
+  </div>
+</template>
+
+<template id="inputs" data-name="Component · Search &amp; Composer (Threads Style)" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .stack { display: grid; gap: 16px; }
+    /* Threads Search */
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 13px; width: 15px; height: 15px; stroke: var(--taste-ink-muted); fill: none; stroke-width: 2; pointer-events: none; }
+    .search { width: 100%; height: 46px; padding: 0 16px 0 42px; border-radius: 12px; border: 1px solid transparent; background: var(--taste-separator); font-family: var(--taste-sans); font-size: 14.5px; color: var(--taste-ink); outline: none; transition: background-color 140ms var(--taste-ease), border-color 140ms var(--taste-ease); }
+    .search::placeholder, .reply-in::placeholder { color: var(--taste-ink-muted); }
+    .search:focus { background: #ffffff; border-color: var(--taste-line); }
+    /* Threads Reply Composer */
+    .composer { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 18px; border-radius: 999px; background: #ffffff; border: 1px solid var(--taste-line); }
+    .reply-in { flex: 1; height: 44px; border: none; background: transparent; font-family: var(--taste-sans); font-size: 14.5px; color: var(--taste-ink); outline: none; min-width: 0; }
+    .media-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: var(--taste-ink-soft); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .media-btn:hover { color: var(--taste-ink); background: var(--taste-separator); }
+    .post-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; background: var(--taste-accent); color: #ffffff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: transform 140ms var(--taste-ease), opacity 140ms var(--taste-ease); }
+    .post-btn:active { transform: scale(0.95); }
+    .media-btn:focus-visible, .post-btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .search, .post-btn { transition: none; } }
+  </style>
+  <div class="stack">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" class="search" placeholder="Cari" />
+    </div>
+    <div class="composer">
+      <input type="text" class="reply-in" placeholder="Balas ke raka_dkv..." />
+      <button type="button" class="media-btn" aria-label="Tambah gambar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      </button>
+      <button type="button" class="post-btn" aria-label="Kirim">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="chat-bubbles" data-name="Component · Chat Bubbles (Threads + Edge Cases)" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .thread { display: flex; flex-direction: column; gap: 12px; }
+    .group { display: flex; flex-direction: column; gap: 3px; max-width: 78%; }
+    .group.in { align-self: flex-start; align-items: flex-start; }
+    .group.out { align-self: flex-end; align-items: flex-end; }
+    .bubble { padding: 10px 15px; font-size: 14px; line-height: 1.42; word-break: break-word; }
+    .in .bubble { background: var(--taste-separator); color: var(--taste-ink); border-radius: 20px 20px 20px 6px; }
+    .out .bubble { background: linear-gradient(180deg, #4b46f7 0%, #3d38f5 100%); color: #ffffff; border-radius: 20px 20px 6px 20px; }
+    .out .bubble + .bubble { border-radius: 20px 6px 6px 20px; }
+    .media-img { width: 210px; height: 136px; border-radius: 20px; border: 1px solid var(--taste-line); background: linear-gradient(135deg, #eef0ff 0%, #d8dbfe 100%); display: grid; place-items: center; color: var(--taste-accent); font-size: 12px; font-weight: 600; }
+    .media-grid { width: 210px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 20px; overflow: hidden; border: 1px solid var(--taste-line); }
+    .media-cell { position: relative; height: 96px; background: linear-gradient(135deg, #eef0ff 0%, #d8dbfe 100%); display: grid; place-items: center; color: var(--taste-accent); }
+    .more-overlay { position: absolute; inset: 0; background: rgba(9,9,11,0.58); color: #ffffff; display: grid; place-items: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .meta { font-size: 11px; color: var(--taste-ink-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="thread">
+    <div class="group in">
+      <div class="bubble">Halo kak, Art Carton A3-nya masih ready 18 lembar ya?</div>
+      <div class="meta">12:04</div>
+    </div>
+    <div class="group out">
+      <div class="media-grid">
+        <div class="media-cell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+        <div class="media-cell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+        <div class="media-cell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+        <div class="media-cell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><div class="more-overlay">+3</div></div>
+      </div>
+      <div class="bubble">Ini foto tumpukan kertasnya ya, masih mulus semua belum ada yang nekuk.</div>
+      <div class="bubble">Mau COD jam pulang di depan Lab DKV sekalian?</div>
+      <div class="meta">12:05 · Dibaca</div>
+    </div>
+    <div class="group in">
+      <div class="bubble">Siap kak, nanti jam 15:15 aku langsung ke depan Lab DKV bawa uang pas Rp 25.000. Kalau udah di lokasi kabarin aja lewat chat ini ya!</div>
+      <div class="meta">12:06</div>
+    </div>
+  </div>
+</template>
+
+<template id="chat-motion" data-name="Motion · Chat Typing &amp; Send" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 22px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .stage { display: flex; flex-direction: column; gap: 12px; min-height: 112px; }
+    .typing { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 12px 16px; border-radius: 18px 18px 18px 6px; background: var(--taste-surface); border: 1px solid var(--taste-line); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--taste-ink-muted); animation: bounce 1.2s infinite ease-in-out; }
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+    .sending { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; opacity: 0; transform: translateY(8px); transition: opacity 220ms var(--taste-ease), transform 220ms var(--taste-ease); }
+    .sending.show { opacity: 1; transform: translateY(0); }
+    .send-bubble { padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: var(--taste-accent); color: #ffffff; font-size: 14px; }
+    .status { font-size: 11px; color: var(--taste-ink-muted); margin-top: 4px; }
+    .foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .pause { background: transparent; border: 1px solid var(--taste-line); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--taste-ink); }
+    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } .sending { transition: none; opacity: 1; transform: none; } }
+  </style>
+  <div class="stage">
+    <div class="typing" aria-label="Sedang mengetik">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="sending show" id="send-wrap">
+      <div class="send-bubble">Oke kak, aku tunggu ya!</div>
+      <div class="status" id="send-status">Terkirim</div>
+    </div>
+  </div>
+  <div class="foot">
+    <button type="button" class="pause" id="pause-btn">Pause</button>
+  </div>
+</template>
+
+<template id="suggested-accounts" data-name="Component · Saran Ikuti (Snaps Redesign)" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 18px 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .hdr-title { font-size: 13px; font-weight: 600; color: var(--taste-ink-soft); }
+    .list { display: grid; }
+    .tile { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--taste-separator); }
+    .tile:last-child { border-bottom: none; }
+    .av { width: 42px; height: 42px; border-radius: 50%; background: var(--taste-accent-pastel); color: var(--taste-accent); border: 1px solid #d8dbfe; display: grid; place-items: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+    .info { flex: 1; min-width: 0; }
+    .user { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; display: flex; align-items: center; gap: 5px; }
+    .sub { font-size: 12.5px; color: var(--taste-ink-soft); margin-top: 2px; }
+    .btn { width: 100px; height: 34px; padding: 0; border-radius: 999px; font-family: var(--taste-sans); font-size: 12.5px; font-weight: 600; text-align: center; cursor: pointer; flex-shrink: 0; transition: transform 140ms var(--taste-ease), background-color 140ms var(--taste-ease); }
+    .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .btn.follow { background: var(--taste-ink); color: #ffffff; border: none; }
+    .btn.follow:hover { background: #27272a; }
+    .btn.following { background: var(--taste-separator); color: var(--taste-ink-soft); border: 1px solid var(--taste-line); }
+    .btn.following:hover { background: #e4e4e7; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+  <div class="hdr"><span class="hdr-title">Saran untuk diikuti</span></div>
+  <div class="list">
+    <div class="tile">
+      <div class="av">RA</div>
+      <div class="info">
+        <div class="user">raka_dkv <svg width="14" height="14" viewBox="0 0 24 24" fill="#3d38f5"><path d="M12 2l2.9 2.2 3.6-.3 1.2 3.4 3.1 1.9-.9 3.5.9 3.5-3.1 1.9-1.2 3.4-3.6-.3L12 22l-2.9-2.2-3.6.3-1.2-3.4-3.1-1.9.9-3.5-.9-3.5 3.1-1.9 1.2-3.4 3.6.3z"/><path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="sub">Raka Pratama · XI DKV 1</div>
+      </div>
+      <button type="button" class="btn follow">Ikuti</button>
+    </div>
+    <div class="tile">
+      <div class="av" style="background:var(--taste-separator);color:var(--taste-ink);border-color:var(--taste-line);">SN</div>
+      <div class="info">
+        <div class="user">sinta_kuliner</div>
+        <div class="sub">Sinta Dewi · XII Kuliner 2</div>
+      </div>
+      <button type="button" class="btn following">Mengikuti</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('suggested-accounts', (root) => {
+    root.querySelectorAll('.btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isFollowing = btn.classList.toggle('following');
+        btn.classList.toggle('follow', !isFollowing);
+        btn.textContent = isFollowing ? 'Mengikuti' : 'Ikuti';
+      });
+    });
+  });
+</script>
+
+<template id="thread-replies" data-name="Component · Nested Thread Replies (Threads + Snaps)" data-w="440">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 18px 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    .sort { font-weight: 600; color: var(--taste-ink); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .act-link { color: var(--taste-ink-soft); font-weight: 500; cursor: pointer; }
+    .composer { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 16px; border-radius: 999px; background: #ffffff; border: 1px solid var(--taste-line); box-shadow: 0 1px 2px rgba(9,9,11,0.04); margin-bottom: 18px; }
+    .composer input { flex: 1; height: 34px; border: none; background: transparent; font-family: var(--taste-sans); font-size: 13.5px; color: var(--taste-ink); outline: none; min-width: 0; }
+    .composer input::placeholder { color: var(--taste-ink-muted); }
+    .c-send { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--taste-accent); color: #ffffff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .comment { position: relative; display: flex; gap: 10px; padding-bottom: 14px; }
+    .comment.nested { padding-left: 42px; }
+    .line { position: absolute; left: 15px; top: 38px; bottom: 0; width: 1.5px; background: var(--taste-line); }
+    .comment.nested.expanded-next::before { content: ""; position: absolute; left: 15px; top: 0; bottom: 0; width: 1.5px; background: var(--taste-line); }
+    #more-replies .comment.nested:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 0; bottom: 0; width: 1.5px; background: var(--taste-line); }
+    .curve { position: absolute; left: 15px; top: -6px; width: 21px; height: 22px; border-left: 1.5px solid var(--taste-line); border-bottom: 1.5px solid var(--taste-line); border-bottom-left-radius: 12px; }
+    .av { width: 32px; height: 32px; border-radius: 50%; background: var(--taste-accent-pastel); color: var(--taste-accent); border: 1px solid #d8dbfe; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; flex-shrink: 0; }
+    .body { flex: 1; min-width: 0; }
+    .meta { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+    .name { font-weight: 600; color: var(--taste-ink); }
+    .time { font-size: 12px; color: var(--taste-ink-muted); }
+    .author-tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--taste-accent-pastel); color: var(--taste-accent); }
+    .txt { font-size: 13.5px; line-height: 1.45; margin: 3px 0 8px; color: var(--taste-ink); }
+    .icons { display: flex; gap: 16px; font-size: 12px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .ic { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .ic.liked { color: #ef4444; }
+    .ic svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .ic.liked svg { fill: #ef4444; stroke: #ef4444; }
+  </style>
+  <div class="hdr">
+    <span class="sort">↑↓ Teratas ⌄</span>
+    <span class="act-link">Lihat aktivitas ›</span>
+  </div>
+  <div class="composer">
+    <input type="text" placeholder="Balas ke raka_dkv..." />
+    <button type="button" class="c-send" aria-label="Kirim">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+    </button>
+  </div>
+  <div class="comment">
+    <div class="line"></div>
+    <div class="av" style="background:var(--taste-separator);color:var(--taste-ink);">BG</div>
+    <div class="body">
+      <div class="meta"><span class="name">bagas_pplg</span><span class="time">10j</span></div>
+      <div class="txt">Ini masih bisa nego tipis kalau ambil semua 18 lembar?</div>
+      <div class="icons">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>1</span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>2</span>
+      </div>
+    </div>
+  </div>
+  <div class="comment nested" id="first-reply">
+    <div class="curve"></div>
+    <div class="av">RA</div>
+    <div class="body">
+      <div class="meta"><span class="name">raka_dkv</span><span class="time">10j</span><span class="author-tag">Penulis</span></div>
+      <div class="txt">Boleh banget, jadi Rp 22.000 aja ya kalau ambil semua. Nanti ketemu di depan Lab DKV pas istirahat kedua atau pulang sekolah.</div>
+      <div class="icons">
+        <span class="ic liked"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>3</span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>1</span>
+      </div>
+    </div>
+  </div>
+  <div id="more-replies" style="display:none;">
+    <div class="comment nested" id="first-reply">
+      <div class="curve"></div>
+      <div class="av" style="background:var(--taste-separator);color:var(--taste-ink);">DN</div>
+      <div class="body">
+        <div class="meta"><span class="name">dina_rpl</span><span class="time">8j</span></div>
+        <div class="txt">Kalau masih sisa 5 lembar aku mau ikut ambil ya!</div>
+        <div class="icons">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>2</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="comment nested" id="first-reply">
+      <div class="curve"></div>
+      <div class="av">RA</div>
+      <div class="body">
+        <div class="meta"><span class="name">raka_dkv</span><span class="time">7j</span><span class="author-tag">Penulis</span></div>
+        <div class="txt">Siap din, nanti aku kabarin kalau masih ada sisa ya.</div>
+        <div class="icons">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>1</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="expand-btn" style="padding-left:42px;padding-bottom:14px;font-size:12.5px;font-weight:600;color:var(--taste-accent);cursor:pointer;">Lihat 2 balasan lainnya</div>
+  <div class="comment" style="border-top:1px solid var(--taste-separator);padding-top:14px;">
+    <div class="av" style="background:var(--taste-separator);color:var(--taste-ink);">BG</div>
+    <div class="body">
+      <div class="meta"><span class="name">bagas_pplg</span><span class="time">4j</span></div>
+      <div class="txt">Oh iya kak, kalau sekalian sama map plastiknya ada juga nggak?</div>
+      <div class="icons">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>0</span></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>0</span></span>
+      </div>
+    </div>
+  </div>
+  <div id="dynamic-replies"></div>
+</template>
+<script>
+  taste.setup('thread-replies', (root) => {
+    const input = root.querySelector('.composer input');
+    const sendBtn = root.querySelector('.c-send');
+    const dynamic = root.getElementById('dynamic-replies');
+    const expandBtn = root.getElementById('expand-btn');
+    const more = root.getElementById('more-replies');
+    const firstReply = root.getElementById('first-reply');
+    let replyTarget = null;
+
+    const bindActions = (scope) => {
+      scope.querySelectorAll('.ic').forEach((el) => {
+        if (el.dataset.bound) return;
+        el.dataset.bound = '1';
+        const isReply = el.querySelector('path[d*="21 15a2"]');
+        if (isReply) {
+          el.addEventListener('click', () => {
+            const parent = el.closest('.comment');
+            const name = parent?.querySelector('.name')?.textContent || 'user';
+            replyTarget = parent;
+            input.placeholder = `Balas ke @${name}...`;
+            input.focus();
+          });
+        } else {
+          el.addEventListener('click', () => {
+            const liked = el.classList.toggle('liked');
+            const numEl = el.querySelector('span');
+            if (numEl) numEl.textContent = String(parseInt(numEl.textContent || '0', 10) + (liked ? 1 : -1));
+          });
+        }
+      });
+    };
+    bindActions(root);
+
+    expandBtn.addEventListener('click', () => {
+      more.style.display = 'block';
+      firstReply.classList.add('expanded-next');
+      expandBtn.style.display = 'none';
+    });
+
+    const submit = () => {
+      const val = input.value.trim();
+      if (!val) return;
+      const el = document.createElement('div');
+      if (replyTarget) {
+        if (!replyTarget.classList.contains('nested') && !replyTarget.querySelector('.line')) {
+          const line = document.createElement('div');
+          line.className = 'line';
+          replyTarget.prepend(line);
+        }
+        el.className = 'comment nested';
+        el.innerHTML = `<div class="curve"></div><div class="av">RY</div><div class="body"><div class="meta"><span class="name">radityaray</span><span class="time">baru saja</span></div><div class="txt"></div><div class="icons"><span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>0</span></span></div></div>`;
+        el.querySelector('.txt').textContent = val;
+        replyTarget.insertAdjacentElement('afterend', el);
+        replyTarget = null;
+        input.placeholder = 'Balas ke raka_dkv...';
+      } else {
+        el.className = 'comment';
+        el.innerHTML = `<div class="av">RY</div><div class="body"><div class="meta"><span class="name">radityaray</span><span class="time">baru saja</span></div><div class="txt"></div><div class="icons"><span class="ic"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>0</span></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>0</span></span></div></div>`;
+        el.querySelector('.txt').textContent = val;
+        dynamic.appendChild(el);
+      }
+      bindActions(el);
+      input.value = '';
+    };
+    sendBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  });
+</script>
+
+<template id="toast-notif" data-name="Redesign · Toast Notif (Liquid Glass)" data-w="380">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 24px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .toast {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center;
+      max-width: 100%; padding: 10px 16px; border-radius: var(--taste-radius);
+      background: rgba(16, 16, 16, 0.82); color: #ffffff;
+      font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.35;
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      box-shadow: 0 8px 24px rgba(9, 9, 11, 0.16);
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
+    }
+    .toast::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.06) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .toast.error { background: rgba(220, 38, 38, 0.86); }
+    .toast.subtle {
+      background: rgba(250, 250, 250, 0.82); color: var(--taste-ink);
+      box-shadow: 0 6px 18px rgba(9, 9, 11, 0.08);
+    }
+    .toast.subtle::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(9, 9, 11, 0.08) 100%);
+    }
+    .triggers { display: flex; gap: 6px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
+    .trig {
+      height: 28px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--taste-line); background: var(--taste-surface);
+      font-family: var(--taste-sans); font-size: 11px; font-weight: 600;
+      color: var(--taste-ink-soft); cursor: pointer;
+    }
+    .trig:hover { color: var(--taste-ink); border-color: var(--taste-ink-muted); }
+    .toast.pulse { transform: scale(0.95); opacity: 0.78; }
+    @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+  </style>
+  <div class="stack">
+    <div class="toast" data-type="normal">Tautan disalin</div>
+    <div class="toast" data-type="success">Disimpan ke bookmark</div>
+    <div class="toast error" data-type="error">Gagal memuat, coba lagi</div>
+    <div class="toast subtle" data-type="subtle">Draft tersimpan</div>
+  </div>
+  <div class="triggers">
+    <button type="button" class="trig" data-target="normal">Normal</button>
+    <button type="button" class="trig" data-target="success">Success</button>
+    <button type="button" class="trig" data-target="error">Error</button>
+    <button type="button" class="trig" data-target="subtle">Subtle</button>
+  </div>
+</template>
+<script>
+  taste.setup('toast-notif', (root) => {
+    root.querySelectorAll('.trig').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = root.querySelector(`.toast[data-type="${btn.dataset.target}"]`);
+        if (!target) return;
+        target.classList.add('pulse');
+        setTimeout(() => target.classList.remove('pulse'), 160);
+      });
+    });
+  });
+</script>
+
+<template id="fab-snaps" data-name="Component · FAB (Current Snaps)" data-w="340">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px 24px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .row { display: flex; align-items: center; justify-content: center; gap: 28px; }
+    .item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .label { font-size: 11px; font-weight: 600; color: var(--taste-ink-soft); letter-spacing: 0.02em; text-transform: uppercase; }
+    .fab {
+      width: 60px; height: 44px; border-radius: 16px; border: none; cursor: pointer;
+      display: grid; place-items: center; color: #ffffff;
+      background: linear-gradient(180deg, #269DFF 0%, #008BFF 100%);
+      box-shadow: 0 3px 10px rgba(61, 56, 245, 0.20);
+      transition: transform 80ms cubic-bezier(0.22, 1, 0.36, 1), filter 120ms ease;
+    }
+    .fab:hover { filter: brightness(1.05); }
+    .fab:active, .fab.pressed { transform: scale(0.94); }
+    .fab:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .fab svg { width: 22px; height: 22px; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+    @media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
+  </style>
+  <div class="row">
+    <div class="item">
+      <button type="button" class="fab" aria-label="Buat Postingan Baru">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="label">Rest (60×44 · r16)</span>
+    </div>
+    <div class="item">
+      <button type="button" class="fab pressed" aria-label="Buat Postingan Baru (Pressed)">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="label">Pressed (0.94)</span>
+    </div>
+  </div>
+</template>
+
+<template id="fab-liquid" data-name="Redesign · FAB Liquid Glass (Telegram)" data-w="340">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 28px 24px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .row { display: flex; align-items: center; justify-content: center; gap: 28px; }
+    .item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .label { font-size: 11px; font-weight: 600; color: var(--taste-ink-soft); letter-spacing: 0.02em; text-transform: uppercase; }
+
+    /* Liquid Glass Blue FAB (Improved: specular edge + spring) */
+    .liquid-fab {
+      position: relative;
+      width: 60px; height: 44px; border-radius: 16px; border: none; cursor: pointer;
+      display: grid; place-items: center; overflow: hidden;
+      background: linear-gradient(135deg, rgba(38, 157, 255, 0.78) 0%, rgba(0, 139, 255, 0.72) 100%);
+      color: #ffffff;
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      box-shadow:
+        0 4px 14px rgba(0, 139, 255, 0.24),
+        0 2px 6px rgba(0, 0, 0, 0.14);
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 120ms ease;
+    }
+    .liquid-fab::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.12) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .liquid-fab:hover { filter: brightness(1.05); }
+    .liquid-fab:active, .liquid-fab.pressed { transform: scale(0.93); }
+    .liquid-fab:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .liquid-fab svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; position: relative; z-index: 1; }
+    @media (prefers-reduced-motion: reduce) { .liquid-fab { transition: none; } }
+  </style>
+  <div class="row">
+    <div class="item">
+      <button type="button" class="liquid-fab" aria-label="Buat Postingan Baru">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="label">Rest (64×48 · r18)</span>
+    </div>
+    <div class="item">
+      <button type="button" class="liquid-fab pressed" aria-label="Buat Postingan Baru (Pressed)">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="label">Pressed (0.91)</span>
+    </div>
+  </div>
+</template>
+
+<template id="bottom-nav-liquid" data-name="Redesign · Bottom Nav (Telegram Mobile)" data-w="380">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 24px 16px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .dock {
+      position: relative;
+      width: 100%; max-width: 348px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+      height: 54px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+      border-top: 1px solid rgba(9, 9, 11, 0.08);
+    }
+    .tab {
+      position: relative; z-index: 1; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: transparent; border: none; cursor: pointer; padding: 0;
+      color: #707579; font-family: var(--taste-sans);
+      transition: color 140ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tab:active { transform: scale(0.92); }
+    .tab.active { color: #008BFF; }
+    .tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tab.active svg { fill: currentColor; fill-opacity: 0.14; }
+    .tab span { font-size: 10px; font-weight: 500; letter-spacing: -0.01em; }
+    .tab:focus-visible { outline: 2px solid #008BFF; outline-offset: -2px; border-radius: 12px; }
+    @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+  </style>
+  <nav class="dock" aria-label="Navigasi utama">
+    <button type="button" class="tab active" data-idx="0">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="tab" data-idx="1">
+      <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      <span>Pesan</span>
+    </button>
+    <button type="button" class="tab" data-idx="2">
+      <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      <span>Aktivitas</span>
+    </button>
+    <button type="button" class="tab" data-idx="3">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+  <div style="display:flex;justify-content:center;margin-top:12px;">
+    <button type="button" class="pause" style="background:transparent;border:1px solid var(--taste-line);border-radius:999px;padding:4px 12px;font-size:11px;font-weight:600;cursor:pointer;color:var(--taste-ink-soft);font-family:var(--taste-sans);">Pause</button>
+  </div>
+</template>
+<script>
+  taste.setup('bottom-nav-liquid', (root) => {
+    const tabs = Array.from(root.querySelectorAll('.tab'));
+    const pauseBtn = root.querySelector('.pause');
+    let idx = 0;
+    let paused = false;
+
+    const select = (i) => {
+      idx = i % tabs.length;
+      tabs.forEach((t, k) => t.classList.toggle('active', k === idx));
+    };
+
+    const timer = setInterval(() => {
+      if (!paused) select(idx + 1);
+    }, 1300);
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        paused = true;
+        pauseBtn.textContent = 'Play';
+        select(Number(tab.dataset.idx));
+      });
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    });
+
+    return () => clearInterval(timer);
+  });
+</script>
+
+<template id="telegram-popover-search" data-name="Reference · Telegram Popover &amp; Search Pill (Light)" data-w="360">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 24px 20px; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .wrap { display: flex; flex-direction: column; gap: 16px; }
+    /* Search Pill 44px */
+    .search {
+      display: flex; align-items: center; gap: 10px;
+      height: 44px; padding: 0 14px; border-radius: 22px;
+      background: var(--taste-separator); border: 1px solid var(--taste-line);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .search:focus-within { border-color: #008BFF; background: #ffffff; }
+    .search svg { width: 17px; height: 17px; stroke: var(--taste-ink-soft); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .search input {
+      width: 100%; border: none; outline: none; background: transparent;
+      color: var(--taste-ink); font-family: var(--taste-sans); font-size: 14px; font-weight: 400;
+    }
+    .search input::placeholder { color: var(--taste-ink-muted); }
+
+    /* Popover blur(50px) */
+    .popover {
+      width: 220px; padding: 6px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(50px);
+      -webkit-backdrop-filter: blur(50px);
+      box-shadow: 0 4px 20px rgba(9, 9, 11, 0.10), 0 0 1px rgba(9, 9, 11, 0.12);
+      border: 1px solid rgba(9, 9, 11, 0.06);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .item {
+      display: flex; align-items: center; gap: 12px;
+      height: 40px; padding: 0 12px; border-radius: 10px;
+      background: transparent; border: none; color: var(--taste-ink);
+      font-family: var(--taste-sans); font-size: 14px; font-weight: 500;
+      cursor: pointer; text-align: left;
+      transition: background-color 120ms ease;
+    }
+    .item:hover { background: var(--taste-separator); }
+    .item.danger { color: #dc2626; }
+    .item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .item:focus-visible { outline: 2px solid #008BFF; outline-offset: -2px; }
+  </style>
+  <div class="wrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Cari produk atau user...">
+    </div>
+    <div class="popover" role="menu">
+      <button type="button" class="item" role="menuitem">
+        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>Simpan Postingan</span>
+      </button>
+      <button type="button" class="item" role="menuitem">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Salin Tautan</span>
+      </button>
+      <button type="button" class="item danger" role="menuitem">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <span>Laporkan</span>
+      </button>
+    </div>
   </div>
 </template>
 </body>

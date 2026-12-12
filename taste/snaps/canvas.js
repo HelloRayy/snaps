@@ -25,30 +25,68 @@
 
   const CSS = `
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.tc-viewport{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;overscroll-behavior:none;outline:none}
+body{background:var(--canvas,#1e1e1e);color:var(--canvas-ink,#999);font:12px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.tc-viewport{position:fixed;inset:0;overflow:hidden;cursor:default;touch-action:none;overscroll-behavior:none;outline:none}
 .tc-viewport.tc-panning{cursor:grabbing}
-.tc-viewport.tc-grid{background-image:radial-gradient(var(--canvas-line,rgba(0,0,0,.14)) 1px,transparent 1px);background-size:16px 16px}
+.tc-viewport.tc-grid{background-image:radial-gradient(rgba(128,128,128,.32) 1.2px,transparent 1.2px);background-size:16px 16px}
 .tc-viewport:focus{outline:none}
 .tc-world{position:absolute;left:0;top:0;transform-origin:0 0;--inv:1;will-change:transform}
 .tc-item{position:absolute;left:0;top:0}
 .tc-bar{position:absolute;left:0;bottom:100%;display:flex;align-items:center;gap:4px;transform-origin:0 100%;transform:scale(var(--inv));white-space:nowrap;height:${BAR}px;max-width:calc(var(--w) / var(--inv))}
 .tc-bar button{all:unset;cursor:default;border-radius:4px;color:inherit;font:inherit}
-.tc-bar button:focus-visible,.tc-controls button:focus-visible{outline:2px solid var(--canvas-focus,#3b82f6);outline-offset:1px}
-.tc-bar .tc-name{padding:2px 4px;margin-left:-4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tc-bar .tc-handle{flex:none}
-.tc-name:hover{color:var(--canvas-ink-strong,#1f1f1e)}
+.tc-bar button:focus-visible,.fc-panel button:focus-visible,.fc-toolbar button:focus-visible{outline:2px solid var(--canvas-focus,#0d99ff);outline-offset:1px}
+.tc-bar .tc-name{padding:2px 6px;margin-left:-4px;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--canvas-ink,#999);cursor:pointer;transition:background .12s,color .12s}
+.tc-bar .tc-handle{flex:none;cursor:grab}
+.tc-name:hover{color:#fff;background:#0d99ff}
+.tc-item.tc-selected .tc-name{color:#0d99ff;background:rgba(13,153,255,.15)}
+.tc-item.tc-selected .tc-name:hover{color:#fff;background:#0d99ff}
 .tc-name[data-copied]::after{content:"  Copied";opacity:.7}
 .tc-name.tc-select{user-select:text;-webkit-user-select:text}
 .tc-handle{width:18px;height:18px;display:grid;place-items:center;opacity:.55}
 .tc-handle:hover,.tc-handle:focus-visible{opacity:1}
 .tc-handle svg{display:block}
-.tc-frame{position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08));overflow:hidden;container-type:inline-size;cursor:auto;user-select:text;-webkit-user-select:text} /* cqw in a piece = a share of its own width, in the canvas and alone */
-.tc-preview{flex:1 0 auto;min-height:0} /* nothing else: outer styles beat :host, items own their display */
-.tc-controls{position:fixed;right:12px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--canvas-panel,rgba(255,255,255,.92));box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08));z-index:2}
-.tc-controls button{all:unset;cursor:default;min-width:28px;height:26px;padding:0 6px;box-sizing:border-box;text-align:center;border-radius:5px;font:12px/26px ui-sans-serif,system-ui,sans-serif;color:var(--canvas-ink-strong,#1f1f1e);font-variant-numeric:tabular-nums}
-.tc-controls button:hover{background:rgba(0,0,0,.05)}
-.tc-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`
+.tc-frame{position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--canvas-line,rgba(255,255,255,.08));overflow:hidden;container-type:inline-size;cursor:grab;user-select:text;-webkit-user-select:text}
+.tc-frame:active{cursor:grabbing}
+.tc-item.tc-selected .tc-frame{box-shadow:0 0 0 1.5px #0d99ff}
+.tc-preview{flex:1 0 auto;min-height:0}
+.tc-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Figcraft / Figma UI3 + Dev Mode Chrome */
+.fc-panel{position:fixed;top:10px;bottom:10px;width:240px;background:#2c2c2c;border:1px solid #383838;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);color:#e5e5e5;display:flex;flex-direction:column;z-index:10;overflow:hidden;user-select:none;-webkit-user-select:none}
+.fc-left{left:10px}
+.fc-right{right:10px}
+.fc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #383838;font-weight:600;font-size:12px;color:#fff;gap:8px}
+.fc-head-sub{font-weight:500;font-size:10px;color:#999;background:#383838;padding:2px 6px;border-radius:4px}
+.fc-search{margin:8px 10px 4px;display:flex;align-items:center;gap:6px;background:#1e1e1e;border:1px solid #383838;border-radius:6px;padding:5px 8px;color:#999;font-size:11px}
+.fc-search input{all:unset;width:100%;color:#e5e5e5;font-size:11px}
+.fc-sec{padding:10px 12px;border-bottom:1px solid #383838}
+.fc-sec-title{font-size:11px;font-weight:600;color:#fff;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.fc-layers{flex:1;overflow-y:auto;padding:4px 6px}
+.fc-layer{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;font-size:11px;color:#d4d4d4;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-layer:hover{background:#383838;color:#fff}
+.fc-layer.fc-active{background:#0d99ff26;color:#fff}
+.fc-layer svg{flex:none;opacity:.7}
+.fc-layer.fc-active svg{opacity:1;color:#0d99ff}
+.fc-tabs{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid #383838}
+.fc-tab-group{display:flex;gap:2px;background:#1e1e1e;padding:2px;border-radius:6px}
+.fc-tab{all:unset;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:500;color:#999;cursor:default}
+.fc-tab.fc-active{background:#383838;color:#fff}
+.fc-dev-badge{font-size:10px;font-weight:600;color:#14ae5c;background:#14ae5c1f;padding:2px 6px;border-radius:4px}
+.fc-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fc-field{display:flex;align-items:center;gap:6px;background:#1e1e1e;border:1px solid #383838;border-radius:6px;padding:4px 8px;font-size:11px;font-variant-numeric:tabular-nums}
+.fc-field span{color:#7a7a7a;font-size:10px;width:12px}
+.fc-field strong{font-weight:500;color:#e5e5e5}
+.fc-code{background:#1e1e1e;border:1px solid #383838;border-radius:6px;padding:8px 10px;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9cdcfe;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+.fc-copy-btn{all:unset;font-size:10px;font-weight:500;color:#0d99ff;cursor:default;padding:2px 6px;border-radius:4px}
+.fc-copy-btn:hover{background:#0d99ff1f}
+.fc-zoom-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fc-zoom-row button{all:unset;min-width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:#ccc;cursor:default;font-size:12px;font-variant-numeric:tabular-nums}
+.fc-zoom-row button:hover{background:#383838;color:#fff}
+.fc-toolbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:#2c2c2c;border:1px solid #383838;box-shadow:0 8px 28px rgba(0,0,0,.45);z-index:10}
+.fc-toolbar button{all:unset;height:30px;min-width:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:8px;font-size:11px;font-weight:500;color:#cccccc;cursor:default;font-variant-numeric:tabular-nums}
+.fc-toolbar button:hover{background:#383838;color:#fff}
+.fc-toolbar button.fc-on{background:#0d99ff;color:#fff}
+.fc-sep{width:1px;height:18px;background:#383838;margin:0 3px}`
 
   document.addEventListener('DOMContentLoaded', () => {
     const templates = [...document.querySelectorAll('template[data-name]')]
@@ -238,33 +276,62 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       handle.addEventListener('keydown', (e) => keyMove(e, it))
     }
 
-    const controls = document.createElement('div')
-    controls.className = 'tc-controls'
-    controls.setAttribute('role', 'toolbar')
-    controls.setAttribute('aria-label', 'View')
-    const btn = (label, aria, fn) => {
+    // Figcraft / Figma UI3 Bottom Pill Toolbar
+    let selected = null
+    const selectItem = (it) => {
+      if (selected && selected.el) selected.el.classList.remove('tc-selected')
+      selected = it || null
+      if (selected) selected.el.classList.add('tc-selected')
+    }
+    for (const it of items) {
+      it.el.addEventListener('pointerdown', (e) => {
+        selectItem(it)
+        if (e.button === 0 && !(e.target instanceof Element && e.target.closest('.tc-name'))) {
+          startMove(e, it)
+        }
+      })
+    }
+
+    const toolbar = document.createElement('div')
+    toolbar.className = 'fc-toolbar'
+    toolbar.setAttribute('role', 'toolbar')
+    toolbar.setAttribute('aria-label', 'Tools')
+    const tBtn = (html, aria, fn, active) => {
       const b = document.createElement('button')
       b.type = 'button'
-      b.textContent = label
+      b.innerHTML = html
       b.setAttribute('aria-label', aria)
       b.title = aria
+      if (active) b.classList.add('fc-on')
       b.addEventListener('click', fn)
-      controls.append(b)
+      toolbar.append(b)
       return b
     }
-    btn('−', 'Zoom out', () => zoomCenter(1 / 1.25))
-    const pct = btn('100%', 'Zoom to 100%', () => zoomCenter(1 / cam.z))
-    btn('+', 'Zoom in', () => zoomCenter(1.25))
-    let gridSnap = false
-    const gridBtn = btn('Grid', 'Toggle 16px snap grid', () => {
+    const sep = () => {
+      const s = document.createElement('div')
+      s.className = 'fc-sep'
+      toolbar.append(s)
+    }
+    const ptrSvg = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2l9.5 6.2-4.2.9-2.1 3.9L3.5 2z"/></svg>'
+    const handSvg = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5.5 8V3.5a1 1 0 0 1 2 0V7m0-3.5a1 1 0 0 1 2 0V7m0-2.5a1 1 0 0 1 2 0V8m0-1.5a1 1 0 0 1 2 0v3.2c0 2.5-1.8 4.3-4.2 4.3H7.8c-1.7 0-3-.9-3.8-2.4L2.5 8.8a1 1 0 0 1 1.6-1.1L5.5 9"/></svg>'
+    tBtn(ptrSvg, 'Move / Select', () => {}, true)
+    tBtn(handSvg, 'Pan (drag empty space)', () => {})
+    sep()
+    tBtn('−', 'Zoom out', () => zoomCenter(1 / 1.25))
+    const pct = tBtn('100%', 'Zoom to 100%', () => zoomCenter(1 / cam.z))
+    tBtn('+', 'Zoom in', () => zoomCenter(1.25))
+    sep()
+    let gridSnap = true
+    viewport.classList.add('tc-grid')
+    const gridBtn = tBtn('Grid', 'Toggle 16px snap grid', () => {
       gridSnap = !gridSnap
       viewport.classList.toggle('tc-grid', gridSnap)
-      gridBtn.style.background = gridSnap ? 'rgba(59,130,246,.18)' : ''
-      gridBtn.style.color = gridSnap ? '#60a5fa' : ''
-    })
-    btn('Fit', 'Fit all items', fit)
-    btn('Reset', 'Reset view', reset)
-    document.body.append(controls, live, help)
+      gridBtn.classList.toggle('fc-on', gridSnap)
+    }, true)
+    tBtn('Fit', 'Fit all items (1)', fit)
+    tBtn('Reset', 'Reset view (0)', reset)
+
+    document.body.append(toolbar, live, help)
 
     // measured bounds, refreshed together when any frame resizes
     const measure = () => {
@@ -579,6 +646,23 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       }
       return false
     }
+    // wheel: modified wheel and pinch zoom (smooth rAF lerp); otherwise nested scroll first, then pan
+    let zoomTarget = null
+    let zoomOrigin = { x: 0, y: 0 }
+    let zoomRaf = 0
+    const stepZoom = () => {
+      if (zoomTarget == null) { zoomRaf = 0; return }
+      const diff = zoomTarget - cam.z
+      if (Math.abs(diff) < 0.001) {
+        zoomAt(zoomOrigin.x, zoomOrigin.y, zoomTarget)
+        zoomTarget = null
+        zoomRaf = 0
+        return
+      }
+      zoomAt(zoomOrigin.x, zoomOrigin.y, cam.z + diff * 0.28)
+      zoomRaf = requestAnimationFrame(stepZoom)
+    }
+
     viewport.addEventListener('wheel', (e) => {
       const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1
       const dx = e.deltaX * k
@@ -586,7 +670,10 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       const r = viewport.getBoundingClientRect()
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        zoomAt(e.clientX - r.left, e.clientY - r.top, cam.z * Math.exp(-clamp(dy, -60, 60) * 0.01))
+        const base = zoomTarget == null ? cam.z : zoomTarget
+        zoomTarget = clamp(base * Math.exp(-clamp(dy, -120, 120) * 0.003), MIN_Z, MAX_Z)
+        zoomOrigin = { x: e.clientX - r.left, y: e.clientY - r.top }
+        if (!zoomRaf) zoomRaf = requestAnimationFrame(stepZoom)
         return
       }
       if (e.shiftKey && !dx && dy) {
