@@ -187,6 +187,7 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
               });
               break;
 
+            case OtaStatus.INSTALLATION_ERROR:
             case OtaStatus.ALREADY_RUNNING_ERROR:
               _failDownload('Proses unduhan sedang berjalan di latar belakang. Tunggu sebentar atau tekan "Coba Lagi".');
               break;
@@ -515,7 +516,7 @@ class _UpdateInfoBottomSheetState extends State<UpdateInfoBottomSheet> {
                   padding: const EdgeInsets.all(14.0),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? AppColors.darkBackground
+                        ? AppColors.darkCanvas
                         : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(14.0),
                     border: Border.all(
