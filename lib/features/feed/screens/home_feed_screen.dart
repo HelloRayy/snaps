@@ -134,22 +134,28 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
     super.dispose();
   }
 
-  void _onFeedScroll() {
-    if (!_scrollController.hasClients) return;
-    final offset = _scrollController.offset;
-    final delta = offset - _lastScrollOffset;
-    if (offset <= 12.0) {
-      if (_isNavCompact.value) _isNavCompact.value = false;
-      _lastScrollOffset = offset;
-      return;
+  void _onFeedScroll() {}
+
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    if (notification is ScrollUpdateNotification) {
+      final offset = notification.metrics.pixels;
+      if (offset <= 12.0) {
+        if (_isNavCompact.value) _isNavCompact.value = false;
+        _lastScrollOffset = 0.0;
+        return false;
+      }
+      final delta = notification.scrollDelta ?? 0.0;
+      _lastScrollOffset += delta;
+      if (_lastScrollOffset > 20.0) {
+        if (!_isNavCompact.value) _isNavCompact.value = true;
+        _lastScrollOffset = 0.0;
+      } else if (_lastScrollOffset < -20.0) {
+        if (_isNavCompact.value) _isNavCompact.value = false;
+        _lastScrollOffset = 0.0;
+      }
     }
-    if (delta > 24.0) {
-      if (!_isNavCompact.value) _isNavCompact.value = true;
-      _lastScrollOffset = offset;
-    } else if (delta < -24.0) {
-      if (_isNavCompact.value) _isNavCompact.value = false;
-      _lastScrollOffset = offset;
-    }
+    return false;
   }
 
   void _hideFab() {
@@ -288,7 +294,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onTitleTap: () => _currentNavTab == HomeNavTab.home ? _scrollToTop() : null,
         onSearchTap: () => Navigator.push(context, AppSlidePageRoute(builder: (_) => SearchScreen(onBack: () => Navigator.pop(context)))),
       ),
-      body: Stack(
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _handleScrollNotification,
+        child: Stack(
         children: [
           HomeNavTabSwitcher(
             currentNavTab: _currentNavTab,
@@ -406,6 +414,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
             },
           ),
         ],
+      ),
       ),
     );
 
