@@ -18,6 +18,7 @@ class HomeDockOverlay extends StatelessWidget {
   final String? userAvatar;
   final bool hasUnreadActivity;
   final ValueListenable<bool>? isNavCompactListenable;
+  final VoidCallback? onExpandNav;
 
   const HomeDockOverlay({
     super.key,
@@ -30,6 +31,7 @@ class HomeDockOverlay extends StatelessWidget {
     this.userAvatar,
     this.hasUnreadActivity = false,
     this.isNavCompactListenable,
+    this.onExpandNav,
   });
 
   @override
@@ -55,6 +57,7 @@ class HomeDockOverlay extends StatelessWidget {
                       hasUnreadActivity: hasUnreadActivity,
                       userAvatar: userAvatar,
                       isCompact: isCompact,
+                      onExpandTap: onExpandNav,
                       onSearchTap: () => Navigator.push(
                         context,
                         AppSlidePageRoute(builder: (context) => SearchScreen(onBack: () => Navigator.pop(context))),

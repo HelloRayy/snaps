@@ -52,6 +52,7 @@ class HomeBottomNavBar extends StatelessWidget {
   final bool hasUnreadActivity;
   final String? userAvatar;
   final bool isCompact;
+  final VoidCallback? onExpandTap;
 
   const HomeBottomNavBar({
     super.key,
@@ -65,6 +66,7 @@ class HomeBottomNavBar extends StatelessWidget {
     this.hasUnreadActivity = false,
     this.userAvatar,
     this.isCompact = false,
+    this.onExpandTap,
   });
 
   @override
@@ -91,13 +93,21 @@ class HomeBottomNavBar extends StatelessWidget {
         heightFactor: 1.0,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 410.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  height: isCompact ? 48.0 : 62.0,
+          child: LayoutBuilder(
+            builder: (context, outerConstraints) {
+              final double fabSize = isCompact ? 50.0 : 54.0;
+              final double dockWidth = isCompact
+                  ? 50.0
+                  : (outerConstraints.maxWidth - fabSize - 8.0).clamp(200.0, 360.0);
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    width: dockWidth,
+                    height: isCompact ? 50.0 : 62.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
               border: Border.all(
@@ -150,107 +160,143 @@ class HomeBottomNavBar extends StatelessWidget {
                             ],
                     ),
                   ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final double tabWidth = constraints.maxWidth / 4.0;
-                      return Stack(
-                        children: [
-                          // Sliding Selection Capsule - Clean borderless soft pill wash
-                          AnimatedPositioned(
-                            duration: const Duration(milliseconds: 300),
-                            curve: const Cubic(0.34, 1.35, 0.64, 1.0),
-                            left: currentTab.index * tabWidth + 3.0,
-                            top: isCompact ? 2.0 : 3.0,
-                            width: tabWidth - 6.0,
-                            height: isCompact ? 38.0 : 50.0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.12)
-                                    : AppColors.primary.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(25.0),
-                              ),
-                            ),
+                  child: isCompact
+                      ? GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onExpandTap?.call();
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Center(
+                            child: _buildActiveGlyph(activeColor, inactiveColor),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              // Tab 1: Home
-                              _DockTabItem(
-                                isActive: currentTab == HomeNavTab.home,
-                                isCompact: isCompact,
-                                label: 'Home',
-                                glyph: HomeNavGlyph(
-                                  isActive: currentTab == HomeNavTab.home,
-                                  activeColor: activeColor,
-                                  inactiveColor: inactiveColor,
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final double tabWidth = constraints.maxWidth / 4.0;
+                            return Stack(
+                              children: [
+                                // Sliding Selection Capsule - Clean borderless soft pill wash
+                                AnimatedPositioned(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: const Cubic(0.34, 1.35, 0.64, 1.0),
+                                  left: currentTab.index * tabWidth + 3.0,
+                                  top: 3.0,
+                                  width: tabWidth - 6.0,
+                                  height: 50.0,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.12)
+                                          : AppColors.primary.withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(25.0),
+                                    ),
+                                  ),
                                 ),
-                                onTap: () => onTabSelected(HomeNavTab.home),
-                              ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    // Tab 1: Home
+                                    _DockTabItem(
+                                      isActive: currentTab == HomeNavTab.home,
+                                      label: 'Home',
+                                      glyph: HomeNavGlyph(
+                                        isActive: currentTab == HomeNavTab.home,
+                                        activeColor: activeColor,
+                                        inactiveColor: inactiveColor,
+                                      ),
+                                      onTap: () => onTabSelected(HomeNavTab.home),
+                                    ),
 
-                              // Tab 2: Pesan (Chats)
-                              _DockTabItem(
-                                isActive: currentTab == HomeNavTab.messages,
-                                isCompact: isCompact,
-                                label: 'Pesan',
-                                glyph: PaperPlaneNavGlyph(
-                                  isActive: currentTab == HomeNavTab.messages,
-                                  hasBadge: hasUnreadMessages,
-                                  badgeCount: unreadMessagesCount,
-                                  activeColor: activeColor,
-                                  inactiveColor: inactiveColor,
-                                ),
-                                onTap: () => onTabSelected(HomeNavTab.messages),
-                              ),
+                                    // Tab 2: Pesan (Chats)
+                                    _DockTabItem(
+                                      isActive: currentTab == HomeNavTab.messages,
+                                      label: 'Pesan',
+                                      glyph: PaperPlaneNavGlyph(
+                                        isActive: currentTab == HomeNavTab.messages,
+                                        hasBadge: hasUnreadMessages,
+                                        badgeCount: unreadMessagesCount,
+                                        activeColor: activeColor,
+                                        inactiveColor: inactiveColor,
+                                      ),
+                                      onTap: () => onTabSelected(HomeNavTab.messages),
+                                    ),
 
-                              // Tab 3: Aktivitas
-                              _DockTabItem(
-                                isActive: currentTab == HomeNavTab.activity,
-                                isCompact: isCompact,
-                                label: 'Aktivitas',
-                                glyph: HeartNavGlyph(
-                                  isActive: currentTab == HomeNavTab.activity,
-                                  hasBadge: hasUnreadActivity,
-                                  activeColor: activeColor,
-                                  inactiveColor: inactiveColor,
-                                ),
-                                onTap: () => onTabSelected(HomeNavTab.activity),
-                              ),
+                                    // Tab 3: Aktivitas
+                                    _DockTabItem(
+                                      isActive: currentTab == HomeNavTab.activity,
+                                      label: 'Aktivitas',
+                                      glyph: HeartNavGlyph(
+                                        isActive: currentTab == HomeNavTab.activity,
+                                        hasBadge: hasUnreadActivity,
+                                        activeColor: activeColor,
+                                        inactiveColor: inactiveColor,
+                                      ),
+                                      onTap: () => onTabSelected(HomeNavTab.activity),
+                                    ),
 
-                              // Tab 4: Profil
-                              _DockTabItem(
-                                isActive: currentTab == HomeNavTab.profile,
-                                isCompact: isCompact,
-                                label: 'Profil',
-                                glyph: UserNavGlyph(
-                                  isActive: currentTab == HomeNavTab.profile,
-                                  userAvatar: userAvatar,
-                                  activeColor: activeColor,
-                                  inactiveColor: inactiveColor,
+                                    // Tab 4: Profil
+                                    _DockTabItem(
+                                      isActive: currentTab == HomeNavTab.profile,
+                                      label: 'Profil',
+                                      glyph: UserNavGlyph(
+                                        isActive: currentTab == HomeNavTab.profile,
+                                        userAvatar: userAvatar,
+                                        activeColor: activeColor,
+                                        inactiveColor: inactiveColor,
+                                      ),
+                                      onTap: () => onTabSelected(HomeNavTab.profile),
+                                    ),
+                                  ],
                                 ),
-                                onTap: () => onTabSelected(HomeNavTab.profile),
-                              ),
-                            ],
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                              ],
+                            );
+                          },
+                        ),
                 ),
               ),
             ),
           ),
-              ),
-              const SizedBox(width: 8.0),
-              _SplitUploadFab(
-                isCompact: isCompact,
-                onTap: onPostTap ?? onCreateTap,
-              ),
-            ],
+                  _SplitUploadFab(
+                    isCompact: isCompact,
+                    onTap: onPostTap ?? onCreateTap,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildActiveGlyph(Color activeColor, Color inactiveColor) {
+    switch (currentTab) {
+      case HomeNavTab.home:
+        return HomeNavGlyph(isActive: true, activeColor: activeColor, inactiveColor: inactiveColor);
+      case HomeNavTab.messages:
+        return PaperPlaneNavGlyph(
+          isActive: true,
+          hasBadge: hasUnreadMessages,
+          badgeCount: unreadMessagesCount,
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+        );
+      case HomeNavTab.activity:
+        return HeartNavGlyph(
+          isActive: true,
+          hasBadge: hasUnreadActivity,
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+        );
+      case HomeNavTab.profile:
+        return UserNavGlyph(
+          isActive: true,
+          userAvatar: userAvatar,
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+        );
+    }
   }
 }
 

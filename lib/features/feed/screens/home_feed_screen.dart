@@ -389,6 +389,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
                 fabBottom: fabBottom,
                 hasUnreadActivity: hasUnread,
                 isNavCompactListenable: _isNavCompact,
+                onExpandNav: () => _isNavCompact.value = false,
                 onCreatePost: _handleCreatePost,
                 onTabSelected: (tab) {
                   setState(() => _currentNavTab = tab);
