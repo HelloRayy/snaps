@@ -169,23 +169,59 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
             children: [
               if (widget.showAppBar)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 16.0, 10.0),
+                  padding: const EdgeInsets.fromLTRB(16.0, 4.0, 8.0, 4.0),
+                  child: SizedBox(
+                    height: 54.0,
+                    child: Row(
+                      children: [
+                        if (widget.showBackButton || widget.onBack != null) ...[
+                          IconButton(
+                            onPressed: () {
+                              if (widget.onBack != null) {
+                                widget.onBack!();
+                              } else {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 36.0, minHeight: 36.0),
+                            icon: Icon(
+                              CupertinoIcons.chevron_back,
+                              size: 22.0,
+                              color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(width: 4.0),
+                        ],
+                        Text(
+                          'Pesan',
+                          style: TextStyle(
+                            fontSize: 26.0,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            letterSpacing: -0.65,
+                            height: 1.15,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: _handleNewChat,
+                          tooltip: 'Pesan baru',
+                          icon: Icon(
+                            CupertinoIcons.square_pencil,
+                            size: 22.0,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (widget.showAppBar)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 10.0),
                   child: Row(
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          if (widget.onBack != null) {
-                            widget.onBack!();
-                          } else if (widget.showBackButton) {
-                            Navigator.of(context).pop();
-                          }
-                        },
-                        icon: Icon(
-                          CupertinoIcons.back,
-                          size: 22.0,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
-                        ),
-                      ),
                       Expanded(
                         child: Container(
                           height: 38.0,

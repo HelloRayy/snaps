@@ -38,31 +38,32 @@ class ActivityHeaderBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showAppBar) ...[
-            Row(
-              children: [
-                const SizedBox(width: 40.0),
-                Expanded(
-                  child: Text(
+            SizedBox(
+              height: 54.0,
+              child: Row(
+                children: [
+                  Text(
                     'Aktivitas',
-                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 18.0,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 26.0,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.adaptiveText(context),
-                      letterSpacing: -0.3,
+                      letterSpacing: -0.65,
+                      height: 1.15,
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: onMarkAllAsRead,
-                  icon: Icon(
-                    LucideIcons.checkCheck,
-                    size: 20.0,
-                    color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: onMarkAllAsRead,
+                    icon: Icon(
+                      LucideIcons.checkCheck,
+                      size: 22.0,
+                      color: AppColors.adaptiveText(context),
+                    ),
+                    tooltip: 'Tandai semua dibaca',
                   ),
-                  tooltip: 'Tandai semua dibaca',
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 8.0),
             Container(
