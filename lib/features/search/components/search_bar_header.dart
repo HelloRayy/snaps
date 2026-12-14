@@ -57,38 +57,39 @@ class SearchBarHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. TOP HEADER ROW: Back button + Large 'Cari' title (matching taste/snaps)
-            if (onBack != null)
-              Padding(
-                padding: const EdgeInsets.only(left: 4.0, top: 4.0),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    icon: Icon(
-                      CupertinoIcons.chevron_back,
-                      size: 22.0,
+            // 1. TOP HEADER ROW: Back button + 'Cari' title sejajar (fixed)
+            Container(
+              height: 52.0,
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (onBack != null)
+                    IconButton(
+                      icon: Icon(
+                        CupertinoIcons.chevron_back,
+                        size: 22.0,
+                        color: AppColors.adaptiveText(context),
+                      ),
+                      onPressed: onBack,
+                      tooltip: 'Kembali',
+                      splashRadius: 20.0,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                    )
+                  else
+                    const SizedBox(width: 10.0),
+                  Text(
+                    'Cari',
+                    style: TextStyle(
+                      fontSize: 22.0,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.adaptiveText(context),
+                      letterSpacing: -0.4,
+                      height: 1.15,
                     ),
-                    onPressed: onBack,
-                    tooltip: 'Kembali',
-                    splashRadius: 20.0,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
                   ),
-                ),
-              ),
-
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.0, onBack != null ? 0.0 : 16.0, 16.0, 12.0),
-              child: Text(
-                'Cari',
-                style: TextStyle(
-                  fontSize: 30.0,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.adaptiveText(context),
-                  letterSpacing: -0.6,
-                  height: 1.15,
-                ),
+                ],
               ),
             ),
 
