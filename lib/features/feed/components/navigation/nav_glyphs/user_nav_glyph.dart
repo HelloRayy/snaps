@@ -56,10 +56,8 @@ class UserNavGlyph extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: isActive
-                    ? effectiveActive
-                    : (isDark ? const Color(0x33FFFFFF) : const Color(0xFFCBD5E1)),
-                width: isActive ? 1.8 : 1.0,
+                color: isDark ? const Color(0x33FFFFFF) : const Color(0x1F000000),
+                width: 0.8,
               ),
             ),
             child: ClipOval(
