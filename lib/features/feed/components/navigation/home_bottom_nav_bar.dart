@@ -95,9 +95,9 @@ class HomeBottomNavBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 410.0),
           child: LayoutBuilder(
             builder: (context, outerConstraints) {
-              final double fabSize = isCompact ? 50.0 : 54.0;
+              final double fabSize = isCompact ? 48.0 : 54.0;
               final double dockWidth = isCompact
-                  ? 50.0
+                  ? 48.0
                   : (outerConstraints.maxWidth - fabSize - 8.0).clamp(200.0, 360.0);
 
               return Row(
@@ -107,7 +107,7 @@ class HomeBottomNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeOutCubic,
                     width: dockWidth,
-                    height: isCompact ? 50.0 : 62.0,
+                    height: isCompact ? 48.0 : 54.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
               border: Border.all(
@@ -140,9 +140,9 @@ class HomeBottomNavBar extends StatelessWidget {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
+                  duration: const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  height: isCompact ? 48.0 : 62.0,
+                  height: isCompact ? 48.0 : 54.0,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(31.0),
@@ -167,8 +167,16 @@ class HomeBottomNavBar extends StatelessWidget {
                             onExpandTap?.call();
                           },
                           behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: _buildActiveGlyph(activeColor, inactiveColor),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : AppColors.primary.withValues(alpha: 0.08),
+                            ),
+                            child: Center(
+                              child: _buildActiveGlyph(activeColor, inactiveColor),
+                            ),
                           ),
                         )
                       : LayoutBuilder(
@@ -183,7 +191,7 @@ class HomeBottomNavBar extends StatelessWidget {
                                   left: currentTab.index * tabWidth + 3.0,
                                   top: 3.0,
                                   width: tabWidth - 6.0,
-                                  height: 50.0,
+                                  height: 42.0,
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: isDark
@@ -417,51 +425,20 @@ class _DockTabItemState extends State<_DockTabItem> {
           duration: const Duration(milliseconds: 100),
           curve: Curves.easeOutCubic,
           child: Container(
-            height: widget.isCompact ? 42.0 : 56.0,
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+            height: 48.0,
+            padding: const EdgeInsets.symmetric(horizontal: 6.0),
             color: Colors.transparent,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Icon / Glyph with spring pop micro-motion
-                AnimatedScale(
-                  scale: widget.isActive ? 1.08 : 1.0,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutBack,
-                  child: SizedBox(
-                    width: 24.0,
-                    height: 24.0,
-                    child: Center(child: widget.glyph),
-                  ),
+            child: Center(
+              child: AnimatedScale(
+                scale: widget.isActive ? 1.12 : 1.0,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: SizedBox(
+                  width: 24.0,
+                  height: 24.0,
+                  child: Center(child: widget.glyph),
                 ),
-
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  child: widget.isCompact
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 2.0),
-                          child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOutCubic,
-                            style: TextStyle(
-                              fontSize: 10.0,
-                              fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w500,
-                              color: widget.isActive ? activeColor : inactiveColor,
-                              letterSpacing: -0.2,
-                              height: 1.2,
-                            ),
-                            child: Text(
-                              widget.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
