@@ -345,8 +345,8 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFF5450FF),
-                AppColors.primary,
+                Color(0xFF269DFF),
+                Color(0xFF008BFF),
               ],
             ),
             border: Border.all(
@@ -355,7 +355,7 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.16),
+                color: const Color(0xFF008BFF).withValues(alpha: 0.18),
                 blurRadius: 12.0,
                 offset: const Offset(0, 4),
               ),
