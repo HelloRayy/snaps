@@ -130,7 +130,7 @@ class SearchBarHeader extends StatelessWidget {
                           letterSpacing: -0.2,
                         ),
                         decoration: InputDecoration(
-                          hintText: "Cari",
+                          hintText: "Cari barang, jasa, atau teman...",
                           hintStyle: TextStyle(
                             fontFamily: 'SFPro',
                             fontSize: 14.5,
