@@ -28,13 +28,14 @@ class SuggestedAccountTile extends StatelessWidget {
       builder: (context, _) {
         final isMe = FollowService.instance.isCurrentUser(account.id, account.username);
         final following = isFollowing ?? FollowService.instance.isFollowing(account.id, account.username);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return InkWell(
       onTap: () {
         onTap?.call();
       },
       borderRadius: BorderRadius.circular(8.0),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 10.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -109,6 +110,7 @@ class SuggestedAccountTile extends StatelessWidget {
               const SizedBox(width: 10.0),
               GestureDetector(
                 onTap: () {
+                  HapticFeedback.selectionClick();
                   if (onFollowTap != null) {
                     onFollowTap!();
                   } else {
@@ -119,17 +121,20 @@ class SuggestedAccountTile extends StatelessWidget {
                   }
                 },
                 behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: 78.0,
-                  height: 32.0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 7.0),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: following
-                        ? const Color(0xFFF1F5F9)
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(10.0),
+                        ? (isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9))
+                        : AppColors.adaptiveSurface(context),
+                    borderRadius: BorderRadius.circular(12.0),
                     border: Border.all(
-                      color: const Color(0xFFE2E8F0),
+                      color: following
+                          ? Colors.transparent
+                          : AppColors.adaptiveBorder(context),
                       width: 1.0,
                     ),
                   ),
@@ -139,8 +144,8 @@ class SuggestedAccountTile extends StatelessWidget {
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       color: following
-                          ? const Color(0xFF64748B)
-                          : const Color(0xFF0F172A),
+                          ? AppColors.adaptiveMuted(context)
+                          : AppColors.adaptiveText(context),
                       letterSpacing: -0.1,
                     ),
                   ),
