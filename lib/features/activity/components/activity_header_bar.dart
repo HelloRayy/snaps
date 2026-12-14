@@ -47,38 +47,6 @@ class ActivityHeaderBar extends StatelessWidget {
       ),
     );
   }
-
-          // Category Chips: 3 Focused Tabs (left-aligned matching Messages filter pills)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: [
-                  _ActivityFilterChip(
-                    label: 'Semua',
-                    isActive: activeTabIndex == 0,
-                    onTap: () => onTabChanged(0),
-                  ),
-                  _ActivityFilterChip(
-                    label: 'Balasan',
-                    isActive: activeTabIndex == 1,
-                    onTap: () => onTabChanged(1),
-                  ),
-                  _ActivityFilterChip(
-                    label: 'Pengumuman',
-                    isActive: activeTabIndex == 2,
-                    onTap: () => onTabChanged(2),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ActivityFilterChip extends StatelessWidget {
