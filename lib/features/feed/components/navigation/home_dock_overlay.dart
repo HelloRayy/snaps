@@ -4,7 +4,6 @@ import 'package:snapan_market/core/navigation/app_slide_page_route.dart';
 import 'package:snapan_market/features/create_post/models/create_post_types.dart';
 import 'package:snapan_market/features/feed/components/navigation/home_bottom_nav_bar.dart';
 export 'package:snapan_market/features/feed/components/navigation/home_bottom_nav_bar.dart' show HomeNavTab, HomeBottomNavBar;
-import 'package:snapan_market/features/feed/components/navigation/home_feed_fab_group.dart';
 import 'package:snapan_market/features/messages/services/direct_messages_service.dart';
 import 'package:snapan_market/features/search/screens/search_screen.dart';
 
@@ -37,13 +36,6 @@ class HomeDockOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        HomeFeedFabGroup(
-          currentNavTab: currentNavTab,
-          fabAnimationController: fabAnimationController,
-          fabAnimation: fabAnimation,
-          fabBottomVisible: fabBottom,
-          onCreatePost: onCreatePost,
-        ),
         Positioned(
           left: 0,
           right: 0,
