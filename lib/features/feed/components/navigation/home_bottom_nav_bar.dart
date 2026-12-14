@@ -81,8 +81,8 @@ class HomeBottomNavBar extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: 20.0,
-        right: 20.0,
+        left: 14.0,
+        right: 14.0,
         bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 18.0,
       ),
       child: Center(
@@ -231,7 +231,7 @@ class HomeBottomNavBar extends StatelessWidget {
             ),
           ),
               ),
-              const SizedBox(width: 10.0),
+              const SizedBox(width: 8.0),
               _SplitUploadFab(
                 onTap: onPostTap ?? onCreateTap,
               ),
@@ -270,8 +270,8 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
         child: Container(
-          width: 62.0,
-          height: 62.0,
+          width: 54.0,
+          height: 54.0,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: const LinearGradient(
@@ -303,7 +303,7 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
             child: Icon(
               Icons.add_rounded,
               color: Colors.white,
-              size: 28.0,
+              size: 25.0,
             ),
           ),
         ),
