@@ -57,11 +57,14 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
   FeedTab _activeTab = FeedTab.forYou;
   HomeNavTab _currentNavTab = HomeNavTab.home;
   bool _isFabVisible = true;
+  final ValueNotifier<bool> _isNavCompact = ValueNotifier<bool>(false);
+  double _lastScrollOffset = 0.0;
 
   @override
   void initState() {
     super.initState();
     _initAnimations();
+    _scrollController.addListener(_onFeedScroll);
     _feedController.init();
     _feedController.addListener(() {
       if (mounted) setState(() {});
@@ -127,7 +130,26 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
     _feedController.dispose();
     _fabAnimationController?.dispose();
     _scrollController.dispose();
+    _isNavCompact.dispose();
     super.dispose();
+  }
+
+  void _onFeedScroll() {
+    if (!_scrollController.hasClients) return;
+    final offset = _scrollController.offset;
+    final delta = offset - _lastScrollOffset;
+    if (offset <= 12.0) {
+      if (_isNavCompact.value) _isNavCompact.value = false;
+      _lastScrollOffset = offset;
+      return;
+    }
+    if (delta > 24.0) {
+      if (!_isNavCompact.value) _isNavCompact.value = true;
+      _lastScrollOffset = offset;
+    } else if (delta < -24.0) {
+      if (_isNavCompact.value) _isNavCompact.value = false;
+      _lastScrollOffset = offset;
+    }
   }
 
   void _hideFab() {
@@ -366,9 +388,11 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
                 fabAnimation: _fabAnimation,
                 fabBottom: fabBottom,
                 hasUnreadActivity: hasUnread,
+                isNavCompactListenable: _isNavCompact,
                 onCreatePost: _handleCreatePost,
                 onTabSelected: (tab) {
                   setState(() => _currentNavTab = tab);
+                  _isNavCompact.value = false;
                   _showFab();
                   if (tab == HomeNavTab.activity) {
                     GlobalNotificationService.instance.markAllRead();

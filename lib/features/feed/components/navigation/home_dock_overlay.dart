@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:snapan_market/core/navigation/app_slide_page_route.dart';
 import 'package:snapan_market/features/create_post/models/create_post_types.dart';
@@ -17,6 +18,7 @@ class HomeDockOverlay extends StatelessWidget {
   final ValueChanged<HomeNavTab> onTabSelected;
   final String? userAvatar;
   final bool hasUnreadActivity;
+  final ValueListenable<bool>? isNavCompactListenable;
 
   const HomeDockOverlay({
     super.key,
@@ -28,6 +30,7 @@ class HomeDockOverlay extends StatelessWidget {
     required this.onTabSelected,
     this.userAvatar,
     this.hasUnreadActivity = false,
+    this.isNavCompactListenable,
   });
 
   @override
@@ -50,18 +53,24 @@ class HomeDockOverlay extends StatelessWidget {
               animation: DirectMessagesService.instance,
               builder: (context, _) {
                 final unreadCount = DirectMessagesService.instance.totalUnreadCount;
-                return HomeBottomNavBar(
-                  currentTab: currentNavTab,
-                  hasUnreadMessages: unreadCount > 0,
-                  unreadMessagesCount: unreadCount,
-                  hasUnreadActivity: hasUnreadActivity,
-                  userAvatar: userAvatar,
-                  onSearchTap: () => Navigator.push(
-                    context,
-                    AppSlidePageRoute(builder: (context) => SearchScreen(onBack: () => Navigator.pop(context))),
-                  ),
-                  onPostTap: onCreatePost,
-                  onTabSelected: onTabSelected,
+                return ValueListenableBuilder<bool>(
+                  valueListenable: isNavCompactListenable ?? const AlwaysStoppedAnimation<bool>(false),
+                  builder: (context, isCompact, _) {
+                    return HomeBottomNavBar(
+                      currentTab: currentNavTab,
+                      hasUnreadMessages: unreadCount > 0,
+                      unreadMessagesCount: unreadCount,
+                      hasUnreadActivity: hasUnreadActivity,
+                      userAvatar: userAvatar,
+                      isCompact: isCompact,
+                      onSearchTap: () => Navigator.push(
+                        context,
+                        AppSlidePageRoute(builder: (context) => SearchScreen(onBack: () => Navigator.pop(context))),
+                      ),
+                      onPostTap: onCreatePost,
+                      onTabSelected: onTabSelected,
+                    );
+                  },
                 );
               },
             ),

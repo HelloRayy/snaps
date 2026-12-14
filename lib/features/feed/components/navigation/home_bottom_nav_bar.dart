@@ -51,6 +51,7 @@ class HomeBottomNavBar extends StatelessWidget {
   final int unreadMessagesCount;
   final bool hasUnreadActivity;
   final String? userAvatar;
+  final bool isCompact;
 
   const HomeBottomNavBar({
     super.key,
@@ -63,6 +64,7 @@ class HomeBottomNavBar extends StatelessWidget {
     this.unreadMessagesCount = 0,
     this.hasUnreadActivity = false,
     this.userAvatar,
+    this.isCompact = false,
   });
 
   @override
@@ -92,8 +94,10 @@ class HomeBottomNavBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Container(
-                  height: 62.0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  height: isCompact ? 48.0 : 62.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
               border: Border.all(
@@ -125,8 +129,10 @@ class HomeBottomNavBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(31.0),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
-                child: Container(
-                  height: 62.0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  height: isCompact ? 48.0 : 62.0,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(31.0),
@@ -154,9 +160,9 @@ class HomeBottomNavBar extends StatelessWidget {
                             duration: const Duration(milliseconds: 300),
                             curve: const Cubic(0.34, 1.35, 0.64, 1.0),
                             left: currentTab.index * tabWidth + 3.0,
-                            top: 3.0,
+                            top: isCompact ? 2.0 : 3.0,
                             width: tabWidth - 6.0,
-                            height: 50.0,
+                            height: isCompact ? 38.0 : 50.0,
                             child: Container(
                               decoration: BoxDecoration(
                                 color: isDark
@@ -172,6 +178,7 @@ class HomeBottomNavBar extends StatelessWidget {
                               // Tab 1: Home
                               _DockTabItem(
                                 isActive: currentTab == HomeNavTab.home,
+                                isCompact: isCompact,
                                 label: 'Home',
                                 glyph: HomeNavGlyph(
                                   isActive: currentTab == HomeNavTab.home,
@@ -184,6 +191,7 @@ class HomeBottomNavBar extends StatelessWidget {
                               // Tab 2: Pesan (Chats)
                               _DockTabItem(
                                 isActive: currentTab == HomeNavTab.messages,
+                                isCompact: isCompact,
                                 label: 'Pesan',
                                 glyph: PaperPlaneNavGlyph(
                                   isActive: currentTab == HomeNavTab.messages,
@@ -198,6 +206,7 @@ class HomeBottomNavBar extends StatelessWidget {
                               // Tab 3: Aktivitas
                               _DockTabItem(
                                 isActive: currentTab == HomeNavTab.activity,
+                                isCompact: isCompact,
                                 label: 'Aktivitas',
                                 glyph: HeartNavGlyph(
                                   isActive: currentTab == HomeNavTab.activity,
@@ -211,6 +220,7 @@ class HomeBottomNavBar extends StatelessWidget {
                               // Tab 4: Profil
                               _DockTabItem(
                                 isActive: currentTab == HomeNavTab.profile,
+                                isCompact: isCompact,
                                 label: 'Profil',
                                 glyph: UserNavGlyph(
                                   isActive: currentTab == HomeNavTab.profile,
@@ -233,6 +243,7 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
               const SizedBox(width: 8.0),
               _SplitUploadFab(
+                isCompact: isCompact,
                 onTap: onPostTap ?? onCreateTap,
               ),
             ],
@@ -245,8 +256,9 @@ class HomeBottomNavBar extends StatelessWidget {
 
 class _SplitUploadFab extends StatefulWidget {
   final VoidCallback? onTap;
+  final bool isCompact;
 
-  const _SplitUploadFab({this.onTap});
+  const _SplitUploadFab({this.onTap, this.isCompact = false});
 
   @override
   State<_SplitUploadFab> createState() => _SplitUploadFabState();
@@ -269,9 +281,11 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
         scale: _isPressed ? 0.93 : 1.0,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
-        child: Container(
-          width: 54.0,
-          height: 54.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: widget.isCompact ? 48.0 : 54.0,
+          height: widget.isCompact ? 48.0 : 54.0,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: const LinearGradient(
@@ -315,12 +329,14 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
 /// Dock Tab Item with Selection Capsule (#EDEDED fill, cornerRadius 100)
 class _DockTabItem extends StatefulWidget {
   final bool isActive;
+  final bool isCompact;
   final String label;
   final Widget glyph;
   final VoidCallback onTap;
 
   const _DockTabItem({
     required this.isActive,
+    this.isCompact = false,
     required this.label,
     required this.glyph,
     required this.onTap,
@@ -355,8 +371,8 @@ class _DockTabItemState extends State<_DockTabItem> {
           duration: const Duration(milliseconds: 100),
           curve: Curves.easeOutCubic,
           child: Container(
-            height: 56.0,
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+            height: widget.isCompact ? 42.0 : 56.0,
+            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
             color: Colors.transparent,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -374,24 +390,30 @@ class _DockTabItemState extends State<_DockTabItem> {
                   ),
                 ),
 
-                const SizedBox(height: 2.0),
-
-                // Label Text with smooth color transition
-                AnimatedDefaultTextStyle(
+                AnimatedSize(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
-                  style: TextStyle(
-                    fontSize: 10.0,
-                    fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w500,
-                    color: widget.isActive ? activeColor : inactiveColor,
-                    letterSpacing: -0.2,
-                    height: 1.2,
-                  ),
-                  child: Text(
-                    widget.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: widget.isCompact
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 2.0),
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
+                            style: TextStyle(
+                              fontSize: 10.0,
+                              fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w500,
+                              color: widget.isActive ? activeColor : inactiveColor,
+                              letterSpacing: -0.2,
+                              height: 1.2,
+                            ),
+                            child: Text(
+                              widget.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
                 ),
               ],
             ),
