@@ -94,16 +94,29 @@ class HomeBottomNavBar extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
               border: Border.all(
-                color: isDark ? const Color(0x1AFFFFFF) : const Color(0xFFE2E8F0),
-                width: 0.8,
+                color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
+                width: 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark ? const Color(0x4D000000) : const Color(0x0F000000),
-                  blurRadius: isDark ? 12.0 : 10.0,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              boxShadow: isDark
+                  ? [
+                      const BoxShadow(
+                        color: Color(0x59000000),
+                        blurRadius: 24.0,
+                        offset: Offset(0, 8),
+                      ),
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 28.0,
+                        offset: Offset(0, 8),
+                      ),
+                      BoxShadow(
+                        color: Color(0x0A000000),
+                        blurRadius: 6.0,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(31.0),
@@ -135,8 +148,8 @@ class HomeBottomNavBar extends StatelessWidget {
                         children: [
                           // Sliding Selection Capsule - Clean borderless soft pill wash
                           AnimatedPositioned(
-                            duration: const Duration(milliseconds: 260),
-                            curve: const Cubic(0.2, 0.9, 0.3, 1.0),
+                            duration: const Duration(milliseconds: 300),
+                            curve: const Cubic(0.34, 1.35, 0.64, 1.0),
                             left: currentTab.index * tabWidth + 3.0,
                             top: 3.0,
                             width: tabWidth - 6.0,

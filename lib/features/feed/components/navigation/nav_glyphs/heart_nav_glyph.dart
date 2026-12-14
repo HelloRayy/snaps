@@ -38,18 +38,25 @@ class HeartNavGlyph extends StatelessWidget {
       children: [
         icon,
         Positioned(
-          top: -1.0,
-          right: -2.0,
+          top: -1.5,
+          right: -2.5,
           child: Container(
-            width: 7.0,
-            height: 7.0,
+            width: 8.0,
+            height: 8.0,
             decoration: BoxDecoration(
-              color: const Color(0xFFFF3040),
+              color: AppColors.danger,
               shape: BoxShape.circle,
               border: Border.all(
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 width: 1.5,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.danger.withValues(alpha: 0.4),
+                  blurRadius: 4.0,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
           ),
         ),

@@ -51,18 +51,18 @@ class PaperPlaneNavGlyph extends StatelessWidget {
               minHeight: 16.0,
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFF008BFF),
+              color: AppColors.primary,
               shape: badgeCount > 9 ? BoxShape.rectangle : BoxShape.circle,
               borderRadius: badgeCount > 9 ? BorderRadius.circular(9.0) : null,
               border: Border.all(
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 width: 1.5,
               ),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x29000000),
-                  blurRadius: 3.0,
-                  offset: Offset(0, 1),
+                  color: AppColors.primary.withValues(alpha: 0.35),
+                  blurRadius: 6.0,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -74,6 +74,7 @@ class PaperPlaneNavGlyph extends StatelessWidget {
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                   height: 1.1,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ),
