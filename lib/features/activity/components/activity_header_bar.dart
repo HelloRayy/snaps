@@ -21,78 +21,32 @@ class ActivityHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (!showAppBar) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16.0, 10.0, 16.0, 12.0),
-      decoration: BoxDecoration(
-        color: AppColors.adaptiveSurface(context),
-        border: Border(
-          bottom: BorderSide(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFF1F5F9),
-            width: 0.8,
+      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
+      color: AppColors.adaptiveCanvas(context),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 54.0,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Aktivitas',
+              style: TextStyle(
+                fontSize: 26.0,
+                fontWeight: FontWeight.w700,
+                color: AppColors.adaptiveText(context),
+                letterSpacing: -0.65,
+                height: 1.15,
+              ),
+            ),
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showAppBar) ...[
-            SizedBox(
-              height: 54.0,
-              child: Row(
-                children: [
-                  Text(
-                    'Aktivitas',
-                    style: TextStyle(
-                      fontSize: 26.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.adaptiveText(context),
-                      letterSpacing: -0.65,
-                      height: 1.15,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: onMarkAllAsRead,
-                    icon: Icon(
-                      LucideIcons.checkCheck,
-                      size: 22.0,
-                      color: AppColors.adaptiveText(context),
-                    ),
-                    tooltip: 'Tandai semua dibaca',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8.0),
-            Container(
-              height: 40.0,
-              padding: const EdgeInsets.symmetric(horizontal: 14.0),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(999.0),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search_rounded,
-                    size: 18.0,
-                    color: isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8),
-                  ),
-                  const SizedBox(width: 8.0),
-                  Text(
-                    'Cari aktivitas...',
-                    style: TextStyle(
-                      fontSize: 14.0,
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12.0),
-          ],
+    );
+  }
 
           // Category Chips: 3 Focused Tabs (left-aligned matching Messages filter pills)
           Align(

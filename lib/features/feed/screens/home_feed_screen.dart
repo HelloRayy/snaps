@@ -278,7 +278,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onLogout: widget.onLogout,
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      appBar: _currentNavTab == HomeNavTab.messages
+      appBar: (_currentNavTab == HomeNavTab.messages || _currentNavTab == HomeNavTab.activity)
           ? null
           : HomeFeedHeader(
         isDark: isDark,
@@ -343,7 +343,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
               onLogout: widget.onLogout,
             ),
             messagesTab: const DirectMessagesScreen(showBackButton: false, showAppBar: true),
-            activityTab: const ActivityScreen(showAppBar: false),
+            activityTab: const ActivityScreen(showAppBar: true),
             profileTab: ProfileScreen(
               key: _profileKey,
               showAppBar: false,
