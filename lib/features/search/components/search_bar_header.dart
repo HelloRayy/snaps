@@ -57,57 +57,50 @@ class SearchBarHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. TOP HEADER ROW: Identical layout to HomeFeedHeader (52px, back arrow, centered 'Cari' title)
-            Container(
-              height: 52.0,
-              padding: const EdgeInsets.symmetric(horizontal: 14.0),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Leading Back Arrow (matching Chat, Aktivitas, Profil)
-                  Positioned(
-                    left: 0,
-                    child: IconButton(
-                      icon: Icon(
-                        CupertinoIcons.chevron_back,
-                        size: 22.0,
-                        color: AppColors.adaptiveText(context),
-                      ),
-                      onPressed: onBack,
-                      tooltip: 'Kembali',
-                      splashRadius: 20.0,
-                      highlightColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
+            // 1. TOP HEADER ROW: Back button + Large 'Cari' title (matching taste/snaps)
+            if (onBack != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 4.0, top: 4.0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: Icon(
+                      CupertinoIcons.chevron_back,
+                      size: 22.0,
+                      color: AppColors.adaptiveText(context),
                     ),
+                    onPressed: onBack,
+                    tooltip: 'Kembali',
+                    splashRadius: 20.0,
+                    highlightColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
                   ),
+                ),
+              ),
 
-                  // Center Title: 'Cari' (matching standard 17.5px SF Pro bold)
-                  Center(
-                    child: Text(
-                      'Cari',
-                      style: TextStyle(
-                        fontFamily: 'SF Pro',
-                        fontSize: 17.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.adaptiveText(context),
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.0, onBack != null ? 0.0 : 16.0, 16.0, 12.0),
+              child: Text(
+                'Cari',
+                style: TextStyle(
+                  fontSize: 30.0,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.adaptiveText(context),
+                  letterSpacing: -0.6,
+                  height: 1.15,
+                ),
               ),
             ),
 
             // 2. SEARCHBAR INPUT ROW (Height: 42px)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 10.0),
+              padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 12.0),
               child: Container(
                 height: 42.0,
-                padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkSurface : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(12.0),
-                  border: Border.all(color: AppColors.adaptiveBorder(context), width: 0.8),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
