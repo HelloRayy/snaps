@@ -88,9 +88,12 @@ class HomeBottomNavBar extends StatelessWidget {
       child: Center(
         heightFactor: 1.0,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360.0),
-          child: Container(
-            height: 62.0,
+          constraints: const BoxConstraints(maxWidth: 410.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 62.0,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(31.0),
               border: Border.all(
@@ -225,6 +228,82 @@ class HomeBottomNavBar extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+              ),
+              const SizedBox(width: 10.0),
+              _SplitUploadFab(
+                onTap: onPostTap ?? onCreateTap,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SplitUploadFab extends StatefulWidget {
+  final VoidCallback? onTap;
+
+  const _SplitUploadFab({this.onTap});
+
+  @override
+  State<_SplitUploadFab> createState() => _SplitUploadFabState();
+}
+
+class _SplitUploadFabState extends State<_SplitUploadFab> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        widget.onTap?.call();
+      },
+      child: AnimatedScale(
+        scale: _isPressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: Container(
+          width: 62.0,
+          height: 62.0,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF5450FF),
+                AppColors.primary,
+              ],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.28),
+              width: 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.32),
+                blurRadius: 24.0,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.20),
+                blurRadius: 6.0,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: const Center(
+            child: Icon(
+              Icons.add_rounded,
+              color: Colors.white,
+              size: 28.0,
             ),
           ),
         ),
