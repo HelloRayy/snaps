@@ -104,8 +104,8 @@ class HomeBottomNavBar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeInOutCubic,
                     width: dockWidth,
                     height: isCompact ? 50.0 : 62.0,
             decoration: BoxDecoration(
@@ -140,9 +140,9 @@ class HomeBottomNavBar extends StatelessWidget {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  height: isCompact ? 48.0 : 62.0,
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeInOutCubic,
+                  height: isCompact ? 50.0 : 62.0,
                   padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(31.0),
@@ -160,19 +160,25 @@ class HomeBottomNavBar extends StatelessWidget {
                             ],
                     ),
                   ),
-                  child: isCompact
-                      ? GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onExpandTap?.call();
-                          },
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: _buildActiveGlyph(activeColor, inactiveColor),
-                          ),
-                        )
-                      : LayoutBuilder(
-                          builder: (context, constraints) {
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: isCompact
+                        ? GestureDetector(
+                            key: const ValueKey('compact_nav'),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onExpandTap?.call();
+                            },
+                            behavior: HitTestBehavior.opaque,
+                            child: Center(
+                              child: _buildActiveGlyph(activeColor, inactiveColor),
+                            ),
+                          )
+                        : LayoutBuilder(
+                            key: const ValueKey('expanded_nav'),
+                            builder: (context, constraints) {
                             final double tabWidth = constraints.maxWidth / 4.0;
                             return Stack(
                               children: [
@@ -253,6 +259,7 @@ class HomeBottomNavBar extends StatelessWidget {
                             );
                           },
                         ),
+                  ),
                 ),
               ),
             ),
@@ -348,14 +355,9 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.32),
-                blurRadius: 24.0,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.20),
-                blurRadius: 6.0,
-                offset: const Offset(0, 2),
+                color: AppColors.primary.withValues(alpha: 0.16),
+                blurRadius: 12.0,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
