@@ -728,17 +728,44 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
               left: 0,
               right: 0,
               bottom: 0,
-              child: ChatComposerBar(
-                initialText: null,
-                replyingTo: _replyingTo,
-                replyingToSenderName: _currentConversation.user.name,
-                onCancelReply: () => setState(() => _replyingTo = null),
-                onSendMessage: _handleSendMessage,
-                onSendMessageWithMedia: _handleSendMessageWithMedia,
-                onTap: () {
-                  _scrollToBottom(50);
-                  _scrollToBottom(250);
-                },
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 64.0 + bottomInset,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              bgColor.withValues(alpha: 0.0),
+                              bgColor.withValues(alpha: 0.85),
+                              bgColor,
+                            ],
+                            stops: const [0.0, 0.55, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ChatComposerBar(
+                    initialText: null,
+                    replyingTo: _replyingTo,
+                    replyingToSenderName: _currentConversation.user.name,
+                    onCancelReply: () => setState(() => _replyingTo = null),
+                    onSendMessage: _handleSendMessage,
+                    onSendMessageWithMedia: _handleSendMessageWithMedia,
+                    onTap: () {
+                      _scrollToBottom(50);
+                      _scrollToBottom(250);
+                    },
+                  ),
+                ],
               ),
             ),
         ],
