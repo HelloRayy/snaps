@@ -240,7 +240,20 @@ class DirectMessagesService extends ChangeNotifier {
     try {
       final records = await SupabaseService.instance.fetchMessages(conversationId);
       if (records.isNotEmpty) {
-        final liveMessages = records.map((r) => ChatMessageModel.fromJson(r, currentUserId)).toList();
+        final prevById = <String, ChatMessageModel>{
+          for (final m in (_conversationMessages[conversationId] ?? <ChatMessageModel>[]))
+            if (m.replyToMessageId != null || m.replyToText != null) m.id: m,
+        };
+        final liveMessages = records.map((r) {
+          final parsed = ChatMessageModel.fromJson(r, currentUserId);
+          final prev = prevById[parsed.id];
+          if (prev == null) return parsed;
+          return parsed.copyWith(
+            replyToMessageId: parsed.replyToMessageId ?? prev.replyToMessageId,
+            replyToText: parsed.replyToText ?? prev.replyToText,
+            replyToSenderName: parsed.replyToSenderName ?? prev.replyToSenderName,
+          );
+        }).toList();
         _conversationMessages[conversationId] = liveMessages;
         notifyListeners();
         markAsRead(conversationId);
