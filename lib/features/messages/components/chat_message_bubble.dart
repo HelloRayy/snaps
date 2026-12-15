@@ -204,14 +204,14 @@ class ChatMessageBubble extends StatelessWidget {
         message.replyToText == null;
 
     if (isMediaOnly) {
-      return Builder(
-        builder: (bubbleCtx) => GestureDetector(
-          onLongPress: () => _triggerLongPress(bubbleCtx),
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottomSpacing),
-            child: Align(
-              alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottomSpacing),
+        child: Align(
+          alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+          child: Builder(
+            builder: (bubbleCtx) => GestureDetector(
+              onLongPress: () => _triggerLongPress(bubbleCtx),
+              behavior: HitTestBehavior.opaque,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: MediaQuery.of(context).size.width * 0.76,

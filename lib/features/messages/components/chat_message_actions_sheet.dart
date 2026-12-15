@@ -36,11 +36,7 @@ class ChatMessageActionsSheet {
         );
         return FadeTransition(
           opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
-            alignment: message.isMe ? Alignment.topRight : Alignment.topLeft,
-            child: child,
-          ),
+          child: child,
         );
       },
     );
@@ -72,8 +68,13 @@ class _PopoverOverlay extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final hasCopy = message.text.isNotEmpty;
+    final hasEdit = message.isMe && message.text.isNotEmpty;
+    final hasDelete = message.isMe;
+    final itemCount = 1 + (hasCopy ? 1 : 0) + (hasEdit ? 1 : 0) + (hasDelete ? 1 : 0);
+
     const double menuWidth = 156.0;
-    const double estimatedHeight = 168.0;
+    final double estimatedHeight = (itemCount * 38.0) + 14.0;
 
     double left;
     double top;
@@ -141,28 +142,30 @@ class _PopoverOverlay extends StatelessWidget {
                       onReply();
                     },
                   ),
-                  if (message.text.isNotEmpty)
+                  if (hasCopy)
                     _PopoverItem(
                       label: 'Salin teks',
                       color: inkColor,
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: message.text));
                         Navigator.pop(context);
-                        ScaffoldMessenger.of(rootContext).showSnackBar(
-                          const SnackBar(
-                            content: Text('Teks disalin'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        if (rootContext.mounted) {
+                          ScaffoldMessenger.of(rootContext).showSnackBar(
+                            const SnackBar(
+                              content: Text('Teks disalin'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
                       },
                     ),
-                  if (message.isMe && message.text.isNotEmpty)
+                  if (hasEdit)
                     _PopoverItem(
                       label: 'Edit',
                       color: inkColor,
                       onTap: () => _handleEdit(context),
                     ),
-                  if (message.isMe)
+                  if (hasDelete)
                     _PopoverItem(
                       label: 'Hapus',
                       color: AppColors.error,
@@ -179,6 +182,7 @@ class _PopoverOverlay extends StatelessWidget {
 
   Future<void> _handleEdit(BuildContext dialogCtx) async {
     Navigator.pop(dialogCtx);
+    if (!rootContext.mounted) return;
     final ctrl = TextEditingController(text: message.text);
     final updated = await showDialog<String>(
       context: rootContext,
@@ -203,6 +207,7 @@ class _PopoverOverlay extends StatelessWidget {
         ],
       ),
     );
+    ctrl.dispose();
     if (updated != null && updated.isNotEmpty && updated != message.text) {
       onEdit(updated);
     }
@@ -210,6 +215,7 @@ class _PopoverOverlay extends StatelessWidget {
 
   Future<void> _handleDelete(BuildContext dialogCtx) async {
     Navigator.pop(dialogCtx);
+    if (!rootContext.mounted) return;
     final confirmed = await showDialog<bool>(
       context: rootContext,
       builder: (dCtx) => AlertDialog(
