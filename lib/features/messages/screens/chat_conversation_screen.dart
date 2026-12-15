@@ -550,9 +550,11 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0B0F17) : const Color(0xFFF6F7F9);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final isCardFromMe = _currentConversation.isSender || !_currentConversation.isSeller;
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0B0F17) : const Color(0xFFF6F7F9),
+      backgroundColor: bgColor,
       appBar: GlassToolbarTop(
         leadingIcon: CupertinoIcons.chevron_back,
         leadingTooltip: "Kembali",
@@ -586,9 +588,9 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
-        child: Column(
+        child: Stack(
           children: [
-            Expanded(
+            Positioned.fill(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 switchInCurve: Curves.easeOut,
@@ -624,7 +626,12 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                         key: const ValueKey('chat_messages'),
                       controller: _scrollController,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
+                      padding: EdgeInsets.fromLTRB(
+                        14.0,
+                        14.0,
+                        14.0,
+                        (_replyingTo != null ? 176.0 : 124.0) + bottomInset,
+                      ),
                       children: [
                         _buildChatHeader(isDark),
                         ..._messages.map(
@@ -717,17 +724,45 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                     ),
               ),
             ),
-            ChatComposerBar(
-              initialText: null,
-              replyingTo: _replyingTo,
-              replyingToSenderName: _currentConversation.user.name,
-              onCancelReply: () => setState(() => _replyingTo = null),
-              onSendMessage: _handleSendMessage,
-              onSendMessageWithMedia: _handleSendMessageWithMedia,
-              onTap: () {
-                _scrollToBottom(50);
-                _scrollToBottom(250);
-              },
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              bgColor.withValues(alpha: 0.0),
+                              bgColor.withValues(alpha: 0.78),
+                              bgColor,
+                            ],
+                            stops: const [0.0, 0.55, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ChatComposerBar(
+                    initialText: null,
+                    replyingTo: _replyingTo,
+                    replyingToSenderName: _currentConversation.user.name,
+                    onCancelReply: () => setState(() => _replyingTo = null),
+                    onSendMessage: _handleSendMessage,
+                    onSendMessageWithMedia: _handleSendMessageWithMedia,
+                    onTap: () {
+                      _scrollToBottom(50);
+                      _scrollToBottom(250);
+                    },
+                  ),
+                ],
+              ),
             ),
         ],
       ),
