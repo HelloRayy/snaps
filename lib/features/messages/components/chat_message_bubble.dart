@@ -291,17 +291,13 @@ class ChatMessageBubble extends StatelessWidget {
                               width: 1.0,
                             ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (hasReply) _buildQuotedReply(context, isMe, isDark),
-                        Wrap(
-                          alignment: WrapAlignment.end,
-                          crossAxisAlignment: WrapCrossAlignment.end,
-                          spacing: 8.0,
-                          runSpacing: 2.0,
-                          children: [
+                    child: IntrinsicWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (hasReply) _buildQuotedReply(context, isMe, isDark),
+                          if (hasReply) ...[
                             if (showText)
                               Text.rich(
                                 TextSpan(
@@ -317,10 +313,12 @@ class ChatMessageBubble extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 1.0),
+                            const SizedBox(height: 4.0),
+                            Align(
+                              alignment: Alignment.centerRight,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text(
                                     message.isEdited
@@ -339,9 +337,55 @@ class ChatMessageBubble extends StatelessWidget {
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ],
+                          ] else
+                            Wrap(
+                              alignment: WrapAlignment.end,
+                              crossAxisAlignment: WrapCrossAlignment.end,
+                              spacing: 8.0,
+                              runSpacing: 2.0,
+                              children: [
+                                if (showText)
+                                  Text.rich(
+                                    TextSpan(
+                                      children: MentionTextSpanHelper.buildSpans(
+                                        context: context,
+                                        text: message.text,
+                                        accentColor: mentionColor,
+                                        defaultStyle: TextStyle(
+                                          fontSize: 14.5,
+                                          color: textColor,
+                                          height: 1.38,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 1.5),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        message.isEdited
+                                            ? 'Diedit · ${message.timestamp}'
+                                            : message.timestamp,
+                                        style: TextStyle(
+                                          fontSize: 11.0,
+                                          color: metaColor,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      if (isMe) ...[
+                                        const SizedBox(width: 4.0),
+                                        _buildStatusIcon(message.status),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
                   ),
               ],
