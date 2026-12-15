@@ -273,49 +273,44 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
                     onTap: _pickImages,
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            width: 34.0,
-                            height: 34.0,
-                            decoration: BoxDecoration(
-                              color: _attachedImages.isNotEmpty
-                                  ? const Color(0xFFE6F0FF)
-                                  : toolBg,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 125),
+                        curve: _astryxEase,
+                        height: 34.0,
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                        decoration: BoxDecoration(
+                          color: _attachedImages.isNotEmpty
+                              ? (isDark ? const Color(0xFF1E3A8A) : const Color(0xFFE6F0FF))
+                              : toolBg,
+                          borderRadius: BorderRadius.circular(9999.0),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
                               LucideIcons.plus,
-                              size: 16.0,
-                              color: _attachedImages.isNotEmpty ? _astryxBlue : inkColor,
+                              size: 15.0,
+                              color: _attachedImages.isNotEmpty
+                                  ? (isDark ? const Color(0xFF93C5FD) : _astryxBlue)
+                                  : inkColor,
                             ),
-                          ),
-                          if (_attachedImages.isNotEmpty)
-                            Positioned(
-                              top: -2.0,
-                              right: -2.0,
-                              child: Container(
-                                width: 16.0,
-                                height: 16.0,
-                                decoration: const BoxDecoration(
-                                  color: _astryxBlue,
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${_attachedImages.length}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9.0,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.0,
-                                  ),
-                                ),
+                            const SizedBox(width: 5.0),
+                            Text(
+                              _attachedImages.isNotEmpty
+                                  ? 'Foto (${_attachedImages.length})'
+                                  : 'Foto',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.2,
+                                color: _attachedImages.isNotEmpty
+                                    ? (isDark ? const Color(0xFF93C5FD) : _astryxBlue)
+                                    : inkColor,
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
