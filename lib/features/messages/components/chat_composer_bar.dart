@@ -47,7 +47,6 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
   late final FocusNode _focusNode;
   bool _internalFocusNode = false;
   bool _canSend = false;
-  bool _isFocused = false;
   bool _isSendPressed = false;
   final List<String> _attachedImages = [];
 
@@ -63,7 +62,6 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
       _focusNode = FocusNode();
       _internalFocusNode = true;
     }
-    _isFocused = _focusNode.hasFocus;
     _focusNode.addListener(_handleFocusChanged);
   }
 
@@ -76,9 +74,6 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
   }
 
   void _handleFocusChanged() {
-    if (_isFocused != _focusNode.hasFocus && mounted) {
-      setState(() => _isFocused = _focusNode.hasFocus);
-    }
     if (_focusNode.hasFocus) {
       widget.onTap?.call();
     }
@@ -217,16 +212,10 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
           color: cardBg,
           borderRadius: BorderRadius.circular(24.0),
           border: Border.all(
-            color: _isFocused ? _astryxBlue : restBorder,
+            color: restBorder,
             width: 1.0,
           ),
           boxShadow: [
-            if (_isFocused)
-              const BoxShadow(
-                color: Color(0x2E225BFF),
-                blurRadius: 0.0,
-                spreadRadius: 2.0,
-              ),
             BoxShadow(
               color: isDark ? const Color(0x33000000) : const Color(0x14000000),
               blurRadius: 2.0,
