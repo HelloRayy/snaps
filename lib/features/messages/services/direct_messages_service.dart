@@ -424,6 +424,8 @@ class DirectMessagesService extends ChangeNotifier {
     List<String> mediaUrls = const [],
     String? existingTempId,
     String? replyToMessageId,
+    String? replyToText,
+    String? replyToSenderName,
   }) async {
     final currentUser = SupabaseService.instance.currentUser;
     final now = DateTime.now();
@@ -441,6 +443,8 @@ class DirectMessagesService extends ChangeNotifier {
         isMe: true,
         status: MessageStatus.sending,
         replyToMessageId: replyToMessageId,
+        replyToText: replyToText,
+        replyToSenderName: replyToSenderName,
       );
       addMessage(conversationId, tempMsg, conversation: conversation);
     } else {
@@ -479,9 +483,14 @@ class DirectMessagesService extends ChangeNotifier {
         );
         if (inserted != null) {
           final serverMsg = ChatMessageModel.fromJson(inserted, currentUser.id);
+          final mergedMsg = serverMsg.copyWith(
+            replyToMessageId: serverMsg.replyToMessageId ?? replyToMessageId,
+            replyToText: serverMsg.replyToText ?? replyToText,
+            replyToSenderName: serverMsg.replyToSenderName ?? replyToSenderName,
+          );
           addMessage(
             targetConvId,
-            serverMsg,
+            mergedMsg,
             conversation: conversation,
             replaceTempId: tempIdToReplace,
           );

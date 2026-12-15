@@ -284,8 +284,17 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   }
 
   void _handleSendMessage(String text, {bool includeProduct = false}) {
-    final replyId = _replyingTo?.id;
-    if (_replyingTo != null) {
+    final replying = _replyingTo;
+    final replyId = replying?.id;
+    final replyText = replying == null
+        ? null
+        : (replying.text.isNotEmpty
+            ? replying.text
+            : (replying.images.isNotEmpty ? 'Foto' : 'Pesan'));
+    final replySender = replying == null
+        ? null
+        : (replying.isMe ? 'Anda' : _currentConversation.user.name);
+    if (replying != null) {
       setState(() => _replyingTo = null);
     }
     DirectMessagesService.instance.sendMessage(
@@ -294,6 +303,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       conversation: _currentConversation,
       includeProductId: includeProduct,
       replyToMessageId: replyId,
+      replyToText: replyText,
+      replyToSenderName: replySender,
     );
     _scrollToBottom();
   }
@@ -310,8 +321,17 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     final now = DateTime.now();
     final timeStr =
         "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-    final replyId = _replyingTo?.id;
-    if (_replyingTo != null) {
+    final replying = _replyingTo;
+    final replyId = replying?.id;
+    final replyText = replying == null
+        ? null
+        : (replying.text.isNotEmpty
+            ? replying.text
+            : (replying.images.isNotEmpty ? 'Foto' : 'Pesan'));
+    final replySender = replying == null
+        ? null
+        : (replying.isMe ? 'Anda' : _currentConversation.user.name);
+    if (replying != null) {
       setState(() => _replyingTo = null);
     }
     final tempMsg = ChatMessageModel(
@@ -323,6 +343,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
       isMe: true,
       status: MessageStatus.sending,
       replyToMessageId: replyId,
+      replyToText: replyText,
+      replyToSenderName: replySender,
     );
     DirectMessagesService.instance
         .addMessage(_activeConvId, tempMsg, conversation: _currentConversation);
@@ -362,6 +384,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         mediaUrls: uploadedUrls,
         existingTempId: tempMsg.id,
         replyToMessageId: replyId,
+        replyToText: replyText,
+        replyToSenderName: replySender,
       );
     } catch (e) {
       debugPrint('Error uploading chat media: $e');

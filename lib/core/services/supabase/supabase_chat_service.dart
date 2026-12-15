@@ -207,7 +207,9 @@ class SupabaseChatService {
         'message_text': text,
         'media_urls': mediaUrls,
         'is_read': false,
-        if (replyToMessageId != null && replyToMessageId.isNotEmpty)
+        if (replyToMessageId != null &&
+            replyToMessageId.isNotEmpty &&
+            !replyToMessageId.startsWith('temp-'))
           'reply_to_message_id': replyToMessageId,
         if (productId != null && productId.isNotEmpty)
           'product_id': productId,
