@@ -18,6 +18,7 @@ class ChatMessageBubble extends StatelessWidget {
   final VoidCallback? onLongPress;
   final ChatMessageModel? repliedMessage;
   final String? repliedSenderName;
+  final double bottomSpacing;
 
   const ChatMessageBubble({
     super.key,
@@ -25,6 +26,7 @@ class ChatMessageBubble extends StatelessWidget {
     this.onLongPress,
     this.repliedMessage,
     this.repliedSenderName,
+    this.bottomSpacing = 8.0,
   });
 
   bool _isImageUrl(String text) {
@@ -190,7 +192,7 @@ class ChatMessageBubble extends StatelessWidget {
         onLongPress: onLongPress,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
+          padding: EdgeInsets.only(bottom: bottomSpacing),
           child: Align(
             alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
             child: ConstrainedBox(
@@ -227,7 +229,7 @@ class ChatMessageBubble extends StatelessWidget {
       onLongPress: onLongPress,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8.0),
+        padding: EdgeInsets.only(bottom: bottomSpacing),
         child: Align(
           alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(

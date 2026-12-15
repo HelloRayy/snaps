@@ -634,11 +634,18 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       ),
                       children: [
                         _buildChatHeader(isDark),
-                        ..._messages.map(
-                          (msg) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
+                        for (int i = 0; i < _messages.length; i++) ...[
+                          Builder(
+                            builder: (context) {
+                              final msg = _messages[i];
+                              final nextMsg = i + 1 < _messages.length ? _messages[i + 1] : null;
+                              final isSameSenderAsNext =
+                                  nextMsg != null && nextMsg.isMe == msg.isMe;
+                              final bubbleSpacing = isSameSenderAsNext ? 3.0 : 10.0;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                               if (msg.productId != null &&
                                   msg.productId!.isNotEmpty &&
                                   _currentConversation.productContext != null)
@@ -669,6 +676,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                   onReply: () => setState(() => _replyingTo = msg),
                                   child: ChatMessageBubble(
                                   message: msg,
+                                  bottomSpacing: bubbleSpacing,
                                   repliedMessage: msg.replyToMessageId != null
                                       ? _messages.cast<ChatMessageModel?>().firstWhere(
                                             (m) => m?.id == msg.replyToMessageId,
@@ -717,11 +725,13 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                   },
                                 ),
                               ),
-                          ],
-                        ),
+                              ],
+                            );
+                            },
+                          ),
+                        ],
+                      ],
                       ),
-                    ],
-                    ),
               ),
             ),
             Positioned(
