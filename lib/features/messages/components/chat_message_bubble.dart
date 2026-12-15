@@ -238,12 +238,7 @@ class ChatMessageBubble extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
             decoration: BoxDecoration(
               color: bubbleColor,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(20.0),
-                topRight: const Radius.circular(20.0),
-                bottomLeft: Radius.circular(isMe ? 20.0 : 6.0),
-                bottomRight: Radius.circular(isMe ? 6.0 : 20.0),
-              ),
+              borderRadius: BorderRadius.circular(20.0),
               border: isMe
                   ? null
                   : Border.all(
