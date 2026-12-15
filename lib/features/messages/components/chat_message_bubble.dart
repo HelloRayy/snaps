@@ -242,6 +242,8 @@ class ChatMessageBubble extends StatelessWidget {
     final mentionColor = isMe
         ? const Color(0xFFDBEAFE)
         : (isDark ? AppColors.darkPrimaryLight : _astryxBlue);
+    final hasReply = repliedMessage != null || message.replyToText != null;
+    final showTextBubble = showText || hasReply;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomSpacing),
@@ -251,79 +253,100 @@ class ChatMessageBubble extends StatelessWidget {
           builder: (bubbleCtx) => GestureDetector(
             onLongPress: () => _triggerLongPress(bubbleCtx),
             behavior: HitTestBehavior.opaque,
-            child: Container(
-            constraints: BoxConstraints(
-              minWidth: 48.0,
-              maxWidth: MediaQuery.of(context).size.width * 0.78,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
-            decoration: BoxDecoration(
-              color: bubbleColor,
-              borderRadius: BorderRadius.circular(20.0),
-              border: isMe
-                  ? null
-                  : Border.all(
-                      color: isDark ? AppColors.darkBorder : _astryxLine,
-                      width: 1.0,
-                    ),
-            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (repliedMessage != null || message.replyToText != null)
-                  _buildQuotedReply(context, isMe, isDark),
                 if (hasImages) ...[
-                  ChatBubbleMediaGrid(images: effectiveImages),
-                  if (showText) const SizedBox(height: 6.0),
-                ],
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 8.0,
-                  runSpacing: 2.0,
-                  children: [
-                    if (showText)
-                      Text.rich(
-                        TextSpan(
-                          children: MentionTextSpanHelper.buildSpans(
-                            context: context,
-                            text: message.text,
-                            accentColor: mentionColor,
-                            defaultStyle: TextStyle(
-                              fontSize: 14.5,
-                              color: textColor,
-                              height: 1.38,
-                            ),
-                          ),
-                        ),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 1.0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
-                            style: TextStyle(
-                              fontSize: 11.0,
-                              color: metaColor,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          if (isMe) ...[
-                            const SizedBox(width: 4.0),
-                            _buildStatusIcon(message.status),
-                          ],
-                        ],
-                      ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.76,
                     ),
-                  ],
-                ),
+                    child: ChatBubbleMediaGrid(
+                      images: effectiveImages,
+                      timestampOverlay:
+                          showTextBubble ? null : _buildOverlayTimestamp(isMe),
+                    ),
+                  ),
+                  if (showTextBubble) const SizedBox(height: 4.0),
+                ],
+                if (showTextBubble)
+                  Container(
+                    constraints: BoxConstraints(
+                      minWidth: 48.0,
+                      maxWidth: MediaQuery.of(context).size.width * 0.78,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14.0,
+                      vertical: 10.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: bubbleColor,
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: isMe
+                          ? null
+                          : Border.all(
+                              color: isDark ? AppColors.darkBorder : _astryxLine,
+                              width: 1.0,
+                            ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hasReply) _buildQuotedReply(context, isMe, isDark),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          spacing: 8.0,
+                          runSpacing: 2.0,
+                          children: [
+                            if (showText)
+                              Text.rich(
+                                TextSpan(
+                                  children: MentionTextSpanHelper.buildSpans(
+                                    context: context,
+                                    text: message.text,
+                                    accentColor: mentionColor,
+                                    defaultStyle: TextStyle(
+                                      fontSize: 14.5,
+                                      color: textColor,
+                                      height: 1.38,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 1.0),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    message.isEdited
+                                        ? 'Diedit · ${message.timestamp}'
+                                        : message.timestamp,
+                                    style: TextStyle(
+                                      fontSize: 11.0,
+                                      color: metaColor,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  if (isMe) ...[
+                                    const SizedBox(width: 4.0),
+                                    _buildStatusIcon(message.status),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
-        ),
         ),
       ),
     );

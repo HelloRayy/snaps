@@ -19,18 +19,22 @@ class ChatBubbleMediaGrid extends StatelessWidget {
     int index, {
     double? height,
     int? extraCount,
+    bool preserveAspect = false,
   }) {
     final url = images[index];
+    final fit = preserveAspect ? BoxFit.contain : BoxFit.cover;
+    final double? width = preserveAspect ? null : double.infinity;
     final imageWidget = url.startsWith('http')
         ? Image.network(
             url,
             height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
+            width: width,
+            fit: fit,
             loadingBuilder: (_, child, progress) {
               if (progress == null) return child;
               return Container(
                 height: height ?? 180.0,
+                width: preserveAspect ? 200.0 : double.infinity,
                 color: const Color(0x14000000),
                 child: const Center(
                   child: CircularProgressIndicator(strokeWidth: 2.0),
@@ -39,6 +43,7 @@ class ChatBubbleMediaGrid extends StatelessWidget {
             },
             errorBuilder: (_, _, _) => Container(
               height: height ?? 140.0,
+              width: preserveAspect ? 200.0 : double.infinity,
               color: const Color(0x14000000),
               child: const Center(
                 child: Icon(LucideIcons.imageOff, color: Colors.grey),
@@ -48,8 +53,8 @@ class ChatBubbleMediaGrid extends StatelessWidget {
         : Image.file(
             File(url),
             height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
+            width: width,
+            fit: fit,
           );
 
     return GestureDetector(
@@ -91,8 +96,8 @@ class ChatBubbleMediaGrid extends StatelessWidget {
 
     if (images.length == 1) {
       grid = ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 260.0),
-        child: _buildSingleTile(context, 0),
+        constraints: const BoxConstraints(maxHeight: 460.0),
+        child: _buildSingleTile(context, 0, preserveAspect: true),
       );
     } else if (images.length == 2) {
       grid = Row(
@@ -151,7 +156,7 @@ class ChatBubbleMediaGrid extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14.0),
+      borderRadius: BorderRadius.circular(16.0),
       child: Stack(
         children: [
           grid,
