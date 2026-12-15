@@ -12,17 +12,19 @@ class ChatMessageActionsSheet {
     required ValueChanged<String> onEdit,
     required VoidCallback onDelete,
     Rect? anchorRect,
+    Widget? highlightedBubble,
   }) {
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Tutup menu pesan',
-      barrierColor: Colors.black.withValues(alpha: 0.08),
+      barrierColor: Colors.black.withValues(alpha: 0.28),
       transitionDuration: const Duration(milliseconds: 150),
       pageBuilder: (ctx, _, _) => _PopoverOverlay(
         rootContext: context,
         message: message,
         anchorRect: anchorRect,
+        highlightedBubble: highlightedBubble,
         onReply: onReply,
         onEdit: onEdit,
         onDelete: onDelete,
@@ -49,6 +51,7 @@ class _PopoverOverlay extends StatelessWidget {
   final BuildContext rootContext;
   final ChatMessageModel message;
   final Rect? anchorRect;
+  final Widget? highlightedBubble;
   final VoidCallback onReply;
   final ValueChanged<String> onEdit;
   final VoidCallback onDelete;
@@ -57,6 +60,7 @@ class _PopoverOverlay extends StatelessWidget {
     required this.rootContext,
     required this.message,
     required this.anchorRect,
+    required this.highlightedBubble,
     required this.onReply,
     required this.onEdit,
     required this.onDelete,
@@ -92,6 +96,19 @@ class _PopoverOverlay extends StatelessWidget {
 
     return Stack(
       children: [
+        if (anchorRect != null && highlightedBubble != null)
+          Positioned(
+            left: anchorRect!.left,
+            top: anchorRect!.top,
+            width: anchorRect!.width,
+            height: anchorRect!.height,
+            child: IgnorePointer(
+              child: Material(
+                type: MaterialType.transparency,
+                child: highlightedBubble,
+              ),
+            ),
+          ),
         Positioned(
           left: left,
           top: top,

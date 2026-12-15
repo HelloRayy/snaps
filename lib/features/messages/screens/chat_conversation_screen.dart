@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:snapan_market/core/components/glass_toolbar_top.dart';
+import 'package:snapan_market/features/messages/components/chat_floating_header.dart';
 import 'package:snapan_market/core/components/avatar/default_profile_avatar.dart';
 import 'package:snapan_market/core/components/mascot_flair_badge.dart';
 import 'package:snapan_market/core/components/skeleton/chat_conversation_skeleton.dart';
@@ -12,7 +12,6 @@ import 'package:snapan_market/core/navigation/app_slide_page_route.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 import 'package:snapan_market/core/services/supabase_service.dart';
 import 'package:snapan_market/features/map/screens/campus_map_screen.dart';
-import 'package:snapan_market/features/messages/components/chat_app_bar_title.dart';
 import 'package:snapan_market/features/messages/components/chat_composer_bar.dart';
 import 'package:snapan_market/features/messages/components/chat_message_actions_sheet.dart';
 import 'package:snapan_market/features/messages/components/chat_message_bubble.dart';
@@ -575,40 +574,11 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0B0F17) : const Color(0xFFF6F7F9);
+    final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final isCardFromMe = _currentConversation.isSender || !_currentConversation.isSeller;
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: GlassToolbarTop(
-        leadingIcon: CupertinoIcons.chevron_back,
-        leadingTooltip: "Kembali",
-        onLeadingTap: () => Navigator.of(context).pop(),
-        showVerifiedBadge: false,
-        centerTitle: false,
-        titleWidget: ChatAppBarTitle(
-          user: widget.conversation.user,
-          onTapProfile: _handleViewProfile,
-        ),
-        trailingActions: [
-          GlassToolbarAction(
-            icon: CupertinoIcons.person_crop_circle,
-            tooltip: 'Profil',
-            onTap: _handleViewProfile,
-          ),
-          GlassToolbarAction(
-            icon: CupertinoIcons.ellipsis,
-            tooltip: 'Menu lainnya',
-            onTap: () {
-              ChatOptionsSheet.show(
-                context: context,
-                onViewProfile: _handleViewProfile,
-                onReportUser: _handleReportUser,
-                onClearChat: _handleClearChat,
-              );
-            },
-          ),
-        ],
-      ),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
@@ -622,7 +592,12 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                     ? ListView(
                         key: const ValueKey('chat_skeleton'),
                         physics: const NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 14.0),
+                        padding: EdgeInsets.fromLTRB(
+                          16.0,
+                          topInset + 104.0,
+                          16.0,
+                          14.0,
+                        ),
                         children: [
                           _buildChatHeader(isDark),
                           if (_currentConversation.productContext != null)
@@ -651,9 +626,9 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       controller: _scrollController,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: EdgeInsets.fromLTRB(
-                        14.0,
-                        14.0,
-                        14.0,
+                        16.0,
+                        topInset + 104.0,
+                        16.0,
                         (_replyingTo != null ? 196.0 : 144.0) + bottomInset,
                       ),
                       children: [
@@ -666,6 +641,12 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                               final isSameSenderAsNext =
                                   nextMsg != null && nextMsg.isMe == msg.isMe;
                               final bubbleSpacing = isSameSenderAsNext ? 3.0 : 10.0;
+                              final repliedMsg = msg.replyToMessageId != null
+                                  ? _messages.cast<ChatMessageModel?>().firstWhere(
+                                        (m) => m?.id == msg.replyToMessageId,
+                                        orElse: () => null,
+                                      )
+                                  : null;
                               return Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -701,18 +682,19 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                   child: ChatMessageBubble(
                                   message: msg,
                                   bottomSpacing: bubbleSpacing,
-                                  repliedMessage: msg.replyToMessageId != null
-                                      ? _messages.cast<ChatMessageModel?>().firstWhere(
-                                            (m) => m?.id == msg.replyToMessageId,
-                                            orElse: () => null,
-                                          )
-                                      : null,
+                                  repliedMessage: repliedMsg,
                                   repliedSenderName: _currentConversation.user.name,
                                   onLongPressRect: (anchorRect) {
                                     ChatMessageActionsSheet.show(
                                       context: context,
                                       message: msg,
                                       anchorRect: anchorRect,
+                                      highlightedBubble: ChatMessageBubble(
+                                        message: msg,
+                                        bottomSpacing: 0.0,
+                                        repliedMessage: repliedMsg,
+                                        repliedSenderName: _currentConversation.user.name,
+                                      ),
                                       onReply: () => setState(() => _replyingTo = msg),
                                       onEdit: (updatedText) async {
                                         final original = msg;
@@ -801,6 +783,25 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                     },
                   ),
                 ],
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ChatFloatingHeader(
+                user: widget.conversation.user,
+                backgroundColor: bgColor,
+                onBack: () => Navigator.of(context).pop(),
+                onTapProfile: _handleViewProfile,
+                onTapMore: () {
+                  ChatOptionsSheet.show(
+                    context: context,
+                    onViewProfile: _handleViewProfile,
+                    onReportUser: _handleReportUser,
+                    onClearChat: _handleClearChat,
+                  );
+                },
               ),
             ),
         ],
