@@ -630,7 +630,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                         14.0,
                         14.0,
                         14.0,
-                        (_replyingTo != null ? 176.0 : 124.0) + bottomInset,
+                        (_replyingTo != null ? 196.0 : 144.0) + bottomInset,
                       ),
                       children: [
                         _buildChatHeader(isDark),
@@ -728,44 +728,17 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
               left: 0,
               right: 0,
               bottom: 0,
-              child: Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              bgColor.withValues(alpha: 0.0),
-                              bgColor.withValues(alpha: 0.72),
-                              bgColor.withValues(alpha: 0.96),
-                              bgColor,
-                            ],
-                            stops: const [0.0, 0.38, 0.72, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 26.0),
-                    child: ChatComposerBar(
-                    initialText: null,
-                    replyingTo: _replyingTo,
-                    replyingToSenderName: _currentConversation.user.name,
-                    onCancelReply: () => setState(() => _replyingTo = null),
-                    onSendMessage: _handleSendMessage,
-                    onSendMessageWithMedia: _handleSendMessageWithMedia,
-                    onTap: () {
-                      _scrollToBottom(50);
-                      _scrollToBottom(250);
-                    },
-                    ),
-                  ),
-                ],
+              child: ChatComposerBar(
+                initialText: null,
+                replyingTo: _replyingTo,
+                replyingToSenderName: _currentConversation.user.name,
+                onCancelReply: () => setState(() => _replyingTo = null),
+                onSendMessage: _handleSendMessage,
+                onSendMessageWithMedia: _handleSendMessageWithMedia,
+                onTap: () {
+                  _scrollToBottom(50);
+                  _scrollToBottom(250);
+                },
               ),
             ),
         ],
