@@ -194,7 +194,6 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
     final restBorder = isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4);
     final inkColor = isDark ? const Color(0xFFF8FAFC) : const Color(0xFF15110C);
     final mutedInk = isDark ? const Color(0xFF94A3B8) : const Color(0xFF605F52);
-    final toolBg = isDark ? const Color(0xFF334155) : const Color(0x12053659);
     final sendIdleBg = isDark ? const Color(0xFF334155) : const Color(0x14053659);
 
     return Padding(
@@ -282,14 +281,20 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
                         decoration: BoxDecoration(
                           color: _attachedImages.isNotEmpty
                               ? (isDark ? const Color(0xFF1E3A8A) : const Color(0xFFE6F0FF))
-                              : toolBg,
+                              : cardBg,
                           borderRadius: BorderRadius.circular(9999.0),
+                          border: Border.all(
+                            color: _attachedImages.isNotEmpty
+                                ? (isDark ? const Color(0xFF3B82F6) : _astryxBlue)
+                                : restBorder,
+                            width: 1.0,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              LucideIcons.plus,
+                              LucideIcons.image,
                               size: 15.0,
                               color: _attachedImages.isNotEmpty
                                   ? (isDark ? const Color(0xFF93C5FD) : _astryxBlue)
