@@ -684,10 +684,11 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                           )
                                       : null,
                                   repliedSenderName: _currentConversation.user.name,
-                                  onLongPress: () {
+                                  onLongPressRect: (anchorRect) {
                                     ChatMessageActionsSheet.show(
                                       context: context,
                                       message: msg,
+                                      anchorRect: anchorRect,
                                       onReply: () => setState(() => _replyingTo = msg),
                                       onEdit: (updatedText) async {
                                         final original = msg;

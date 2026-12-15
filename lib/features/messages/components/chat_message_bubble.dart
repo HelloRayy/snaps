@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 import 'package:snapan_market/core/utils/mention_text_span_helper.dart';
@@ -16,6 +17,7 @@ class ChatMessageBubble extends StatelessWidget {
 
   final ChatMessageModel message;
   final VoidCallback? onLongPress;
+  final ValueChanged<Rect>? onLongPressRect;
   final ChatMessageModel? repliedMessage;
   final String? repliedSenderName;
   final double bottomSpacing;
@@ -24,10 +26,24 @@ class ChatMessageBubble extends StatelessWidget {
     super.key,
     required this.message,
     this.onLongPress,
+    this.onLongPressRect,
     this.repliedMessage,
     this.repliedSenderName,
     this.bottomSpacing = 8.0,
   });
+
+  void _triggerLongPress(BuildContext ctx) {
+    HapticFeedback.mediumImpact();
+    if (onLongPressRect != null) {
+      final box = ctx.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize) {
+        final offset = box.localToGlobal(Offset.zero);
+        onLongPressRect!(offset & box.size);
+        return;
+      }
+    }
+    onLongPress?.call();
+  }
 
   bool _isImageUrl(String text) {
     final clean = text.trim();
@@ -188,20 +204,22 @@ class ChatMessageBubble extends StatelessWidget {
         message.replyToText == null;
 
     if (isMediaOnly) {
-      return GestureDetector(
-        onLongPress: onLongPress,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomSpacing),
-          child: Align(
-            alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.76,
-              ),
-              child: ChatBubbleMediaGrid(
-                images: effectiveImages,
-                timestampOverlay: _buildOverlayTimestamp(message.isMe),
+      return Builder(
+        builder: (bubbleCtx) => GestureDetector(
+          onLongPress: () => _triggerLongPress(bubbleCtx),
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: bottomSpacing),
+            child: Align(
+              alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.76,
+                ),
+                child: ChatBubbleMediaGrid(
+                  images: effectiveImages,
+                  timestampOverlay: _buildOverlayTimestamp(message.isMe),
+                ),
               ),
             ),
           ),
@@ -225,14 +243,15 @@ class ChatMessageBubble extends StatelessWidget {
         ? const Color(0xFFDBEAFE)
         : (isDark ? AppColors.darkPrimaryLight : _astryxBlue);
 
-    return GestureDetector(
-      onLongPress: onLongPress,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomSpacing),
-        child: Align(
-          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomSpacing),
+      child: Align(
+        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: Builder(
+          builder: (bubbleCtx) => GestureDetector(
+            onLongPress: () => _triggerLongPress(bubbleCtx),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
             constraints: BoxConstraints(
               minWidth: 48.0,
               maxWidth: MediaQuery.of(context).size.width * 0.78,
@@ -304,6 +323,7 @@ class ChatMessageBubble extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
