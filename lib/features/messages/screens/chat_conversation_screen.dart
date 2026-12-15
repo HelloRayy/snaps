@@ -740,16 +740,19 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                             end: Alignment.bottomCenter,
                             colors: [
                               bgColor.withValues(alpha: 0.0),
-                              bgColor.withValues(alpha: 0.78),
+                              bgColor.withValues(alpha: 0.72),
+                              bgColor.withValues(alpha: 0.96),
                               bgColor,
                             ],
-                            stops: const [0.0, 0.55, 1.0],
+                            stops: const [0.0, 0.38, 0.72, 1.0],
                           ),
                         ),
                       ),
                     ),
                   ),
-                  ChatComposerBar(
+                  Padding(
+                    padding: const EdgeInsets.only(top: 26.0),
+                    child: ChatComposerBar(
                     initialText: null,
                     replyingTo: _replyingTo,
                     replyingToSenderName: _currentConversation.user.name,
@@ -760,6 +763,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       _scrollToBottom(50);
                       _scrollToBottom(250);
                     },
+                    ),
                   ),
                 ],
               ),

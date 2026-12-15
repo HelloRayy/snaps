@@ -215,18 +215,6 @@ class _ChatComposerBarState extends State<ChatComposerBar> {
             color: restBorder,
             width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark ? const Color(0x33000000) : const Color(0x14000000),
-              blurRadius: 2.0,
-              offset: const Offset(0, 1),
-            ),
-            BoxShadow(
-              color: isDark ? const Color(0x3D000000) : const Color(0x14000000),
-              blurRadius: 12.0,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
