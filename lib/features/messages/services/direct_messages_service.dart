@@ -338,9 +338,24 @@ class DirectMessagesService extends ChangeNotifier {
         );
       }
       if (tempIdx != -1) {
-        msgs[tempIdx] = msg;
-      } else if (!msgs.any((m) => m.id == msg.id)) {
-        msgs.add(msg);
+        final old = msgs[tempIdx];
+        msgs[tempIdx] = msg.copyWith(
+          replyToMessageId: msg.replyToMessageId ?? old.replyToMessageId,
+          replyToText: msg.replyToText ?? old.replyToText,
+          replyToSenderName: msg.replyToSenderName ?? old.replyToSenderName,
+        );
+      } else {
+        final existingIdx = msgs.indexWhere((m) => m.id == msg.id);
+        if (existingIdx != -1) {
+          final old = msgs[existingIdx];
+          msgs[existingIdx] = old.copyWith(
+            replyToMessageId: msg.replyToMessageId ?? old.replyToMessageId,
+            replyToText: msg.replyToText ?? old.replyToText,
+            replyToSenderName: msg.replyToSenderName ?? old.replyToSenderName,
+          );
+        } else {
+          msgs.add(msg);
+        }
       }
     } else if (!msgs.any((m) => m.id == msg.id)) {
       msgs.add(msg);
