@@ -38,20 +38,11 @@ class HomeFeedTabSwitch extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = AppColors.adaptiveSurface(context);
-    final borderColor = AppColors.adaptiveDivider(context);
     final indicatorColor = AppColors.adaptiveText(context);
 
     return Container(
       height: 47.0,
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(
-          bottom: BorderSide(
-            color: borderColor,
-            width: 1.0,
-          ),
-        ),
-      ),
+      color: bgColor,
       child: Stack(
         children: [
           // Polished Spring Sliding Indicator Bar (2.5px height)

@@ -45,12 +45,7 @@ class SearchBarHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.adaptiveCanvas(context),
-        border: Border(
-          bottom: BorderSide(color: AppColors.adaptiveBorder(context), width: 0.5),
-        ),
-      ),
+      color: AppColors.adaptiveCanvas(context),
       child: SafeArea(
         bottom: false,
         child: Column(

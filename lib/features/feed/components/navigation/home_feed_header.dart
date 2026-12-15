@@ -32,18 +32,9 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
     final Color bgColor = AppColors.adaptiveSurface(context);
     final Color iconColor = effectiveDark ? AppColors.darkTextPrimary : const Color(0xFF1A1A1A);
     final Color textColor = effectiveDark ? AppColors.darkTextPrimary : const Color(0xFF111827);
-    final Color borderColor = AppColors.adaptiveDivider(context);
 
     return Container(
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(
-          bottom: BorderSide(
-            color: borderColor,
-            width: 0.8,
-          ),
-        ),
-      ),
+      color: bgColor,
       child: SafeArea(
         bottom: false,
         child: Container(

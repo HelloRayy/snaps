@@ -156,15 +156,7 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
     final content = Column(
       children: [
         Container(
-          decoration: BoxDecoration(
-            color: AppColors.adaptiveCanvas(context),
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.adaptiveBorder(context),
-                width: 0.8,
-              ),
-            ),
-          ),
+          color: AppColors.adaptiveCanvas(context),
           child: Column(
             children: [
               if (widget.showAppBar)
