@@ -432,11 +432,11 @@ class _CommentInputBarState extends State<CommentInputBar> {
                   height: 42.0,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9),
+                    color: _attachedImages.isNotEmpty
+                        ? (isDark ? AppColors.darkSurfaceElevated : AppColors.primaryPastel)
+                        : (isDark ? AppColors.darkSurface : AppColors.white),
                     border: Border.all(
-                      color: _attachedImages.isNotEmpty
-                          ? AppColors.primary
-                          : (isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0)),
+                      color: isDark ? AppColors.darkBorder : AppColors.border,
                       width: 1.0,
                     ),
                   ),
@@ -496,15 +496,6 @@ class _CommentInputBarState extends State<CommentInputBar> {
                       color: isDark ? AppColors.darkBorder : AppColors.border,
                       width: 1.0,
                     ),
-                    boxShadow: isDark
-                        ? null
-                        : [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
