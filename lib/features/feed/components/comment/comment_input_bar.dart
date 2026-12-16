@@ -564,14 +564,18 @@ class _CommentInputBarState extends State<CommentInputBar> {
                           ),
                         )
                       else
-                        SizedBox(
+                        Container(
                           width: 36.0,
                           height: 36.0,
+                          decoration: BoxDecoration(
+                            color: isDark ? AppColors.darkSurfaceElevated : AppColors.separator,
+                            shape: BoxShape.circle,
+                          ),
                           child: Center(
                             child: Icon(
-                              LucideIcons.smile,
-                              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8),
-                              size: 22.0,
+                              LucideIcons.arrowUp,
+                              color: isDark ? AppColors.darkTextMuted : AppColors.muted,
+                              size: 19.0,
                             ),
                           ),
                         ),
