@@ -498,7 +498,7 @@ class _CommentInputBarState extends State<CommentInputBar> {
                     ),
                   ),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       // Text Input
                       Expanded(
