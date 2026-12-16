@@ -221,13 +221,16 @@ class PostCardHeader extends StatelessWidget {
                             cleanUsername.isNotEmpty &&
                             (displayAuthor.length + cleanUsername.length) <= 20) ...[
                           const SizedBox(width: 5.0),
-                          Text(
-                            '@$cleanUsername',
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w400,
-                              color: mutedTextColor,
+                          Flexible(
+                            child: Text(
+                              '@$cleanUsername',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w400,
+                                color: mutedTextColor,
+                              ),
                             ),
                           ),
                         ],
