@@ -792,7 +792,23 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                             key: const ValueKey('scroll_bottom_pill'),
                             padding: const EdgeInsets.only(bottom: 8.0),
                             child: GestureDetector(
-                              onTap: () => _scrollToBottom(),
+                              onTap: () {
+                                if (!_scrollController.hasClients) return;
+                                final target = _scrollController.position.maxScrollExtent;
+                                _scrollController
+                                    .animateTo(
+                                      target,
+                                      duration: const Duration(milliseconds: 220),
+                                      curve: Curves.easeOutCubic,
+                                    )
+                                    .then((_) {
+                                  if (!mounted || !_scrollController.hasClients) return;
+                                  _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+                                  if (_showScrollToBottom) {
+                                    setState(() => _showScrollToBottom = false);
+                                  }
+                                });
+                              },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
                                 decoration: BoxDecoration(
