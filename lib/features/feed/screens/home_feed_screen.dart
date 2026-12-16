@@ -278,9 +278,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onLogout: widget.onLogout,
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      appBar: (_currentNavTab == HomeNavTab.messages ||
-              _currentNavTab == HomeNavTab.activity ||
-              _currentNavTab == HomeNavTab.profile)
+      appBar: (_currentNavTab == HomeNavTab.messages || _currentNavTab == HomeNavTab.activity)
           ? null
           : HomeFeedHeader(
         isDark: isDark,
@@ -294,7 +292,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
           AppAnimations.lightImpact();
           _scaffoldKey.currentState?.openDrawer();
         },
-        onBackTap: _currentNavTab != HomeNavTab.home ? () => setState(() => _currentNavTab = HomeNavTab.home) : null,
+        onBackTap: (_currentNavTab != HomeNavTab.home && _currentNavTab != HomeNavTab.profile)
+            ? () => setState(() => _currentNavTab = HomeNavTab.home)
+            : null,
         onTitleTap: () => _currentNavTab == HomeNavTab.home ? _scrollToTop() : null,
         onSearchTap: () => Navigator.push(context, AppSlidePageRoute(builder: (_) => SearchScreen(onBack: () => Navigator.pop(context)))),
       ),
@@ -348,7 +348,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
             activityTab: const ActivityScreen(showAppBar: true),
             profileTab: ProfileScreen(
               key: _profileKey,
-              showAppBar: true,
+              showAppBar: false,
               onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
               onLogout: widget.onLogout,
             ),
