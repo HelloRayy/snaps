@@ -278,7 +278,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onLogout: widget.onLogout,
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      appBar: (_currentNavTab == HomeNavTab.messages || _currentNavTab == HomeNavTab.activity)
+      appBar: (_currentNavTab == HomeNavTab.messages ||
+              _currentNavTab == HomeNavTab.activity ||
+              _currentNavTab == HomeNavTab.profile)
           ? null
           : HomeFeedHeader(
         isDark: isDark,
@@ -346,7 +348,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
             activityTab: const ActivityScreen(showAppBar: true),
             profileTab: ProfileScreen(
               key: _profileKey,
-              showAppBar: false,
+              showAppBar: true,
               onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
               onLogout: widget.onLogout,
             ),

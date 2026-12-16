@@ -11,7 +11,6 @@ import 'package:snapan_market/core/navigation/app_slide_page_route.dart';
 import 'package:snapan_market/core/services/follow_service.dart';
 import 'package:snapan_market/core/services/supabase_service.dart';
 import 'package:snapan_market/features/auth/screens/auth_screen.dart';
-import 'package:snapan_market/features/feed/components/navigation/home_feed_header.dart';
 import 'package:snapan_market/features/feed/components/lightbox/media_lightbox_dialog.dart';
 import 'package:snapan_market/features/feed/models/market_post_model.dart';
 import 'package:snapan_market/features/feed/screens/post_detail_screen.dart';
@@ -25,6 +24,7 @@ import 'package:snapan_market/features/profile/components/profile_info_header.da
 import 'package:snapan_market/features/profile/components/profile_media_grid.dart';
 import 'package:snapan_market/features/profile/components/profile_search_bar.dart';
 import 'package:snapan_market/features/profile/components/profile_tab_bar.dart';
+import 'package:snapan_market/features/profile/components/profile_top_header.dart';
 import 'package:snapan_market/features/profile/controllers/profile_controller.dart';
 import 'package:snapan_market/features/profile/models/profile_user_model.dart';
 import 'package:snapan_market/features/profile/screens/edit_profile_screen.dart';
@@ -451,18 +451,24 @@ class ProfileScreenState extends State<ProfileScreen> {
     if (widget.showAppBar) {
       return Scaffold(
         backgroundColor: AppColors.adaptiveCanvas(context),
-        appBar: HomeFeedHeader(
-          onBackTap: widget.onBack,
-          onMenuTap: widget.onOpenMenu,
-          onTitleTap: () {
-            if (_scrollController.hasClients) _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
-          },
-          onSearchTap: () => setState(() {
-            _showSearch = !_showSearch;
-            if (!_showSearch) _searchQuery = '';
-          }),
+        body: Column(
+          children: [
+            ProfileTopHeader(
+              title: _isOwnProfile
+                  ? 'Profil'
+                  : (_controller.user?.displayName.isNotEmpty == true
+                      ? _controller.user!.displayName
+                      : 'Profil'),
+              onBack: widget.onBack,
+              onOpenMenu: widget.onOpenMenu,
+              onSearchTap: () => setState(() {
+                _showSearch = !_showSearch;
+                if (!_showSearch) _searchQuery = '';
+              }),
+            ),
+            Expanded(child: body),
+          ],
         ),
-        body: body,
       );
     }
     return body;
