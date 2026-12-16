@@ -114,13 +114,7 @@ class HomeBottomNavBar extends StatelessWidget {
                 color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
                 width: 1.0,
               ),
-              boxShadow: isDark
-                  ? [
-                      const BoxShadow(
-                        color: Color(0x59000000),
-                        blurRadius: 24.0,
-                        offset: Offset(0, 8),
-                      ),
+            ),
                     ]
                   : const [
                       BoxShadow(
