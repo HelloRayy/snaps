@@ -38,20 +38,6 @@ class ChatOptionsPopover {
                     color: surface,
                     borderRadius: BorderRadius.circular(16.0),
                     border: Border.all(color: border, width: 1.0),
-                    boxShadow: isDark
-                        ? null
-                        : const [
-                            BoxShadow(
-                              color: Color(0x14000000),
-                              blurRadius: 2.0,
-                              offset: Offset(0, 1),
-                            ),
-                            BoxShadow(
-                              color: Color(0x14000000),
-                              blurRadius: 12.0,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

@@ -231,14 +231,12 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                                 child: TextField(
                                   controller: _searchController,
                                   style: TextStyle(
-                                    fontFamily: 'SFPro',
                                     fontSize: 13.5,
                                     color: isDark ? Colors.white : const Color(0xFF0F172A),
                                   ),
                                   decoration: InputDecoration(
                                     hintText: 'Cari obrolan atau produk...',
                                     hintStyle: TextStyle(
-                                      fontFamily: 'SFPro',
                                       fontSize: 13.5,
                                       color: searchIconColor,
                                     ),
@@ -283,14 +281,12 @@ class _DirectMessagesScreenState extends State<DirectMessagesScreen> {
                           child: TextField(
                             controller: _searchController,
                             style: TextStyle(
-                              fontFamily: 'SFPro',
                               fontSize: 13.5,
                               color: searchTextColor,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Cari pesan...',
                               hintStyle: TextStyle(
-                                fontFamily: 'SFPro',
                                 fontSize: 13.5,
                                 color: searchHintColor,
                               ),

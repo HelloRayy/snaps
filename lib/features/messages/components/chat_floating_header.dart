@@ -96,15 +96,10 @@ class ChatFloatingHeader extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: surface,
                             borderRadius: BorderRadius.circular(9999.0),
-                            boxShadow: isDark
-                                ? null
-                                : const [
-                                    BoxShadow(
-                                      color: Color(0x0A000000),
-                                      blurRadius: 4.0,
-                                      offset: Offset(0, 1),
-                                    ),
-                                  ],
+                            border: Border.all(
+                              color: isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4),
+                              width: 1.0,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,

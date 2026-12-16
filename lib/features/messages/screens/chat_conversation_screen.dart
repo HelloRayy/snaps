@@ -516,7 +516,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                 const Icon(
                   CupertinoIcons.checkmark_seal_fill,
                   size: 15.0,
-                  color: Color(0xFF008BFF),
+                  color: Color(0xFF225BFF),
                 ),
               ],
               if (user.mascotFlair != null) ...[

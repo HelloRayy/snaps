@@ -96,7 +96,6 @@ class ChatAppBarTitle extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'SF Pro',
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF0F172A),
@@ -128,7 +127,6 @@ class ChatAppBarTitle extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'SF Pro',
                     fontSize: 11.5,
                     color: user.isOnline
                         ? const Color(0xFF31A24C)
