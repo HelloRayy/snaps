@@ -616,7 +616,6 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                           14.0,
                         ),
                         children: [
-                          _buildChatHeader(isDark),
                           if (_currentConversation.productContext != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12.0),
@@ -649,7 +648,6 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                         (_replyingTo != null ? 196.0 : 144.0) + bottomInset,
                       ),
                       children: [
-                        _buildChatHeader(isDark),
                         for (int i = 0; i < _messages.length; i++) ...[
                           Builder(
                             builder: (context) {
