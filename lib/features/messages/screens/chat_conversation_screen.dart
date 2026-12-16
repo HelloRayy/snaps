@@ -15,7 +15,7 @@ import 'package:snapan_market/features/map/screens/campus_map_screen.dart';
 import 'package:snapan_market/features/messages/components/chat_composer_bar.dart';
 import 'package:snapan_market/features/messages/components/chat_message_actions_sheet.dart';
 import 'package:snapan_market/features/messages/components/chat_message_bubble.dart';
-import 'package:snapan_market/features/messages/components/chat_options_sheet.dart';
+import 'package:snapan_market/features/messages/components/chat_options_popover.dart';
 import 'package:snapan_market/features/messages/components/chat_product_card.dart';
 import 'package:snapan_market/features/messages/components/swipe_to_reply_wrapper.dart';
 import 'package:snapan_market/features/messages/models/chat_message_model.dart';
@@ -786,7 +786,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                 onBack: () => Navigator.of(context).pop(),
                 onTapProfile: _handleViewProfile,
                 onTapMore: () {
-                  ChatOptionsSheet.show(
+                  ChatOptionsPopover.show(
                     context: context,
                     onViewProfile: _handleViewProfile,
                     onReportUser: _handleReportUser,
