@@ -333,34 +333,6 @@ class ChatMessageBubble extends StatelessWidget {
                                 ),
                               )
                             : const SizedBox.shrink()),
-                                    ),
-                                  ),
-                                ),
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 1.5),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      message.isEdited
-                                          ? 'Diedit · ${message.timestamp}'
-                                          : message.timestamp,
-                                      style: TextStyle(
-                                        fontSize: 11.0,
-                                        color: metaColor,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                    if (isMe) ...[
-                                      const SizedBox(width: 4.0),
-                                      _buildStatusIcon(message.status),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
                   ),
                 if (showTextBubble || hasImages) ...[
                   const SizedBox(height: 4.0),
