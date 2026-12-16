@@ -818,15 +818,6 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                                     color: isDark ? AppColors.darkBorder : AppColors.border,
                                     width: 1.0,
                                   ),
-                                  boxShadow: isDark
-                                      ? null
-                                      : const [
-                                          BoxShadow(
-                                            color: Color(0x0D000000),
-                                            blurRadius: 8.0,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
