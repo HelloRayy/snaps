@@ -585,7 +585,24 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
         child: Stack(
           children: [
             Positioned.fill(
-              child: AnimatedSwitcher(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) {
+                  final topEnd = ((topInset + 64.0) / bounds.height).clamp(0.05, 0.30);
+                  final bottomStart = (1.0 - ((56.0 + bottomInset) / bounds.height)).clamp(0.75, 0.96);
+                  return LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: const [
+                      Colors.transparent,
+                      Colors.black,
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, topEnd, bottomStart, 1.0],
+                  ).createShader(bounds);
+                },
+                child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 switchInCurve: Curves.easeOut,
                 child: _isLoadingMessages && _messages.isEmpty
@@ -739,38 +756,14 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                         ],
                       ],
                       ),
+                ),
               ),
             ),
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 64.0 + bottomInset,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              bgColor.withValues(alpha: 0.0),
-                              bgColor.withValues(alpha: 0.85),
-                              bgColor,
-                            ],
-                            stops: const [0.0, 0.55, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  ChatComposerBar(
+              child: ChatComposerBar(
                     initialText: null,
                     replyingTo: _replyingTo,
                     replyingToSenderName: _currentConversation.user.name,
@@ -782,8 +775,6 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       _scrollToBottom(250);
                     },
                   ),
-                ],
-              ),
             ),
             Positioned(
               top: 0,
