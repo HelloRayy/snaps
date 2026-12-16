@@ -32,11 +32,11 @@ class DirectMessagesFilterTabs extends StatelessWidget {
     ];
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = isDark ? Colors.white : const Color(0xFF0F172A);
-    final activeText = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final inactiveBg = isDark ? AppColors.darkSurface : Colors.transparent;
-    final inactiveBorder = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
-    final inactiveText = isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B);
+    final activeBg = isDark ? Colors.white : const Color(0xFF15110C);
+    final activeText = isDark ? const Color(0xFF15110C) : Colors.white;
+    final inactiveBg = isDark ? AppColors.darkSurface : Colors.white;
+    final inactiveBorder = isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4);
+    final inactiveText = isDark ? AppColors.darkTextSecondary : const Color(0xFF605F52);
 
     return SizedBox(
       height: 40.0,
@@ -62,7 +62,7 @@ class DirectMessagesFilterTabs extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               decoration: BoxDecoration(
                 color: isActive ? activeBg : inactiveBg,
-                borderRadius: BorderRadius.circular(18.0),
+                borderRadius: BorderRadius.circular(9999.0),
                 border: Border.all(
                   color: isActive ? activeBg : inactiveBorder,
                   width: 1.0,
@@ -75,8 +75,7 @@ class DirectMessagesFilterTabs extends StatelessWidget {
                   Text(
                     tab.label,
                     style: TextStyle(
-                      fontFamily: 'SF Pro',
-                      fontSize: 14.0,
+                      fontSize: 13.5,
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                       color: isActive ? activeText : inactiveText,
                       letterSpacing: -0.2,
@@ -93,13 +92,12 @@ class DirectMessagesFilterTabs extends StatelessWidget {
                       padding: tab.count! > 9 ? const EdgeInsets.symmetric(horizontal: 4.0) : EdgeInsets.zero,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF008BFF),
-                        borderRadius: BorderRadius.circular(9.0),
+                        color: const Color(0xFF225BFF),
+                        borderRadius: BorderRadius.circular(9999.0),
                       ),
                       child: Text(
                         tab.count! > 99 ? '99+' : tab.count.toString(),
                         style: const TextStyle(
-                          fontFamily: 'SF Pro',
                           color: Colors.white,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,

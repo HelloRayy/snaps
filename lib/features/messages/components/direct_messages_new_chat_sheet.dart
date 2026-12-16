@@ -51,6 +51,12 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inkColor = isDark ? const Color(0xFFF8FAFC) : const Color(0xFF15110C);
+    final mutedColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF605F52);
+    final borderColor = isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4);
+    final fieldBg = isDark ? AppColors.darkSurface : const Color(0xFFF8F4ED);
+
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
@@ -62,26 +68,26 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
               width: 36.0,
               height: 4.0,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(2.0),
+                color: borderColor,
+                borderRadius: BorderRadius.circular(9999.0),
               ),
             ),
             const SizedBox(height: 12.0),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Kirim Pesan Baru',
                   style: TextStyle(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: inkColor,
                     letterSpacing: -0.3,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(CupertinoIcons.xmark, size: 20.0, color: Color(0xFF94A3B8)),
+                  child: Icon(CupertinoIcons.xmark, size: 20.0, color: mutedColor),
                 ),
               ],
             ),
@@ -89,31 +95,30 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
             Container(
               height: 42.0,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: fieldBg,
                 borderRadius: BorderRadius.circular(12.0),
+                border: Border.all(color: borderColor, width: 1.0),
               ),
               child: Row(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10.0),
-                    child: Icon(CupertinoIcons.search, size: 18.0, color: Color(0xFF94A3B8)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: Icon(CupertinoIcons.search, size: 18.0, color: mutedColor),
                   ),
                   Expanded(
                     child: TextField(
                       controller: _controller,
                       autofocus: true,
                       onChanged: _search,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
+                      style: TextStyle(
                         fontSize: 14.0,
-                        color: Color(0xFF0F172A),
+                        color: inkColor,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Cari nama atau username siswa SMKN 8...',
                         hintStyle: TextStyle(
-                          fontFamily: 'SFPro',
                           fontSize: 13.5,
-                          color: Color(0xFF94A3B8),
+                          color: mutedColor,
                         ),
                         border: InputBorder.none,
                         isDense: true,
@@ -126,9 +131,9 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
                         _controller.clear();
                         _search('');
                       },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.0),
-                        child: Icon(CupertinoIcons.clear_thick_circled, size: 16.0, color: Color(0xFF94A3B8)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                        child: Icon(CupertinoIcons.clear_thick_circled, size: 16.0, color: mutedColor),
                       ),
                     ),
                 ],
@@ -140,7 +145,7 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
                   ? const Center(
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: AppColors.primary,
+                        color: Color(0xFF225BFF),
                       ),
                     )
                   : _results.isEmpty
@@ -150,14 +155,14 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
                                 ? 'Ketik nama siswa atau penjual untuk memulai percakapan.'
                                 : 'Tidak ditemukan profil siswa dengan nama tersebut.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13.0, color: Color(0xFF94A3B8)),
+                            style: TextStyle(fontSize: 13.0, color: mutedColor),
                           ),
                         )
                       : ListView.separated(
                           itemCount: _results.length,
-                          separatorBuilder: (context, index) => const Divider(
+                          separatorBuilder: (context, index) => Divider(
                             height: 1.0,
-                            color: Color(0xFFF1F5F9),
+                            color: borderColor,
                           ),
                           itemBuilder: (context, index) {
                             final user = _results[index];
@@ -180,17 +185,17 @@ class _DirectMessagesNewChatSheetState extends State<DirectMessagesNewChatSheet>
                               ),
                               title: Text(
                                 name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 14.5,
-                                  color: Color(0xFF0F172A),
+                                  color: inkColor,
                                 ),
                               ),
                               subtitle: Text(
                                 '@$username · $classGroup',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.0,
-                                  color: Color(0xFF64748B),
+                                  color: mutedColor,
                                 ),
                               ),
                               onTap: () => widget.onUserSelected(user),

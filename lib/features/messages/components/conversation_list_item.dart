@@ -32,7 +32,7 @@ class ConversationListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasUnread = conversation.unreadCount > 0;
     final secondaryInk = AppColors.adaptiveMuted(context);
-    const azurePrimary = Color(0xFF008BFF); // pen.dev Accent #008BFF
+    const azurePrimary = Color(0xFF225BFF);
     final titleColor = AppColors.adaptiveText(context);
 
     return Material(
@@ -193,7 +193,6 @@ class ConversationListItem extends StatelessWidget {
                   Text(
                     conversation.timestamp,
                     style: TextStyle(
-                      fontFamily: 'SF Pro',
                       fontSize: 12.0,
                       fontWeight: hasUnread ? FontWeight.w500 : FontWeight.w400,
                       color: hasUnread ? azurePrimary : secondaryInk,

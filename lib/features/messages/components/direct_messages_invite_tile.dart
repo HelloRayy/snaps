@@ -24,16 +24,24 @@ class DirectMessagesInviteTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Row(
             children: [
-              const Padding(
-                padding: EdgeInsets.only(right: 12.0),
-                child: SizedBox(
+              Padding(
+                padding: const EdgeInsets.only(right: 12.0),
+                child: Container(
                   width: 48.0,
                   height: 48.0,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF1E3A8A)
+                        : const Color(0xFFE6F0FF),
+                    shape: BoxShape.circle,
+                  ),
                   child: Center(
                     child: Icon(
                       CupertinoIcons.person_badge_plus,
-                      color: Color(0xFF008BFF),
-                      size: 24.0,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF93C5FD)
+                          : const Color(0xFF225BFF),
+                      size: 22.0,
                     ),
                   ),
                 ),

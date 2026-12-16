@@ -63,15 +63,12 @@ class ChatProductCard extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxCardWidth),
       margin: const EdgeInsets.only(bottom: 6.0),
       decoration: BoxDecoration(
-        color: AppColors.adaptiveSurfaceElevated(context),
-        borderRadius: _getBorderRadius(),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 6.0,
-            offset: Offset(0, 1),
-          ),
-        ],
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        borderRadius: BorderRadius.circular(20.0),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4),
+          width: 1.0,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -88,7 +85,7 @@ class ChatProductCard extends StatelessWidget {
                     Icon(
                       CupertinoIcons.bag_fill,
                       size: 11.0,
-                      color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D64EC),
+                      color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF225BFF),
                     ),
                     const SizedBox(width: 4.0),
                     Text(
@@ -96,7 +93,7 @@ class ChatProductCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.0,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D64EC),
+                        color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF225BFF),
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -113,11 +110,11 @@ class ChatProductCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(10.0),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : const Color(0xFFF8FAFC),
+                  color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF8F4ED),
                   borderRadius: BorderRadius.circular(12.0),
                   border: Border.all(
-                    color: AppColors.adaptiveBorder(context),
-                    width: 0.8,
+                    color: isDark ? AppColors.darkBorder : const Color(0xFFE5E3D4),
+                    width: 1.0,
                   ),
                 ),
                 child: Row(
@@ -178,12 +175,12 @@ class ChatProductCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 3.0),
-                          const Text(
+                          Text(
                             "Terverifikasi",
                             style: TextStyle(
                               fontSize: 12.0,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF1D64EC),
+                              color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF225BFF),
                             ),
                           ),
                         ],
@@ -236,22 +233,18 @@ class ChatProductCard extends StatelessWidget {
               },
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                padding: const EdgeInsets.symmetric(vertical: 9.0),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
-                  borderRadius: BorderRadius.circular(12.0),
-                  border: Border.all(
-                    color: AppColors.adaptiveBorder(context),
-                    width: 1.0,
-                  ),
+                  color: isDark ? AppColors.darkSurfaceElevated : const Color(0x12053659),
+                  borderRadius: BorderRadius.circular(9999.0),
                 ),
                 child: Text(
                   "Saya bertanya produk ini",
                   style: TextStyle(
                     fontSize: 13.0,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.adaptiveText(context),
+                    color: isDark ? const Color(0xFFF8FAFC) : const Color(0xFF15110C),
                     letterSpacing: -0.1,
                   ),
                 ),
