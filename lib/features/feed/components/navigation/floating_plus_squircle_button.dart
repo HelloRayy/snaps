@@ -55,13 +55,6 @@ class _FloatingPlusSquircleButtonState extends State<FloatingPlusSquircleButton>
                   primaryBase,
                 ],
               ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x333D38F5), // Soft indigo brand glow
-                  blurRadius: 10.0,
-                  offset: Offset(0, 3),
-                ),
-              ],
             ),
             child: const Center(
               child: Icon(
