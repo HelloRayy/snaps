@@ -449,6 +449,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     }
 
     if (widget.showAppBar) {
+      final otherName = _controller.user?.displayName;
       return Scaffold(
         backgroundColor: AppColors.adaptiveCanvas(context),
         body: Column(
@@ -456,9 +457,7 @@ class ProfileScreenState extends State<ProfileScreen> {
             ProfileTopHeader(
               title: _isOwnProfile
                   ? 'Profil'
-                  : (_controller.user?.displayName.isNotEmpty == true
-                      ? _controller.user!.displayName
-                      : 'Profil'),
+                  : ((otherName != null && otherName.isNotEmpty) ? otherName : 'Profil'),
               onBack: widget.onBack,
               onOpenMenu: widget.onOpenMenu,
               onSearchTap: () => setState(() {
