@@ -49,6 +49,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   late List<ChatMessageModel> _messages;
   bool _hasSentProductCard = false;
   final ScrollController _scrollController = ScrollController();
+  bool _showScrollToBottom = false;
   RealtimeChannel? _messagesSubscription;
   bool _isLoadingProduct = false;
   bool _isLoadingMessages = true;
@@ -57,6 +58,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScrollChanged);
     _currentConversation = widget.conversation;
     _activeConvId = widget.conversation.id;
     DirectMessagesService.instance.activeConversationId = _activeConvId;
@@ -246,6 +248,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
     }
     DirectMessagesService.instance.removeListener(_onServiceChanged);
     _messagesSubscription?.unsubscribe();
+    _scrollController.removeListener(_onScrollChanged);
     _scrollController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -256,6 +259,15 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
   void didChangeMetrics() {
     super.didChangeMetrics();
     _scrollToBottom(150);
+  }
+
+  void _onScrollChanged() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final farFromBottom = (pos.maxScrollExtent - pos.pixels) > 160.0;
+    if (farFromBottom != _showScrollToBottom) {
+      setState(() => _showScrollToBottom = farFromBottom);
+    }
   }
 
   void _scrollToBottom([int delayMs = 0, bool immediate = false]) {
@@ -761,7 +773,70 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
               left: 0,
               right: 0,
               bottom: 0,
-              child: ChatComposerBar(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 175),
+                    switchInCurve: const Cubic(0.24, 1.0, 0.4, 1.0),
+                    switchOutCurve: Curves.easeOut,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.92, end: 1.0).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: _showScrollToBottom
+                        ? Padding(
+                            key: const ValueKey('scroll_bottom_pill'),
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: GestureDetector(
+                              onTap: () => _scrollToBottom(),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
+                                decoration: BoxDecoration(
+                                  color: isDark ? AppColors.darkSurface : AppColors.white,
+                                  borderRadius: BorderRadius.circular(9999.0),
+                                  border: Border.all(
+                                    color: isDark ? AppColors.darkBorder : AppColors.border,
+                                    width: 1.0,
+                                  ),
+                                  boxShadow: isDark
+                                      ? null
+                                      : const [
+                                          BoxShadow(
+                                            color: Color(0x0D000000),
+                                            blurRadius: 8.0,
+                                            offset: Offset(0, 2),
+                                          ),
+                                        ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.chevron_down,
+                                      size: 14.0,
+                                      color: isDark ? AppColors.darkTextPrimary : AppColors.ink,
+                                    ),
+                                    const SizedBox(width: 6.0),
+                                    Text(
+                                      'Pesan terbaru',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark ? AppColors.darkTextPrimary : AppColors.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  ChatComposerBar(
                     initialText: null,
                     replyingTo: _replyingTo,
                     replyingToSenderName: _currentConversation.user.name,
@@ -773,6 +848,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                       _scrollToBottom(250);
                     },
                   ),
+                ],
+              ),
             ),
             Positioned(
               top: 0,
