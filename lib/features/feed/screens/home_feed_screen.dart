@@ -300,7 +300,18 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onNotification: _handleScrollNotification,
         child: Stack(
         children: [
-          HomeNavTabSwitcher(
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) {
+              final topEnd = (20.0 / bounds.height).clamp(0.01, 0.08);
+              return LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: const [Colors.transparent, Colors.black],
+                stops: [0.0, topEnd],
+              ).createShader(bounds);
+            },
+            child: HomeNavTabSwitcher(
             currentNavTab: _currentNavTab,
             feedTab: HomeFeedScrollableList(
               onPostUpdated: _feedController.updatePost,
@@ -350,6 +361,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
               onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
               onLogout: widget.onLogout,
             ),
+          ),
           ),
           if (_currentNavTab == HomeNavTab.home && _feedController.pendingNewPostsCount > 0)
             Positioned(
