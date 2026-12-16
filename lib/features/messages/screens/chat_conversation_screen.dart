@@ -794,39 +794,26 @@ class _ChatConversationScreenState extends State<ChatConversationScreen>
                             child: GestureDetector(
                               onTap: () => _scrollToBottom(),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 11.0, vertical: 5.0),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkSurface : AppColors.white,
+                                  color: AppColors.primary,
                                   borderRadius: BorderRadius.circular(9999.0),
-                                  border: Border.all(
-                                    color: isDark ? AppColors.darkBorder : AppColors.border,
-                                    width: 1.0,
-                                  ),
-                                  boxShadow: isDark
-                                      ? null
-                                      : const [
-                                          BoxShadow(
-                                            color: Color(0x0D000000),
-                                            blurRadius: 8.0,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
                                 ),
-                                child: Row(
+                                child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
                                       CupertinoIcons.chevron_down,
-                                      size: 14.0,
-                                      color: isDark ? AppColors.darkTextPrimary : AppColors.ink,
+                                      size: 12.5,
+                                      color: Colors.white,
                                     ),
-                                    const SizedBox(width: 6.0),
+                                    SizedBox(width: 4.0),
                                     Text(
-                                      'Pesan terbaru',
+                                      'Ke bawah',
                                       style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark ? AppColors.darkTextPrimary : AppColors.ink,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
                                       ),
                                     ),
                                   ],
