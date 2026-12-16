@@ -313,51 +313,26 @@ class ChatMessageBubble extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                const SizedBox(height: 4.0),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        message.isEdited
-                                            ? 'Diedit · ${message.timestamp}'
-                                            : message.timestamp,
-                                        style: TextStyle(
-                                          fontSize: 11.0,
-                                          color: metaColor,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      if (isMe) ...[
-                                        const SizedBox(width: 4.0),
-                                        _buildStatusIcon(message.status),
-                                      ],
-                                    ],
-                                  ),
-                                ),
+
                               ],
                             ),
                           )
-                        : Wrap(
-                            alignment: WrapAlignment.end,
-                            crossAxisAlignment: WrapCrossAlignment.end,
-                            spacing: 8.0,
-                            runSpacing: 2.0,
-                            children: [
-                              if (showText)
-                                Text.rich(
-                                  TextSpan(
-                                    children: MentionTextSpanHelper.buildSpans(
-                                      context: context,
-                                      text: message.text,
-                                      accentColor: mentionColor,
-                                      defaultStyle: TextStyle(
-                                        fontSize: 14.5,
-                                        color: textColor,
-                                        height: 1.38,
-                                      ),
+                        : (showText
+                            ? Text.rich(
+                                TextSpan(
+                                  children: MentionTextSpanHelper.buildSpans(
+                                    context: context,
+                                    text: message.text,
+                                    accentColor: mentionColor,
+                                    defaultStyle: TextStyle(
+                                      fontSize: 14.5,
+                                      color: textColor,
+                                      height: 1.38,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink()),
                                     ),
                                   ),
                                 ),
@@ -387,6 +362,37 @@ class ChatMessageBubble extends StatelessWidget {
                             ],
                           ),
                   ),
+                if (showTextBubble || hasImages) ...[
+                  const SizedBox(height: 4.0),
+                  Padding(
+                    padding: EdgeInsets.only(left: isMe ? 0 : 4.0, right: isMe ? 4.0 : 0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isMe) ...[
+                          _buildStatusIcon(message.status),
+                          const SizedBox(width: 4.0),
+                          Text(
+                            '${message.status == MessageStatus.read ? "Dibaca" : (message.status == MessageStatus.sending ? "Mengirim" : "Terkirim")} · ${message.isEdited ? "Diedit ${message.timestamp}" : message.timestamp}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: isDark ? AppColors.darkTextMuted : _astryxSoftInk,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ] else
+                          Text(
+                            message.isEdited ? 'Diedit · ${message.timestamp}' : message.timestamp,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: isDark ? AppColors.darkTextMuted : _astryxSoftInk,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
