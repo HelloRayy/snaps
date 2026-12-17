@@ -23,6 +23,11 @@ class _PostBuyNowButtonState extends State<PostBuyNowButton> {
 
   @override
   Widget build(BuildContext context) {
+    // Marketplace cutoff: hide buy button in social-only mode
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildLegacy(BuildContext context) {
     if (widget.isSoldOut) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.5),

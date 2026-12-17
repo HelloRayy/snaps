@@ -15,6 +15,11 @@ class CreatePostSellingToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Marketplace cutoff: hide selling toggle in social-only mode
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildLegacy(BuildContext context) {
     return GestureDetector(
       onTap: () {
         onToggle(!isProductMode);

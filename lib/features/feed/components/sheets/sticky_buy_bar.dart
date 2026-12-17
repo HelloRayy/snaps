@@ -28,6 +28,11 @@ class StickyBuyBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Marketplace cutoff: hide sticky buy bar in social-only mode
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildLegacy(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
