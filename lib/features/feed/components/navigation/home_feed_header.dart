@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:snapan_market/core/components/snaps_logo.dart';
@@ -29,13 +30,37 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveDark = isDark || Theme.of(context).brightness == Brightness.dark;
-    final Color bgColor = AppColors.adaptiveSurface(context);
     final Color iconColor = effectiveDark ? AppColors.darkTextPrimary : const Color(0xFF1A1A1A);
     final Color textColor = effectiveDark ? AppColors.darkTextPrimary : const Color(0xFF111827);
 
-    return Container(
-      color: bgColor,
-      child: SafeArea(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: effectiveDark
+                  ? [
+                      const Color(0xFF1C1C22).withValues(alpha: 0.74),
+                      const Color(0xFF18181C).withValues(alpha: 0.68),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.78),
+                      Colors.white.withValues(alpha: 0.70),
+                    ],
+            ),
+            border: Border(
+              bottom: BorderSide(
+                color: effectiveDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : const Color(0xFF0F172A).withValues(alpha: 0.06),
+                width: 0.8,
+              ),
+            ),
+          ),
+          child: SafeArea(
         bottom: false,
         child: Container(
           height: 52.0,
@@ -105,6 +130,8 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ],
           ),
+        ),
+      ),
         ),
       ),
     );
