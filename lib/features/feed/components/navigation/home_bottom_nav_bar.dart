@@ -146,7 +146,7 @@ class HomeBottomNavBar extends StatelessWidget {
                           filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
                           child: Container(
                             height: 60.0,
-                            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
+                            padding: const EdgeInsets.all(4.0),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30.0),
                               gradient: LinearGradient(
@@ -395,8 +395,8 @@ class _DockTabItemState extends State<_DockTabItem> {
           duration: const Duration(milliseconds: 100),
           curve: Curves.easeOutCubic,
           child: Container(
-            height: widget.isCompact ? 42.0 : 56.0,
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+            height: 50.0,
+            padding: const EdgeInsets.symmetric(horizontal: 6.0),
             color: Colors.transparent,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
