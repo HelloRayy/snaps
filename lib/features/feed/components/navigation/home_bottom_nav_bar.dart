@@ -115,9 +115,6 @@ class HomeBottomNavBar extends StatelessWidget {
                 width: 1.0,
               ),
             ),
-                    ]
-                  : const [],
-            ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(31.0),
               child: BackdropFilter(
