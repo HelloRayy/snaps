@@ -95,25 +95,34 @@ class HomeBottomNavBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 340.0),
           child: LayoutBuilder(
             builder: (context, outerConstraints) {
-              final double dockWidth = isCompact
-                  ? 50.0
-                  : outerConstraints.maxWidth.clamp(240.0, 340.0);
+              final double dockWidth = outerConstraints.maxWidth.clamp(240.0, 340.0);
 
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _SplitUploadFab(
-                    isCompact: isCompact,
-                    onTap: onPostTap ?? onCreateTap,
+                  IgnorePointer(
+                    ignoring: isCompact,
+                    child: AnimatedScale(
+                      scale: isCompact ? 0.0 : 1.0,
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.bottomRight,
+                      child: AnimatedOpacity(
+                        opacity: isCompact ? 0.0 : 1.0,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        child: _SplitUploadFab(
+                          onTap: onPostTap ?? onCreateTap,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12.0),
                   Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeInOutCubic,
+                    child: Container(
                       width: dockWidth,
-                      height: isCompact ? 50.0 : 60.0,
+                      height: 60.0,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30.0),
                         border: Border.all(
@@ -136,10 +145,8 @@ class HomeBottomNavBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30.0),
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 280),
-                            curve: Curves.easeInOutCubic,
-                            height: isCompact ? 50.0 : 60.0,
+                          child: Container(
+                            height: 60.0,
                             padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30.0),
@@ -157,23 +164,7 @@ class HomeBottomNavBar extends StatelessWidget {
                                       ],
                     ),
                   ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    switchInCurve: Curves.easeOut,
-                    switchOutCurve: Curves.easeIn,
-                    child: isCompact
-                        ? GestureDetector(
-                            key: const ValueKey('compact_nav'),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              onExpandTap?.call();
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            child: Center(
-                              child: _buildActiveGlyph(activeColor, inactiveColor),
-                            ),
-                          )
-                        : LayoutBuilder(
+                  child: LayoutBuilder(
                             key: const ValueKey('expanded_nav'),
                             builder: (context, constraints) {
                             final double tabWidth = constraints.maxWidth / 4.0;
@@ -261,7 +252,6 @@ class HomeBottomNavBar extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
             ],
           );
             },
