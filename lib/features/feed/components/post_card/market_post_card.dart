@@ -212,7 +212,7 @@ class _MarketPostCardState extends State<MarketPostCard>
       onTap: () => widget.onPostClick?.call(_currentItem),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         decoration: BoxDecoration(
           color: AppColors.adaptiveSurface(context),
           border: Border(bottom: BorderSide(color: AppColors.adaptiveDivider(context), width: 0.8)),

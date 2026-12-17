@@ -129,7 +129,7 @@ class PostCardContentColumn extends StatelessWidget {
                   ? AppColors.darkTextSecondary
                   : const Color(0xFF64748B),
               letterSpacing: -0.1,
-              height: 1.25,
+              height: 1.4,
             ),
           ),
         ],

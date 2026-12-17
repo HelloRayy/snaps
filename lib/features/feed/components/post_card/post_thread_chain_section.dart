@@ -139,7 +139,7 @@ class PostThreadChainItem extends StatelessWidget {
                   chain.caption,
                   style: TextStyle(
                     fontSize: 14.5,
-                    height: 1.35,
+                    height: 1.4,
                     color: primaryTextColor,
                   ),
                 ),

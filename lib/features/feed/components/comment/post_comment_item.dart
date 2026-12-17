@@ -404,7 +404,7 @@ class _PostCommentItemState extends State<PostCommentItem> {
       fontSize: 14.0,
       fontWeight: FontWeight.normal,
       color: AppColors.adaptiveText(context),
-      height: 1.35,
+      height: 1.4,
       letterSpacing: -0.1,
     );
 

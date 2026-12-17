@@ -238,7 +238,7 @@ class _CommentReplyTileState extends State<CommentReplyTile> {
       fontSize: 13.5,
       fontWeight: FontWeight.normal,
       color: AppColors.adaptiveText(context),
-      height: 1.35,
+      height: 1.4,
       letterSpacing: -0.1,
     );
 
