@@ -83,36 +83,21 @@ class HomeBottomNavBar extends StatelessWidget {
     final activeColor = isDark ? Colors.white : AppColors.primary;
     final inactiveColor = isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B);
 
-    final bgCanvas = AppColors.adaptiveCanvas(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          stops: const [0.0, 0.28, 0.65],
-          colors: [
-            bgCanvas.withValues(alpha: 0.94),
-            bgCanvas.withValues(alpha: 0.55),
-            bgCanvas.withValues(alpha: 0.0),
-          ],
-        ),
-      ),
+    return Padding(
       padding: EdgeInsets.only(
-        left: 16.0,
-        right: 16.0,
-        top: 16.0,
+        left: 24.0,
+        right: 24.0,
         bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 14.0,
       ),
       child: Center(
         heightFactor: 1.0,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 410.0),
+          constraints: const BoxConstraints(maxWidth: 340.0),
           child: LayoutBuilder(
             builder: (context, outerConstraints) {
               final double dockWidth = isCompact
                   ? 50.0
-                  : outerConstraints.maxWidth.clamp(240.0, 380.0);
+                  : outerConstraints.maxWidth.clamp(240.0, 340.0);
 
               return Column(
                 mainAxisSize: MainAxisSize.min,
