@@ -25,7 +25,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(52.0);
+  Size get preferredSize => const Size.fromHeight(44.0);
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
           child: SafeArea(
         bottom: false,
         child: Container(
-          height: 52.0,
+          height: 44.0,
           padding: const EdgeInsets.symmetric(horizontal: 14.0),
           child: Stack(
             alignment: Alignment.center,
@@ -88,7 +88,7 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
                   behavior: HitTestBehavior.opaque,
                   child: title == 'Snaps.'
                       ? SnapsLogo(
-                          height: 34.0,
+                          height: 26.0,
                           color: effectiveDark ? const Color(0xFFF8FAFC) : null,
                         )
                       : Text(
