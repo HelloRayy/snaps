@@ -83,63 +83,90 @@ class HomeBottomNavBar extends StatelessWidget {
     final activeColor = isDark ? Colors.white : AppColors.primary;
     final inactiveColor = isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 14.0,
-        right: 14.0,
-        bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 18.0,
-      ),
-      child: Center(
-        heightFactor: 1.0,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 410.0),
-          child: LayoutBuilder(
-            builder: (context, outerConstraints) {
-              final double fabSize = isCompact ? 50.0 : 54.0;
-              final double dockWidth = isCompact
-                  ? 50.0
-                  : (outerConstraints.maxWidth - fabSize - 8.0).clamp(200.0, 360.0);
+    final fadeBase = isDark ? const Color(0xFF121215) : Colors.white;
 
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  AnimatedContainer(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          stops: const [0.0, 0.28, 0.65],
+          colors: [
+            fadeBase.withValues(alpha: 0.92),
+            fadeBase.withValues(alpha: 0.55),
+            fadeBase.withValues(alpha: 0.0),
+          ],
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: 14.0,
+          left: 14.0,
+          right: 14.0,
+          bottom: bottomPadding > 0 ? bottomPadding + 8.0 : 18.0,
+        ),
+        child: Center(
+          heightFactor: 1.0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 410.0),
+            child: LayoutBuilder(
+              builder: (context, outerConstraints) {
+                final double fabSize = isCompact ? 50.0 : 54.0;
+                final double dockWidth = isCompact
+                    ? 50.0
+                    : (outerConstraints.maxWidth - fabSize - 8.0).clamp(200.0, 360.0);
+
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeInOutCubic,
+                      width: dockWidth,
+                      height: isCompact ? 50.0 : 62.0,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(31.0),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.white.withValues(alpha: 0.78),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark
+                        ? const Color(0x55000000)
+                        : const Color(0x140F172A),
+                    blurRadius: 24.0,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(31.0),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
+                  child: AnimatedContainer(
                     duration: const Duration(milliseconds: 280),
                     curve: Curves.easeInOutCubic,
-                    width: dockWidth,
                     height: isCompact ? 50.0 : 62.0,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(31.0),
-              border: Border.all(
-                color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
-                width: 1.0,
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(31.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 25.0, sigmaY: 25.0),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeInOutCubic,
-                  height: isCompact ? 50.0 : 62.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(31.0),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: isDark
-                          ? [
-                              const Color(0xFF161717).withValues(alpha: 0.94),
-                              const Color(0xFF161717).withValues(alpha: 0.88),
-                            ]
-                          : [
-                              Colors.white.withValues(alpha: 0.90),
-                              Colors.white.withValues(alpha: 0.80),
-                            ],
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(31.0),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: isDark
+                            ? [
+                                const Color(0xFF1C1C22).withValues(alpha: 0.72),
+                                const Color(0xFF16171B).withValues(alpha: 0.66),
+                              ]
+                            : [
+                                Colors.white.withValues(alpha: 0.76),
+                                Colors.white.withValues(alpha: 0.68),
+                              ],
+                      ),
                     ),
-                  ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     switchInCurve: Curves.easeOut,
@@ -253,6 +280,7 @@ class HomeBottomNavBar extends StatelessWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }
