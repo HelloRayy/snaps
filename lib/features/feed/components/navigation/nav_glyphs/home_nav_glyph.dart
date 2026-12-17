@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
-/// 1. Minimalist Threads-style Home Nav Glyph (Exact match to official Threads Home outline/fill)
+/// 1. Unified Lucide Home Nav Glyph (consistent stroke weight with all nav icons)
 class HomeNavGlyph extends StatelessWidget {
   final bool isActive;
   final double size;
@@ -22,16 +23,10 @@ class HomeNavGlyph extends StatelessWidget {
     final effectiveActive = activeColor ?? (isDark ? Colors.white : AppColors.primary);
     final effectiveInactive = inactiveColor ?? (isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B));
 
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        size: Size(size, size),
-        painter: _ThreadsHomePainter(
-          color: isActive ? effectiveActive : effectiveInactive,
-          isFilled: isActive,
-        ),
-      ),
+    return Icon(
+      LucideIcons.house,
+      size: size,
+      color: isActive ? effectiveActive : effectiveInactive,
     );
   }
 }

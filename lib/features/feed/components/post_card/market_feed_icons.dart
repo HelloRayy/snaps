@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:snapan_market/core/theme/app_colors.dart';
 
 /// 1. Heart Icon (Active: Solid Rose #E11D48, Inactive: Sleek Outline)
@@ -25,7 +26,7 @@ class FeedHeartIcon extends StatelessWidget {
     final effectiveInactiveColor = inactiveColor ?? const Color(0xFF334155);
 
     return Icon(
-      isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+      LucideIcons.heart,
       size: size,
       color: isLiked ? effectiveActiveColor : effectiveInactiveColor,
     );

@@ -14,8 +14,8 @@ class CommentHeartButton extends StatefulWidget {
     super.key,
     required this.isLiked,
     required this.onToggle,
-    this.size = 15.0,
-    this.hitBoxSize = 32.0,
+    this.size = 18.0,
+    this.hitBoxSize = 44.0,
   });
 
   @override

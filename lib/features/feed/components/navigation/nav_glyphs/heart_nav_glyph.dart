@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:snapan_market/core/theme/app_colors.dart';
 
@@ -25,8 +25,8 @@ class HeartNavGlyph extends StatelessWidget {
     final effectiveInactive = inactiveColor ?? (isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B));
 
     final icon = Icon(
-      isActive ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-      size: 21.0,
+      LucideIcons.heart,
+      size: 22.0,
       color: isActive ? effectiveActive : effectiveInactive,
     );
 
