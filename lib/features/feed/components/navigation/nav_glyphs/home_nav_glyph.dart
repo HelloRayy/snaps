@@ -24,8 +24,8 @@ class HomeNavGlyph extends StatelessWidget {
     final effectiveInactive = inactiveColor ?? (isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B));
 
     return Icon(
-      LucideIcons.house,
-      size: size,
+      isActive ? Icons.home_rounded : LucideIcons.house,
+      size: isActive ? size + 1.5 : size,
       color: isActive ? effectiveActive : effectiveInactive,
     );
   }

@@ -25,8 +25,8 @@ class HeartNavGlyph extends StatelessWidget {
     final effectiveInactive = inactiveColor ?? (isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B));
 
     final icon = Icon(
-      LucideIcons.heart,
-      size: 22.0,
+      isActive ? Icons.favorite_rounded : LucideIcons.heart,
+      size: isActive ? 22.5 : 22.0,
       color: isActive ? effectiveActive : effectiveInactive,
     );
 

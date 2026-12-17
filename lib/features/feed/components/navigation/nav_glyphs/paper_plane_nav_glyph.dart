@@ -27,8 +27,8 @@ class PaperPlaneNavGlyph extends StatelessWidget {
     final effectiveInactive = inactiveColor ?? (isDark ? const Color(0x99FFFFFF) : const Color(0xFF64748B));
 
     final icon = Icon(
-      LucideIcons.messageCircle,
-      size: 22.0,
+      isActive ? Icons.chat_bubble_rounded : LucideIcons.messageCircle,
+      size: isActive ? 21.5 : 22.0,
       color: isActive ? effectiveActive : effectiveInactive,
     );
 

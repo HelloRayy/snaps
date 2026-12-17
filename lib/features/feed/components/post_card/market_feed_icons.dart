@@ -26,7 +26,7 @@ class FeedHeartIcon extends StatelessWidget {
     final effectiveInactiveColor = inactiveColor ?? const Color(0xFF334155);
 
     return Icon(
-      LucideIcons.heart,
+      isLiked ? Icons.favorite_rounded : LucideIcons.heart,
       size: size,
       color: isLiked ? effectiveActiveColor : effectiveInactiveColor,
     );
