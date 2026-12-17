@@ -28,7 +28,7 @@ class PaperPlaneNavGlyph extends StatelessWidget {
 
     final icon = Icon(
       isActive ? Icons.chat_bubble_rounded : LucideIcons.messageCircle,
-      size: isActive ? 21.5 : 22.0,
+      size: 22.0,
       color: isActive ? effectiveActive : effectiveInactive,
     );
 

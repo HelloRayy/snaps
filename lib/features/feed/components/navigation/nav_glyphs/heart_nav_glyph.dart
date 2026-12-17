@@ -26,7 +26,7 @@ class HeartNavGlyph extends StatelessWidget {
 
     final icon = Icon(
       isActive ? Icons.favorite_rounded : LucideIcons.heart,
-      size: isActive ? 22.5 : 22.0,
+      size: 22.0,
       color: isActive ? effectiveActive : effectiveInactive,
     );
 

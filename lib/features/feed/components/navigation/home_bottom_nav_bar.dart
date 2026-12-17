@@ -402,16 +402,11 @@ class _DockTabItemState extends State<_DockTabItem> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Icon / Glyph with spring pop micro-motion
-                AnimatedScale(
-                  scale: widget.isActive ? 1.08 : 1.0,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutBack,
-                  child: SizedBox(
-                    width: 24.0,
-                    height: 24.0,
-                    child: Center(child: widget.glyph),
-                  ),
+                // Icon / Glyph (consistent size, no active scale-up)
+                SizedBox(
+                  width: 24.0,
+                  height: 24.0,
+                  child: Center(child: widget.glyph),
                 ),
 
                 AnimatedSize(
