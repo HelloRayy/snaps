@@ -47,8 +47,7 @@ class DropdownColumnBox extends StatelessWidget {
             offset.dy + size.height + 300,
           ),
           color: Colors.white,
-          elevation: 8,
-          shadowColor: Colors.black.withValues(alpha: 0.12),
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),

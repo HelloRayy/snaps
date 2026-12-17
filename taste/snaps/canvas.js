@@ -445,16 +445,33 @@ body{background:var(--canvas,#1e1e1e);color:var(--canvas-ink,#999);font:12px/1.4
       it.el.style.transform = `translate(${it.x}px,${it.y}px)`
     }
 
-    // copying a name
+    // copying a name (with file:// fallback)
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.setAttribute('readonly', '')
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      ta.remove()
+      return ok
+    }
     async function copy(it) {
       if (suppressClick) return
+      let copied = false
       try {
-        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard')
-        await navigator.clipboard.writeText(it.name)
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(it.name)
+          copied = true
+        }
+      } catch {}
+      if (!copied) copied = fallbackCopy(it.name)
+      if (copied) {
         it.label.setAttribute('data-copied', '')
         live.textContent = `Copied ${it.name}`
         setTimeout(() => it.label.removeAttribute('data-copied'), 1200)
-      } catch {
+      } else {
         it.label.classList.add('tc-select')
         const r = document.createRange()
         r.selectNodeContents(it.label)

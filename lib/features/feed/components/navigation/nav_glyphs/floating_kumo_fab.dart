@@ -50,13 +50,6 @@ class _FloatingKumoFabButtonState extends State<FloatingKumoFabButton> {
                 color: Colors.white.withValues(alpha: 0.35),
                 width: 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.16),
-                  blurRadius: 4.0,
-                  offset: const Offset(0, 2),
-                ),
-              ],
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.25),
                 width: 1.2,

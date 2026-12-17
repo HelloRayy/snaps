@@ -131,8 +131,7 @@ class _StudentNisComboboxState extends State<StudentNisCombobox> {
             showWhenUnlinked: false,
             offset: const Offset(0.0, 58.0),
             child: Material(
-              elevation: 8.0,
-              shadowColor: Colors.black.withValues(alpha: 0.15),
+              elevation: 0.0,
               borderRadius: BorderRadius.circular(16.0),
               color: Colors.white,
               clipBehavior: Clip.antiAlias,

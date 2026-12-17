@@ -116,18 +116,7 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
                     ]
-                  : const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 28.0,
-                        offset: Offset(0, 8),
-                      ),
-                      BoxShadow(
-                        color: Color(0x0A000000),
-                        blurRadius: 6.0,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
+                  : const [],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(31.0),
@@ -347,13 +336,6 @@ class _SplitUploadFabState extends State<_SplitUploadFab> {
               color: Colors.white.withValues(alpha: 0.28),
               width: 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF008BFF).withValues(alpha: 0.18),
-                blurRadius: 12.0,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           child: const Center(
             child: Icon(

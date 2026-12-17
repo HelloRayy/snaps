@@ -247,14 +247,6 @@ class _PrimaryAuthButtonState extends State<PrimaryAuthButton> {
                     ? AppColors.primary.withValues(alpha: 0.7)
                     : AppColors.primary,
             borderRadius: BorderRadius.circular(100.0), // Pill / Full Rounded
-            boxShadow: [
-              if (!_isPressed && widget.isEnabled)
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.28),
-                  blurRadius: 12.0,
-                  offset: const Offset(0, 4),
-                ),
-            ],
           ),
           child: Center(
             child: widget.isLoading

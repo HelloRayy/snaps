@@ -18,7 +18,7 @@ class DiscardChangesDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppColors.adaptiveSurfaceElevated(context),
-      elevation: 16.0,
+      elevation: 0.0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20.0),
       ),

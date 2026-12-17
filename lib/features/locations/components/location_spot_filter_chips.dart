@@ -55,15 +55,6 @@ class LocationSpotFilterChips extends StatelessWidget {
                   color: isSelected ? activeBg : inactiveBorder,
                   width: 1.0,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: (isDark ? Colors.white : const Color(0xFF0F172A)).withValues(alpha: 0.12),
-                          blurRadius: 6.0,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
               ),
               child: Center(
                 child: Text(

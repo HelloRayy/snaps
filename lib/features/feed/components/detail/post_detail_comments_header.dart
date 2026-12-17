@@ -89,7 +89,7 @@ class PostDetailCommentsHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(14.0),
               side: BorderSide(color: AppColors.adaptiveDivider(context), width: 1.0),
             ),
-            elevation: 3,
+            elevation: 0,
             color: AppColors.adaptiveSurfaceElevated(context),
             itemBuilder: (ctx) => [
               _buildSortMenuItem(ctx, CommentSortOrder.newest, 'Terbaru'),

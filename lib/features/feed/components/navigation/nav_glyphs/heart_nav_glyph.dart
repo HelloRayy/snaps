@@ -50,13 +50,6 @@ class HeartNavGlyph extends StatelessWidget {
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.error.withValues(alpha: 0.4),
-                  blurRadius: 4.0,
-                  offset: const Offset(0, 1),
-                ),
-              ],
             ),
           ),
         ),

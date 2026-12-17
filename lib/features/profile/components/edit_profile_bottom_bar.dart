@@ -20,13 +20,6 @@ class EditProfileBottomBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.adaptiveCanvas(context),
         border: Border(top: BorderSide(color: AppColors.adaptiveBorder(context), width: 1.0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 16.0,
-            offset: Offset(0, -4),
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
