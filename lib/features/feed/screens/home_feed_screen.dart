@@ -278,6 +278,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         onLogout: widget.onLogout,
         onClose: () => Navigator.of(context).maybePop(),
       ),
+      extendBodyBehindAppBar: true,
       appBar: (_currentNavTab == HomeNavTab.messages || _currentNavTab == HomeNavTab.activity)
           ? null
           : HomeFeedHeader(

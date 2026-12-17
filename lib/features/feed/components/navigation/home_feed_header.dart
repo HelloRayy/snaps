@@ -47,17 +47,9 @@ class HomeFeedHeader extends StatelessWidget implements PreferredSizeWidget {
                       const Color(0xFF18181C).withValues(alpha: 0.68),
                     ]
                   : [
-                      Colors.white.withValues(alpha: 0.78),
-                      Colors.white.withValues(alpha: 0.70),
+                      Colors.white.withValues(alpha: 0.72),
+                      Colors.white.withValues(alpha: 0.64),
                     ],
-            ),
-            border: Border(
-              bottom: BorderSide(
-                color: effectiveDark
-                    ? Colors.white.withValues(alpha: 0.10)
-                    : const Color(0xFF0F172A).withValues(alpha: 0.06),
-                width: 0.8,
-              ),
             ),
           ),
           child: SafeArea(
