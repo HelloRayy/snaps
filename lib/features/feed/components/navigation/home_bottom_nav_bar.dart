@@ -103,11 +103,10 @@ class HomeBottomNavBar extends StatelessWidget {
                 children: [
                   IgnorePointer(
                     ignoring: isCompact,
-                    child: AnimatedScale(
-                      scale: isCompact ? 0.0 : 1.0,
-                      duration: const Duration(milliseconds: 220),
+                    child: AnimatedSlide(
+                      offset: isCompact ? const Offset(0, 0.9) : Offset.zero,
+                      duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
-                      alignment: Alignment.bottomRight,
                       child: AnimatedOpacity(
                         opacity: isCompact ? 0.0 : 1.0,
                         duration: const Duration(milliseconds: 220),

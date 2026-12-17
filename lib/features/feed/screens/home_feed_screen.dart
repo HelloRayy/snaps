@@ -304,23 +304,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
         children: [
           HomeNavTabSwitcher(
             currentNavTab: _currentNavTab,
-            feedTab: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (bounds) {
-                final bottomSafe = MediaQuery.paddingOf(context).bottom;
-                final fadeStart = (1.0 - ((72.0 + bottomSafe) / bounds.height)).clamp(0.80, 0.96);
-                return LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: const [
-                    Colors.black,
-                    Colors.black,
-                    Colors.transparent,
-                  ],
-                  stops: [0.0, fadeStart, 1.0],
-                ).createShader(bounds);
-              },
-              child: HomeFeedScrollableList(
+            feedTab: HomeFeedScrollableList(
               onPostUpdated: _feedController.updatePost,
               key: _feedListKey,
               activeTab: _activeTab,
@@ -359,7 +343,6 @@ class _HomeFeedScreenState extends State<HomeFeedScreen>
               onVotePoll: (post, optionIds) => _feedController.votePoll(post.id, optionIds),
               onBuyNowClick: _handleBuyNow,
               onLogout: widget.onLogout,
-            ),
             ),
             messagesTab: const DirectMessagesScreen(showBackButton: false, showAppBar: true),
             activityTab: const ActivityScreen(showAppBar: true),
